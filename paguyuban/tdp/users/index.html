@@ -282,7 +282,7 @@ el('authForm').onsubmit=async e=>{
    // di sisi server, kemudian melakukan Supabase Auth.
 
    const {data,error}=await db.functions.invoke(
-    'login-username',
+    'smooth-function',
     {
      body:{
       username:username,
