@@ -46,7 +46,16 @@ small{color:#94a3b8}[hidden]{display:none!important}
 <h2 id="moduleTitle"></h2>
 <form id="aspirasiForm" hidden><input id="judulA" placeholder="Judul aspirasi" required><textarea id="isiA" placeholder="Tulis aspirasi Anda" required></textarea><button type="submit">Kirim Aspirasi</button></form>
 <form id="dokumentasiForm" hidden><input id="judulD" placeholder="Judul laporan" required><textarea id="isiD" placeholder="Deskripsi persoalan" required></textarea><input id="lokasiD" placeholder="Lokasi kejadian"><button type="submit">Simpan Laporan</button></form>
-<h3 id="listTitle">Daftar</h3><div id="list"></div>
+
+<h3 id="listTitle">Daftar</h3>
+<div id="list"></div>
+
+<button id="kelolaAspirasi"
+ onclick="location.href='../aspirasi/'"
+ hidden>
+ ✏️ Kelola Aspirasi
+</button>
+
 </section><button class="secondary" id="logoutBtn">Logout</button>
 </section><p id="message" role="status"></p>
 </main>
@@ -118,6 +127,7 @@ el('authForm').onsubmit=async e=>{
 const pages={aspirasi:'Ruang Aspirasi Warga',dokumentasi:'Dokumentasi Lingkungan',arsip:'Arsip Pembahasan',informasi:'Informasi Lingkungan'};
 function showMenu(){currentPage='';loadVersion++;el('menu').hidden=false;el('module').hidden=true;message('');}
 async function openPage(page){
+ el('kelolaAspirasi').hidden = page !== 'aspirasi';
  currentPage=page;const version=++loadVersion;
  el('menu').hidden=true;el('module').hidden=false;el('moduleTitle').textContent=pages[page];
  el('aspirasiForm').hidden=page!=='aspirasi';el('dokumentasiForm').hidden=page!=='dokumentasi';
