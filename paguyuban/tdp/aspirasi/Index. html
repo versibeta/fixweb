@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kelola Aspirasi Warga</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101827;color:#f1f5f9;font:16px Arial,sans-serif}
+main{max-width:640px;margin:auto;padding:18px}
+h1{font-size:26px;margin-bottom:4px}h2{font-size:21px}
+.sub,small{color:#94a3b8}.sub{margin-bottom:20px}
+article,.card{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:16px;margin-bottom:12px}
+input,textarea,button{width:100%;padding:12px;margin:6px 0;border-radius:8px;font:inherit}
+input,textarea{background:#0f172a;color:white;border:1px solid #475569}
+textarea{min-height:120px;resize:vertical}
+button{border:0;background:#2563eb;color:white;cursor:pointer}
+.secondary{background:#475569}.danger{background:#b91c1c}
+button:disabled{opacity:.6;cursor:wait}.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#message{color:#fbbf24;overflow-wrap:anywhere}article p{white-space:pre-wrap;overflow-wrap:anywhere}article strong{overflow-wrap:anywhere}
+[hidden]{display:none!important}
+</style>
+</head>
+<body><main>
+<h1>Kelola Aspirasi</h1><div class="sub">Paguyuban TDP</div>
+<button class="secondary" id="back">← Kembali ke Dashboard</button>
+<p id="message" role="status">Memeriksa login...</p>
+<section id="content" hidden>
+<div class="card">Aspirasi milik: <strong id="owner"></strong></div>
+<section class="card" id="editor" hidden>
+<h2>Edit Aspirasi</h2>
+<form id="editForm">
+<label for="judul">Judul</label><input id="judul" required>
+<label for="isi">Isi aspirasi</label><textarea id="isi" required></textarea>
+<button type="submit" id="save">Simpan Perubahan</button>
+<button type="button" class="secondary" id="cancel">Batal</button>
+</form></section>
+<div id="list"></div>
+</section>
+</main>
+<script>
+const db=supabase.createClient('https://qvplmexxiomxwvwsvsul.supabase.co','sb_publishable_cG9a0Tk3RoaB1ykFMtUZRw_cN4Ro5G9');
+const el=id=>document.getElementById(id);
+const msg=t=>{el('message').textContent=t;};
+const dashboard='../users/';
+let user=null,editing=null,busy=false;
+el('back').onclick=()=>location.href=dashboard;
+function cancelEdit(){editing=null;el('editor').hidden=true;el('editForm').reset();}
+el('cancel').onclick=cancelEdit;
+function edit(item){
+ if(busy)return;
+ editing=item.id;el('judul').value=item.judul||'';el('isi').value=item.isi||'';
+ el('editor').hidden=false;el('editor').scrollIntoView({behavior:'smooth'});el('judul').focus();msg('');
+}
+function button(label,cls,fn){const b=document.createElement('button');b.type='button';b.textContent=label;b.className=cls;b.onclick=fn;return b;}
+function dateText(v){if(!v)return '';const d=new Date(v);return Number.isNaN(d.getTime())?'':d.toLocaleString('id-ID');}
+async function load(){
+ el('list').textContent='Memuat aspirasi...';
+ const {data,error}=await db.from('aspirasi').select('*').eq('user_id',user.id).order('created_at',{ascending:false});
+ if(error)throw error;
+ el('list').replaceChildren();
+ if(!data.length){el('list').textContent='Belum ada aspirasi.';return;}
+ for(const item of data){
+  const card=document.createElement('article'),title=document.createElement('strong'),body=document.createElement('p'),meta=document.createElement('small'),actions=document.createElement('div');
+  title.textContent=item.judul||'Tanpa judul';body.textContent=item.isi||'';
+  meta.textContent=[dateText(item.created_at),item.status?'Status: '+item.status:''].filter(Boolean).join(' • ');
+  actions.className='actions';
+  if(item.id!==null&&item.id!==undefined){
+   actions.append(button('Edit','',()=>edit(item)),button('Hapus','danger',()=>removeItem(item)));
+  }else{actions.textContent='ID aspirasi tidak tersedia.';}
+  card.append(title,body,meta,actions);el('list').append(card);
+ }
+}
+async function removeItem(item){
+ if(busy||!confirm('Hapus aspirasi ini? Tindakan ini tidak dapat dibatalkan.'))return;
+ busy=true;
+ try{
+  const {data,error}=await db.from('aspirasi').delete().eq('id',item.id).eq('user_id',user.id).select('id');
+  if(error)throw error;
+  if(!data||!data.length)throw new Error('Data tidak terhapus. Periksa hak akses Supabase.');
+  if(editing===item.id)cancelEdit();await load();msg('Aspirasi berhasil dihapus.');
+ }catch(e){msg(e.message||'Gagal menghapus aspirasi.');}finally{busy=false;}
+}
+el('editForm').onsubmit=async e=>{
+ e.preventDefault();if(busy||editing===null)return;
+ const judul=el('judul').value.trim(),isi=el('isi').value.trim();
+ if(!judul||!isi){msg('Judul dan isi wajib diisi.');return;}
+ busy=true;el('save').disabled=true;
+ try{
+  const {data,error}=await db.from('aspirasi').update({judul,isi}).eq('id',editing).eq('user_id',user.id).select('id');
+  if(error)throw error;
+  if(!data||!data.length)throw new Error('Data tidak berubah. Periksa hak akses Supabase.');
+  cancelEdit();await load();msg('Aspirasi berhasil diperbarui.');
+ }catch(e){msg(e.message||'Gagal menyimpan perubahan.');}finally{busy=false;el('save').disabled=false;}
+};
+async function init(){
+ try{
+  const {data,error}=await db.auth.getSession();if(error)throw error;
+  if(!data.session){location.replace(dashboard);return;}
+  const result=await db.auth.getUser();if(result.error||!result.data.user){location.replace(dashboard);return;}
+  user=result.data.user;
+  const profile=await db.from('profiles').select('username').eq('id',user.id).single();
+  el('owner').textContent=profile.data?.username||user.email||'Warga';
+  el('content').hidden=false;await load();msg('');
+ }catch(e){msg(e.message||'Gagal memuat halaman.');}
+}
+init();
+</script></body></html>
