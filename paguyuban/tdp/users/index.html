@@ -255,25 +255,17 @@ el('authForm').onsubmit=async e=>{
 
    // Jika konfirmasi email tidak diwajibkan
    // atau session langsung tersedia.
-   if(data.session){
+if(data.user){
 
-    const {error:profileError}=await db
-     .from('profiles')
-     .upsert({
-      id:data.user.id,
-      username:username,
-      email:email
-     },{onConflict:'id'});
-
-    if(profileError) throw profileError;
-
+  if(data.session){
     await showDashboard(data.user);
-
-   }else{
+  }else{
     message(
-     'Registrasi berhasil. Silakan periksa email untuk konfirmasi akun.'
+      'Registrasi berhasil. Silakan periksa email untuk konfirmasi akun.'
     );
-   }
+  }
+
+}
 
   }else{
 
