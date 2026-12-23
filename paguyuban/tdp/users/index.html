@@ -1,65 +1,64 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dashboard Warga TDP</title>
+<title>Ruang Digital Warga TDP</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  background: #101827;
-  color: #f1f5f9;
-  font: 16px Arial, sans-serif;
+*{box-sizing:border-box}
+body{
+ margin:0;background:#101827;color:#f1f5f9;
+ font:15px Arial,sans-serif
 }
-main { max-width: 640px; margin: auto; padding: 18px; }
-h1 { font-size: 26px; margin-bottom: 4px; }
-h2 { font-size: 21px; }
-.sub { color: #94a3b8; margin-bottom: 24px; }
-.card, article {
-  background: #1e293b;
-  border: 1px solid #334155;
-  border-radius: 14px;
-  padding: 16px;
-  margin-bottom: 12px;
+main{max-width:760px;margin:auto;padding:18px}
+h1{font-size:25px;margin-bottom:4px}
+h2{font-size:20px}
+.sub,small{color:#94a3b8}
+.card,article{
+ background:#1e293b;border:1px solid #334155;
+ border-radius:12px;padding:15px;margin-bottom:12px
 }
-input, textarea, button {
-  width: 100%;
-  padding: 12px;
-  margin: 6px 0;
-  border-radius: 8px;
-  font: inherit;
+input,textarea,button,select{
+ width:100%;padding:12px;margin:6px 0;
+ border-radius:8px;font:inherit
 }
-input, textarea {
-  background: #0f172a;
-  color: white;
-  border: 1px solid #475569;
+input,textarea,select{
+ background:#0f172a;color:white;border:1px solid #475569
 }
-textarea { min-height: 110px; }
-button {
-  border: 0;
-  background: #2563eb;
-  color: white;
-  cursor: pointer;
+textarea{min-height:110px}
+button{
+ border:0;background:#2563eb;color:white;cursor:pointer
 }
-.secondary { background: #475569; }
-button:disabled { opacity: .6; }
-.menu {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
+button:disabled{opacity:.5}
+.secondary{background:#475569}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.menu button{min-height:75px}
+article{overflow-wrap:anywhere}
+article p{white-space:pre-wrap;line-height:1.5}
+.status{
+ display:inline-block;padding:5px 9px;border-radius:20px;
+ background:#334155;color:#cbd5e1;font-size:12px
 }
-.menu button { min-height: 85px; }
-#message { color: #fbbf24; overflow-wrap: anywhere; }
-article { white-space: pre-wrap; overflow-wrap: anywhere; }
-small { color: #94a3b8; }
-[hidden] { display: none !important; }
+.status.baru{background:#164e63;color:#a5f3fc}
+.status.dibahas{background:#713f12;color:#fde68a}
+.status.selesai{background:#14532d;color:#bbf7d0}
+#message{color:#fbbf24;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:1}
+.filter{display:flex;gap:6px;flex-wrap:wrap}
+.filter button{width:auto;padding:8px 12px}
+.filter button.active{background:#2563eb}
+@media(max-width:420px){
+ main{padding:12px}
+ .menu{grid-template-columns:1fr 1fr}
+}
 </style>
 </head>
 <body>
 <main>
+
 <h1>Ruang Digital Warga</h1>
 <div class="sub">Paguyuban TDP</div>
 
@@ -68,14 +67,15 @@ small { color: #94a3b8; }
 <form id="authForm">
 <input id="fullname" placeholder="Nama lengkap" hidden>
 <input id="email" type="email" placeholder="Email" required>
-<input id="password" type="password" placeholder="Password"
-       minlength="6" required>
+<input id="password" type="password"
+ placeholder="Password" minlength="6" required>
 <button id="submitBtn">Login</button>
 </form>
 <button class="secondary" id="switchBtn">Daftar Akun Baru</button>
 </section>
 
 <section id="dashboard" hidden>
+
 <div class="card">
 <h2>Dashboard Warga</h2>
 <p>Selamat datang, <strong id="userName"></strong></p>
@@ -83,7 +83,7 @@ small { color: #94a3b8; }
 </div>
 
 <div class="menu" id="menu">
-<button data-page="aspirasi">Ruang Aspirasi Warga</button>
+<button data-page="aspirasi">Ruang Aspirasi</button>
 <button data-page="dokumentasi">Dokumentasi Lingkungan</button>
 <button data-page="arsip">Arsip Pembahasan</button>
 <button data-page="informasi">Informasi Lingkungan</button>
@@ -93,10 +93,25 @@ small { color: #94a3b8; }
 <button class="secondary" id="backBtn">← Kembali ke menu</button>
 <h2 id="moduleTitle"></h2>
 
+<div id="aspirasiTools" hidden>
+<button id="newAspirasiBtn">+ Buat Aspirasi Baru</button>
+<input id="searchAspirasi"
+ placeholder="Cari judul atau isi aspirasi...">
+<div class="filter" id="filters">
+<button class="active" data-status="semua">Semua</button>
+<button data-status="baru">Baru</button>
+<button data-status="dibahas">Dibahas</button>
+<button data-status="ditindaklanjuti">Ditindaklanjuti</button>
+<button data-status="selesai">Selesai</button>
+</div>
+</div>
+
 <form id="aspirasiForm" hidden>
+<h3>Buat Aspirasi Baru</h3>
 <input id="judulA" placeholder="Judul aspirasi" required>
 <textarea id="isiA" placeholder="Tulis aspirasi Anda" required></textarea>
-<button>Kirim Aspirasi</button>
+<button id="sendAspirasi">Kirim Aspirasi</button>
+<button type="button" class="secondary" id="cancelAspirasi">Batal</button>
 </form>
 
 <form id="dokumentasiForm" hidden>
@@ -118,220 +133,285 @@ small { color: #94a3b8; }
 
 <script>
 const db = supabase.createClient(
-  'https://qvplmexxiomxwvwsvsul.supabase.co',
-  'sb_publishable_cG9a0Tk3RoaB1ykFMtUZRw_cN4Ro5G9'
+'https://qvplmexxiomxwvwsvsul.supabase.co',
+'sb_publishable_cG9a0Tk3RoaB1ykFMtUZRw_cN4Ro5G9'
 );
 
-const el = id => document.getElementById(id);
-let register = false;
-let currentUser = null;
-let currentPage = '';
-let loadVersion = 0;
+const el=id=>document.getElementById(id);
+let register=false;
+let currentUser=null;
+let currentPage='';
+let loadVersion=0;
+let activeStatus='semua';
+let aspirations=[];
 
-function message(t) {
-  el('message').textContent = t;
-}
+function message(t){el('message').textContent=t}
 
-el('switchBtn').onclick = () => {
-  register = !register;
-  el('fullname').hidden = !register;
-  el('fullname').required = register;
-  el('formTitle').textContent = register ? 'Registrasi Warga' : 'Login Warga';
-  el('submitBtn').textContent = register ? 'Daftar' : 'Login';
-  el('switchBtn').textContent = register ? 'Kembali ke Login' : 'Daftar Akun Baru';
-  message('');
+const pages={
+ aspirasi:'Ruang Aspirasi Warga',
+ dokumentasi:'Dokumentasi Lingkungan',
+ arsip:'Arsip Pembahasan',
+ informasi:'Informasi Lingkungan'
 };
 
-async function showDashboard(user) {
-  const { data, error } = await db.from('profiles')
-    .select('full_name, role').eq('id', user.id).single();
-  if (error) throw error;
+el('switchBtn').onclick=()=>{
+ register=!register;
+ el('fullname').hidden=!register;
+ el('fullname').required=register;
+ el('formTitle').textContent=register?'Registrasi Warga':'Login Warga';
+ el('submitBtn').textContent=register?'Daftar':'Login';
+ el('switchBtn').textContent=register?'Kembali ke Login':'Daftar Akun Baru';
+ message('');
+};
 
-  currentUser = user;
-  el('userName').textContent = data.full_name;
-  el('userEmail').textContent = user.email;
-  el('auth').hidden = true;
-  el('dashboard').hidden = false;
-  showMenu();
+async function showDashboard(user){
+ const {data,error}=await db.from('profiles')
+ .select('full_name,role').eq('id',user.id).single();
+ if(error)throw error;
+ currentUser=user;
+ el('userName').textContent=data.full_name||user.email;
+ el('userEmail').textContent=user.email;
+ el('auth').hidden=true;
+ el('dashboard').hidden=false;
+ showMenu();
 }
 
-el('authForm').onsubmit = async e => {
-  e.preventDefault();
-  el('submitBtn').disabled = true;
-  message('Memproses...');
-  const email = el('email').value.trim();
-  const password = el('password').value;
-  try {
-    if (register) {
-      const { data, error } = await db.auth.signUp({
-        email, password,
-        options: {
-          data: { full_name: el('fullname').value.trim() },
-          emailRedirectTo: 'https://fixweb.id/paguyuban/tdp/users/'
-        }
-      });
-      if (error) throw error;
-      if (data.session) await showDashboard(data.user);
-      else message('Periksa email untuk konfirmasi akun.');
-    } else {
-      const { data, error } = await db.auth.signInWithPassword({
-        email, password
-      });
-      if (error) throw error;
-      await showDashboard(data.user);
+el('authForm').onsubmit=async e=>{
+ e.preventDefault();
+ el('submitBtn').disabled=true;
+ message('Memproses...');
+ try{
+  const email=el('email').value.trim();
+  const password=el('password').value;
+  if(register){
+   const {data,error}=await db.auth.signUp({
+    email,password,
+    options:{
+     data:{full_name:el('fullname').value.trim()},
+     emailRedirectTo:'https://fixweb.id/paguyuban/tdp/users/'
     }
-  } catch (e) {
-    message(e.message);
-  } finally {
-    el('submitBtn').disabled = false;
+   });
+   if(error)throw error;
+   if(data.session)await showDashboard(data.user);
+   else message('Periksa email untuk konfirmasi akun.');
+  }else{
+   const {data,error}=await db.auth.signInWithPassword({email,password});
+   if(error)throw error;
+   await showDashboard(data.user);
   }
+ }catch(e){message(e.message)}
+ finally{el('submitBtn').disabled=false}
 };
 
-const pages = {
-  aspirasi: 'Ruang Aspirasi Warga',
-  dokumentasi: 'Dokumentasi Lingkungan',
-  arsip: 'Arsip Pembahasan',
-  informasi: 'Informasi Lingkungan'
-};
-
-function showMenu() {
-  currentPage = '';
-  loadVersion++;
-  el('menu').hidden = false;
-  el('module').hidden = true;
-  message('');
+function showMenu(){
+ currentPage='';
+ loadVersion++;
+ el('menu').hidden=false;
+ el('module').hidden=true;
+ message('');
 }
 
-async function openPage(page) {
-  currentPage = page;
-  const version = ++loadVersion;
-  el('menu').hidden = true;
-  el('module').hidden = false;
-  el('moduleTitle').textContent = pages[page];
-  el('aspirasiForm').hidden = page !== 'aspirasi';
-  el('dokumentasiForm').hidden = page !== 'dokumentasi';
-  el('listTitle').textContent =
-    page === 'aspirasi' ? 'Aspirasi Saya' :
-    page === 'dokumentasi' ? 'Laporan Saya' : 'Daftar';
-  el('list').textContent = 'Memuat...';
-  message('');
+async function openPage(page){
+ currentPage=page;
+ const version=++loadVersion;
+ el('menu').hidden=true;
+ el('module').hidden=false;
+ el('moduleTitle').textContent=pages[page];
+ el('aspirasiTools').hidden=page!=='aspirasi';
+ el('aspirasiForm').hidden=true;
+ el('dokumentasiForm').hidden=page!=='dokumentasi';
+ el('listTitle').textContent=
+ page==='aspirasi'?'Seluruh Aspirasi Warga':
+ page==='dokumentasi'?'Laporan Saya':'Daftar';
+ el('list').textContent='Memuat...';
+ message('');
 
-  try {
-    const table = page === 'arsip' ? 'arsip_pembahasan' : page;
-    let query = db.from(table).select('*')
-      .order('created_at', { ascending: false });
-    if (page === 'aspirasi' || page === 'dokumentasi') {
-      query = query.eq('user_id', currentUser.id);
-    }
-    const { data, error } = await query;
-    if (error) throw error;
-    if (version !== loadVersion) return;
-    el('list').replaceChildren();
-    if (!data.length) {
-      el('list').textContent = 'Belum ada data.';
-      return;
-    }
-    for (const item of data) {
-      const card = document.createElement('article');
-      const title = document.createElement('strong');
-      title.textContent = item.judul;
-      card.append(title);
-      const body = document.createElement('p');
-      body.textContent = item.isi || item.deskripsi || '';
-      card.append(body);
-      if (item.status) {
-        const status = document.createElement('small');
-        status.textContent = 'Status: ' + item.status;
-        card.append(status);
-      }
-      if (item.lokasi) {
-        const location = document.createElement('small');
-        location.textContent = 'Lokasi: ' + item.lokasi;
-        card.append(location);
-      }
-      el('list').append(card);
-    }
-  } catch (e) {
-    if (version === loadVersion) {
-      el('list').textContent = 'Gagal memuat data.';
-      message(e.message);
-    }
+ try{
+  const table=page==='arsip'?'arsip_pembahasan':page;
+  let query=db.from(table).select('*')
+  .order('created_at',{ascending:false});
+
+  // Aspirasi: semua warga dapat membaca.
+  // Dokumentasi: hanya laporan milik sendiri.
+  if(page==='dokumentasi'){
+   query=query.eq('user_id',currentUser.id);
   }
+
+  const {data,error}=await query;
+  if(error)throw error;
+  if(version!==loadVersion)return;
+
+  if(page==='aspirasi'){
+   aspirations=data||[];
+   renderAspirations();
+  }else{
+   el('list').replaceChildren();
+   if(!data.length){
+    el('list').textContent='Belum ada data.';
+    return;
+   }
+   for(const item of data){
+    const card=document.createElement('article');
+    const title=document.createElement('strong');
+    title.textContent=item.judul||'Tanpa judul';
+    card.append(title);
+    const body=document.createElement('p');
+    body.textContent=item.isi||item.deskripsi||'';
+    card.append(body);
+    if(item.status){
+     const status=document.createElement('small');
+     status.textContent='Status: '+item.status;
+     card.append(status);
+    }
+    if(item.lokasi){
+     const loc=document.createElement('small');
+     loc.textContent='Lokasi: '+item.lokasi;
+     card.append(loc);
+    }
+    el('list').append(card);
+   }
+  }
+ }catch(e){
+  if(version===loadVersion){
+   el('list').textContent='Gagal memuat data.';
+   message(e.message);
+  }
+ }
 }
 
-document.querySelectorAll('[data-page]').forEach(btn => {
-  btn.onclick = () => openPage(btn.dataset.page);
+function renderAspirations(){
+ const search=el('searchAspirasi').value.toLowerCase();
+ const filtered=aspirations.filter(item=>{
+  const text=((item.judul||'')+' '+(item.isi||'')).toLowerCase();
+  const status=(item.status||'baru').toLowerCase();
+  return text.includes(search)&&
+  (activeStatus==='semua'||status===activeStatus);
+ });
+
+ el('list').replaceChildren();
+ if(!filtered.length){
+  el('list').textContent='Tidak ada aspirasi yang ditemukan.';
+  return;
+ }
+
+ filtered.forEach(item=>{
+  const card=document.createElement('article');
+  const title=document.createElement('strong');
+  title.textContent=item.judul||'Tanpa judul';
+  card.append(title);
+
+  const body=document.createElement('p');
+  body.textContent=item.isi||'';
+  card.append(body);
+
+  const status=document.createElement('span');
+  const st=(item.status||'baru').toLowerCase();
+  status.className='status '+st;
+  status.textContent='Status: '+st;
+  card.append(status);
+
+  const date=document.createElement('p');
+  const d=item.created_at?new Date(item.created_at).toLocaleString('id-ID'):'';
+  date.innerHTML='';
+  date.textContent=d;
+  card.append(date);
+
+  el('list').append(card);
+ });
+}
+
+document.querySelectorAll('[data-page]').forEach(btn=>{
+ btn.onclick=()=>openPage(btn.dataset.page);
 });
-el('backBtn').onclick = showMenu;
 
-el('aspirasiForm').onsubmit = async e => {
-  e.preventDefault();
-  const btn = e.submitter;
-  btn.disabled = true;
-  try {
-    const { error } = await db.from('aspirasi').insert({
-      user_id: currentUser.id,
-      judul: el('judulA').value.trim(),
-      isi: el('isiA').value.trim(),
-      status: 'baru'
-    });
-    if (error) throw error;
-    el('aspirasiForm').reset();
-    if (currentPage === 'aspirasi') {
-      await openPage('aspirasi');
-      message('Aspirasi berhasil dikirim.');
-    }
-  } catch (e) {
-    message(e.message);
-  } finally {
-    btn.disabled = false;
-  }
+el('backBtn').onclick=showMenu;
+
+el('newAspirasiBtn').onclick=()=>{
+ el('aspirasiForm').hidden=false;
+ el('listTitle').hidden=true;
+ el('list').hidden=true;
+ el('aspirasiTools').hidden=true;
 };
 
-el('dokumentasiForm').onsubmit = async e => {
-  e.preventDefault();
-  const btn = e.submitter;
-  btn.disabled = true;
-  try {
-    const { error } = await db.from('dokumentasi').insert({
-      user_id: currentUser.id,
-      judul: el('judulD').value.trim(),
-      deskripsi: el('isiD').value.trim(),
-      lokasi: el('lokasiD').value.trim()
-    });
-    if (error) throw error;
-    el('dokumentasiForm').reset();
-    if (currentPage === 'dokumentasi') {
-      await openPage('dokumentasi');
-      message('Laporan berhasil disimpan.');
-    }
-  } catch (e) {
-    message(e.message);
-  } finally {
-    btn.disabled = false;
-  }
+el('cancelAspirasi').onclick=()=>{
+ el('aspirasiForm').hidden=true;
+ el('listTitle').hidden=false;
+ el('list').hidden=false;
+ el('aspirasiTools').hidden=false;
 };
 
-el('logoutBtn').onclick = async () => {
-  const { error } = await db.auth.signOut();
-  if (error) return message(error.message);
-  currentUser = null;
-  showMenu();
-  el('dashboard').hidden = true;
-  el('auth').hidden = false;
-  el('authForm').reset();
-  if (register) el('switchBtn').click();
-  message('Anda telah logout.');
+el('aspirasiForm').onsubmit=async e=>{
+ e.preventDefault();
+ const btn=el('sendAspirasi');
+ btn.disabled=true;
+ try{
+  const {error}=await db.from('aspirasi').insert({
+   user_id:currentUser.id,
+   judul:el('judulA').value.trim(),
+   isi:el('isiA').value.trim(),
+   status:'baru'
+  });
+  if(error)throw error;
+  el('aspirasiForm').reset();
+  el('aspirasiForm').hidden=true;
+  el('listTitle').hidden=false;
+  el('list').hidden=false;
+  el('aspirasiTools').hidden=false;
+  await openPage('aspirasi');
+  message('Aspirasi berhasil dikirim.');
+ }catch(e){message(e.message)}
+ finally{btn.disabled=false}
 };
 
-async function init() {
-  try {
-    const { data, error } = await db.auth.getSession();
-    if (error) throw error;
-    if (data.session) await showDashboard(data.session.user);
-  } catch (e) {
-    message(e.message);
-  }
+el('dokumentasiForm').onsubmit=async e=>{
+ e.preventDefault();
+ const btn=e.submitter;
+ btn.disabled=true;
+ try{
+  const {error}=await db.from('dokumentasi').insert({
+   user_id:currentUser.id,
+   judul:el('judulD').value.trim(),
+   deskripsi:el('isiD').value.trim(),
+   lokasi:el('lokasiD').value.trim()
+  });
+  if(error)throw error;
+  el('dokumentasiForm').reset();
+  await openPage('dokumentasi');
+  message('Laporan berhasil disimpan.');
+ }catch(e){message(e.message)}
+ finally{btn.disabled=false}
+};
+
+el('searchAspirasi').oninput=renderAspirations;
+
+document.querySelectorAll('[data-status]').forEach(btn=>{
+ btn.onclick=()=>{
+  activeStatus=btn.dataset.status;
+  document.querySelectorAll('[data-status]').forEach(b=>
+   b.classList.toggle('active',b===btn)
+  );
+  renderAspirations();
+ };
+});
+
+el('logoutBtn').onclick=async()=>{
+ const {error}=await db.auth.signOut();
+ if(error)return message(error.message);
+ currentUser=null;
+ showMenu();
+ el('dashboard').hidden=true;
+ el('auth').hidden=false;
+ el('authForm').reset();
+ if(register)el('switchBtn').click();
+ message('Anda telah logout.');
+};
+
+async function init(){
+ try{
+  const {data,error}=await db.auth.getSession();
+  if(error)throw error;
+  if(data.session)await showDashboard(data.session.user);
+ }catch(e){message(e.message)}
 }
 init();
 </script>
