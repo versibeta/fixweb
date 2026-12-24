@@ -4,218 +4,182 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ruang Digital Paguyuban</title>
-<link rel="stylesheet"
-href="../assets/css/style.css">
+<title>Ruang Digital Paguyuban TDP</title>
+
+<link rel="stylesheet" href="../assets/css/style.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+/* Warna menu: hanya menu aktif yang dibuat lebih terang */
+.menu a,
+.menu span {
+  color: inherit;
+  text-decoration: none;
+}
+
+.menu a.active,
+.menu span.active {
+  color: #60a5fa !important;
+  font-weight: 600;
+}
+
+.menu a.inactive,
+.menu span.inactive {
+  opacity: .55;
+}
+
+/* Daftar aktivitas */
+.activity-item {
+  padding: 14px 0;
+  border-bottom: 1px solid rgba(148,163,184,.18);
+}
+
+.activity-item h3 {
+  margin: 0 0 8px;
+}
+
+.activity-item p {
+  margin: 0 0 8px;
+  line-height: 1.6;
+}
+
+.activity-date {
+  font-size: 12px;
+  opacity: .6;
+}
+
+.empty-activity {
+  opacity: .65;
+  padding: 12px 0;
+}
+</style>
 </head>
 
 <body>
 
-<div class="container">
+<main class="container">
 
-<header class="header">
- <div class="logo">👥</div>
- <div>
-  <h1>Ruang Digital Paguyuban</h1>
-  <div class="subtitle">Community Social Network</div>
- </div>
-</header>
+  <header class="header">
+    <h1>Ruang Digital Paguyuban</h1>
+    <p>Community Social Network</p>
+  </header>
 
-<section class="panel">
+  <hr>
 
- <div class="identity">
-  Paguyuban TDP
- </div>
+  <nav class="menu" aria-label="Menu utama">
+    <a href="./" class="active">Beranda</a>
+    <a href="../diskusi/" class="inactive">Diskusi</a>
+    <a href="../users/" class="active">Aspirasi</a>
+    <a href="../arsip/" class="inactive">Arsip</a>
+    <a href="../agenda/" class="inactive">Agenda</a>
+    <a href="../users/" class="active">Anggota</a>
+    <a href="../iuran/" class="inactive">Iuran</a>
+    <a href="../umkm/" class="inactive">UMKM</a>
+    <a href="../sosmed/" class="inactive">Sosmed</a>
+  </nav>
 
- <nav class="menu" id="menu"></nav>
+  <hr>
 
-</section>
+  <section class="activity">
+    <h2>Aktivitas komunitas</h2>
 
-<section class="panel">
+    <div id="aspirasiList">
+      <p class="empty-activity">Memuat aktivitas...</p>
+    </div>
+  </section>
 
- <h2 class="section-title">📢 Aspirasi Terbaru</h2>
+  <hr>
 
- <div id="aspirasi">
-  Memuat aspirasi...
- </div>
+  <section class="vision">
+    <h2>Visi</h2>
+    <p>
+      Terwujudnya komunitas paguyuban yang mandiri,
+      terhubung, transparan, dan berdaya melalui
+      ekosistem digital yang independen.
+    </p>
+  </section>
 
-</section>
+  <section class="mission">
+    <h2>Misi</h2>
+    <ul>
+      <li>Membangun platform digital milik komunitas secara mandiri.</li>
+      <li>Mengurangi ketergantungan terhadap platform sosial media eksternal.</li>
+      <li>Menjaga kedaulatan dan kepemilikan data komunitas.</li>
+      <li>Menyatukan komunikasi, aspirasi, dan aktivitas warga.</li>
+      <li>Mendorong kemandirian ekonomi melalui pemberdayaan UMKM.</li>
+      <li>Mengembangkan kolaborasi terbuka tanpa kehilangan independensi.</li>
+    </ul>
+  </section>
 
-<footer>
- Independent Prototype · Tahap Pengembangan<br>
- FixWeb.ID, 12/26
-</footer>
+  <hr>
 
-</div>
+  <footer class="footer">
+    <p>Terhubung Tanpa Ketergantungan</p>
+    <small>Independent Prototype · Tahap Pengembangan</small>
+  </footer>
+
+</main>
 
 <script>
+const SUPABASE_URL = "https://qvplmexxiomxwvwsvsul.supabase.co";
+const SUPABASE_KEY = "sb_publishable_cG9a0Tk3RoaB1ykFMtUZRw_cN4Ro5G9";
 
-// KONFIGURASI MENU
-const modules = [
- {
-  nama:"Beranda",
-  icon:"🏠",
-  aktif:true,
-  url:"./"
- },
- {
-  nama:"Diskusi",
-  icon:"💬",
-  aktif:false,
-  url:"../diskusi/"
- },
- {
-  nama:"Aspirasi",
-  icon:"📢",
-  aktif:true,
-  url:"../users/"
- },
- {
-  nama:"Arsip",
-  icon:"📁",
-  aktif:false,
-  url:"../arsip/"
- },
- {
-  nama:"Agenda",
-  icon:"📅",
-  aktif:false,
-  url:"../agenda/"
- },
- {
-  nama:"Anggota",
-  icon:"👥",
-  aktif:true,
-  url:"../users/"
- },
- {
-  nama:"Iuran",
-  icon:"💰",
-  aktif:false,
-  url:"../iuran/"
- },
- {
-  nama:"UMKM",
-  icon:"🏪",
-  aktif:false,
-  url:"../umkm/"
- },
- {
-  nama:"Sosmed",
-  icon:"🌐",
-  aktif:false,
-  url:"../sosmed/"
- }
-];
-
-const menu = document.getElementById("menu");
-
-modules.forEach(m=>{
- const el = document.createElement(
-  m.aktif ? "a" : "div"
- );
-
- el.className = "item " +
-  (m.aktif ? "active" : "inactive");
-
- if(m.aktif) el.href=m.url;
-
- const icon=document.createElement("span");
- icon.className="symbol";
- icon.textContent=m.icon;
-
- const nama=document.createElement("span");
- nama.textContent=m.nama;
-
- el.append(icon,nama);
- menu.appendChild(el);
-});
-
-
-// KONFIGURASI SUPABASE
-const SUPABASE_URL =
- "https://qvplmexxiomxwvwsvsul.supabase.co";
-
-const SUPABASE_KEY =
- "sb_publishable_cG9a0Tk3RoaB1ykFMtUZRw_cN4Ro5G9";
-
-const db = supabase.createClient(
- SUPABASE_URL,
- SUPABASE_KEY
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
 );
 
+async function loadAspirasi() {
+  const container = document.getElementById("aspirasiList");
 
-// ASPIRASI TERBARU
-async function loadAspirasi(){
+  const { data, error } = await db
+    .from("aspirasi")
+    .select("judul,isi,created_at")
+    .eq("status", "disetujui")
+    .order("created_at", { ascending: false })
+    .limit(3);
 
- const area=document.getElementById("aspirasi");
-
- try{
-
-  const {data,error}=await db
-   .from("aspirasi")
-   .select("judul,isi,status,created_at")
-   .eq("status","disetujui")
-   .order("created_at",{ascending:false})
-   .limit(3);
-
-  if(error) throw error;
-
-  area.replaceChildren();
-
-  if(!data || data.length===0){
-   area.textContent=
-    "Belum ada aspirasi yang dipublikasikan.";
-   return;
+  if (error) {
+    container.innerHTML =
+      '<p class="empty-activity">Aktivitas belum dapat dimuat.</p>';
+    console.error("Gagal memuat aspirasi:", error);
+    return;
   }
 
-  data.forEach(a=>{
+  if (!data || data.length === 0) {
+    container.innerHTML =
+      '<p class="empty-activity">Belum ada aktivitas yang ditampilkan.</p>';
+    return;
+  }
 
-   const card=document.createElement("article");
-   card.className="record";
+  container.innerHTML = "";
 
-   const status=document.createElement("span");
-   status.className="status";
-   status.textContent="Disetujui";
+  data.forEach(item => {
+    const article = document.createElement("article");
+    article.className = "activity-item";
 
-   const judul=document.createElement("h3");
-   judul.textContent=a.judul;
+    const title = document.createElement("h3");
+    title.textContent = item.judul;
 
-   const isi=document.createElement("p");
-   isi.textContent=a.isi;
+    const content = document.createElement("p");
+    content.textContent = item.isi;
 
-   const tanggal=document.createElement("div");
-   tanggal.className="date";
+    const date = document.createElement("small");
+    date.className = "activity-date";
+    date.textContent = item.created_at
+      ? new Date(item.created_at).toLocaleDateString("id-ID", {
+          day: "numeric",
+          month: "long",
+          year: "numeric"
+        })
+      : "";
 
-   tanggal.textContent=a.created_at
-    ? new Date(a.created_at).toLocaleDateString(
-       "id-ID",
-       {
-        day:"numeric",
-        month:"long",
-        year:"numeric"
-       }
-      )
-    : "";
-
-   card.append(status,judul,isi,tanggal);
-   area.appendChild(card);
-
+    article.append(title, content, date);
+    container.appendChild(article);
   });
-
- }catch(error){
-
-  console.error(error);
-  area.textContent=
-   "Aspirasi belum dapat dimuat.";
-
- }
-
 }
 
 loadAspirasi();
-
 </script>
 
 </body>
