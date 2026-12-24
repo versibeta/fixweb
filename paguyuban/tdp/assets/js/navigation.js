@@ -25,20 +25,15 @@ const navigationIcons = {
 
 const currentPage = document.body.dataset.page || "beranda";
 const navRoot = document.getElementById("navigation");
+const toggle = document.querySelector(".nav-toggle");
 
-if (navRoot) {
+if (navRoot && toggle) {
+
   navRoot.innerHTML = `
-    <div class="mobile-nav-bar">
-      <button class="nav-toggle" type="button"
-        aria-label="Buka menu" aria-expanded="false">
-        <span></span><span></span><span></span>
-      </button>
-      <span class="mobile-nav-title">Menu Paguyuban</span>
-    </div>
-
     <div class="nav-overlay"></div>
 
     <nav class="navigation-panel" aria-label="Navigasi utama">
+
       <div class="mobile-nav-heading">
         <strong>Ruang Digital Paguyuban</strong>
         <button class="nav-close" type="button"
@@ -58,10 +53,10 @@ if (navRoot) {
           </a>
         `).join("")}
       </div>
+
     </nav>
   `;
 
-  const toggle = navRoot.querySelector(".nav-toggle");
   const close = navRoot.querySelector(".nav-close");
   const overlay = navRoot.querySelector(".nav-overlay");
 
@@ -70,7 +65,10 @@ if (navRoot) {
     toggle.setAttribute("aria-expanded", String(open));
   }
 
-  toggle.addEventListener("click", () => setMenu(true));
+  toggle.addEventListener("click", () => {
+    setMenu(!navRoot.classList.contains("nav-open"));
+  });
+
   close.addEventListener("click", () => setMenu(false));
   overlay.addEventListener("click", () => setMenu(false));
 
