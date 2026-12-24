@@ -3,18 +3,16 @@
    PROFILE PAGE
 ========================= */
 
-:root {
+/* CONTAINER */
+
+.profile-container {
   --profile-bg: #0d1729;
   --profile-card: #17243a;
   --profile-border: #2b3b52;
   --profile-text: #f0f6fc;
   --profile-muted: #9aabc2;
   --profile-primary: #2563eb;
-}
 
-/* CONTAINER */
-
-.profile-container {
   max-width: 850px;
   margin: 0 auto;
   padding: 24px 16px;
@@ -37,7 +35,7 @@
 
 /* PROFILE CARD */
 
-.profile-card {
+.profile-container .profile-card {
   background: var(--profile-card);
   border: 1px solid var(--profile-border);
   border-radius: 16px;
@@ -46,7 +44,7 @@
 
 /* COVER */
 
-.profile-cover {
+.profile-container .profile-cover {
   height: 130px;
   background: linear-gradient(
     135deg,
@@ -58,7 +56,7 @@
 
 /* PROFILE INFO */
 
-.profile-info {
+.profile-container .profile-info {
   position: relative;
   padding: 0 24px 24px;
   text-align: center;
@@ -66,7 +64,7 @@
 
 /* AVATAR */
 
-.profile-avatar {
+.profile-container .profile-avatar {
   width: 100px;
   height: 100px;
   margin: -50px auto 12px;
@@ -81,7 +79,7 @@
   font-size: 42px;
 }
 
-.profile-avatar img {
+.profile-container .profile-avatar img {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -121,7 +119,7 @@
 
 /* PROFILE DETAIL */
 
-.profile-detail {
+.profile-container .profile-detail {
   margin-top: 20px;
   padding: 20px;
   background: var(--profile-card);
@@ -129,7 +127,7 @@
   border-radius: 16px;
 }
 
-.profile-detail h3 {
+.profile-container .profile-detail h3 {
   margin: 0 0 12px;
   font-size: 18px;
   color: var(--profile-text);
@@ -164,7 +162,7 @@
 
 /* HIDDEN */
 
-[hidden] {
+.profile-container [hidden] {
   display: none !important;
 }
 
@@ -175,7 +173,7 @@
     padding: 16px 12px;
   }
 
-  .profile-cover {
+  .profile-container .profile-cover {
     height: 110px;
   }
 }
@@ -187,11 +185,11 @@
     padding: 12px 10px;
   }
 
-  .profile-info {
+  .profile-container .profile-info {
     padding: 0 16px 18px;
   }
 
-  .profile-avatar {
+  .profile-container .profile-avatar {
     width: 84px;
     height: 84px;
     margin-top: -42px;
@@ -202,7 +200,7 @@
     font-size: 20px;
   }
 
-  .profile-detail {
+  .profile-container .profile-detail {
     padding: 16px;
   }
 
