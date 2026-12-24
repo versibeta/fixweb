@@ -3,18 +3,12 @@ async function loadAspirasi() {
 
     const area = document.getElementById("aspirasi");
 
-    console.log("Mulai loadAspirasi");
-    console.log("Database:", window.db);
-
-    if (!area) {
-        console.error("Elemen aspirasi tidak ditemukan");
-        return;
-    }
+    if (!area) return;
 
     try {
 
         if (!window.db) {
-            throw new Error("window.db tidak tersedia");
+            throw new Error("Koneksi Supabase belum tersedia.");
         }
 
         const { data, error } = await window.db
@@ -24,19 +18,18 @@ async function loadAspirasi() {
             .order("created_at", { ascending: false })
             .limit(3);
 
-        console.log("Data:", data);
-        console.log("Error Supabase:", error);
-
         if (error) throw error;
 
         area.replaceChildren();
 
         if (!data || data.length === 0) {
-            area.textContent = "Belum ada aspirasi yang dipublikasikan.";
+            area.textContent =
+                "Belum ada aspirasi yang dipublikasikan.";
             return;
         }
 
         data.forEach(a => {
+
             const card = document.createElement("article");
             card.className = "record";
 
@@ -48,14 +41,15 @@ async function loadAspirasi() {
 
             card.append(judul, isi);
             area.appendChild(card);
+
         });
 
     } catch (error) {
 
-        console.error("KESALAHAN:", error);
-
         area.textContent =
-            "Error: " + (error.message || String(error));
+            "Aspirasi belum dapat dimuat. " +
+            (error.message || "");
+
     }
 }
 
