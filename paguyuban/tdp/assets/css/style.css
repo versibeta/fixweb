@@ -733,31 +733,3 @@ hr {
     font-size: 12px;
   }
 }
-
-
-/* =========================================
-   HEADER FULL WIDTH
-========================================= */
-
-#header {
-  width: 100%;
-  background: #0d1117;
-  margin: 0;
-  padding: 0 20px;
-}
-
-#header .header {
-  width: 100%;
-  max-width: 850px;
-  margin: 0 auto;
-  background: #0d1117;
-}
-
-/* MOBILE */
-
-@media (max-width: 700px) {
-  #header {
-    padding: 0 15px;
-  }
-}
-
