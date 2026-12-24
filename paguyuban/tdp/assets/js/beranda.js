@@ -1,77 +1,83 @@
 
-document.addEventListener("DOMContentLoaded", loadAspirasi);
+// ASPIRASI TERBARU
 
-async function loadAspirasi() {
-    const container = document.getElementById("activityList");
+async function loadAspirasi(){
 
-    if (!container) {
-        console.error("Elemen activityList tidak ditemukan.");
-        return;
-    }
+ const area = document.getElementById("aspirasi");
 
-    container.textContent = "Memuat aktivitas...";
+ if (!area) {
+   console.error("Elemen aspirasi tidak ditemukan.");
+   return;
+ }
 
-    try {
-        // Pastikan Supabase sudah tersedia
-        const db = window.supabaseClient;
+ try {
 
-        if (!db) {
-            throw new Error("Supabase client belum tersedia. Periksa supabase.js.");
-        }
+  const db = window.db;
 
-        // Ambil aktivitas yang telah disetujui
-        const request = db
-            .from("aspirasi")
-            .select("judul,isi,created_at")
-            .eq("status", "disetujui")
-            .order("created_at", { ascending: false })
-            .limit(3);
+  if (!db) {
+   throw new Error("Supabase client belum tersedia.");
+  }
 
-        // Batasi waktu tunggu agar tidak menggantung
-        const timeout = new Promise((_, reject) => {
-            setTimeout(() => {
-                reject(new Error("Koneksi ke server terlalu lama."));
-            }, 15000);
-        });
+  const {data,error} = await db
+   .from("aspirasi")
+   .select("judul,isi,status,created_at")
+   .eq("status","disetujui")
+   .order("created_at",{ascending:false})
+   .limit(3);
 
-        const { data, error } = await Promise.race([
-            request,
-            timeout
-        ]);
+  if(error) throw error;
 
-        if (error) throw error;
+  area.replaceChildren();
 
-        container.replaceChildren();
+  if(!data || data.length===0){
+   area.textContent =
+    "Belum ada aspirasi yang dipublikasikan.";
+   return;
+  }
 
-        if (!data || data.length === 0) {
-            container.textContent = "Belum ada aktivitas yang ditampilkan.";
-            return;
-        }
+  data.forEach(a=>{
 
-        data.forEach(item => {
-            const article = document.createElement("article");
-            article.className = "activity-item";
+   const card=document.createElement("article");
+   card.className="record";
 
-            const title = document.createElement("h3");
-            title.textContent = item.judul || "Tanpa judul";
+   const status=document.createElement("span");
+   status.className="status";
+   status.textContent="Disetujui";
 
-            const content = document.createElement("p");
-            content.textContent = item.isi || "";
+   const judul=document.createElement("h3");
+   judul.textContent=a.judul;
 
-            const date = document.createElement("small");
-            date.textContent = item.created_at
-                ? new Date(item.created_at).toLocaleDateString("id-ID")
-                : "";
+   const isi=document.createElement("p");
+   isi.textContent=a.isi;
 
-            article.append(title, content, date);
-            container.appendChild(article);
-        });
+   const tanggal=document.createElement("div");
+   tanggal.className="date";
 
-} catch (error) {
-    console.error("Gagal memuat aktivitas:", error);
+   tanggal.textContent=a.created_at
+    ? new Date(a.created_at).toLocaleDateString(
+       "id-ID",
+       {
+        day:"numeric",
+        month:"long",
+        year:"numeric"
+       }
+      )
+    : "";
 
-    container.textContent =
-        "Error: " + (error.message || String(error));
+   card.append(status,judul,isi,tanggal);
+   area.appendChild(card);
+
+  });
+
+ } catch(error) {
+
+  console.error("Gagal memuat aspirasi:",error);
+
+  area.textContent =
+   "Aspirasi belum dapat dimuat.";
+
+ }
+
 }
-    
-}
+
+loadAspirasi();
