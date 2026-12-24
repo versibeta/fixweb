@@ -53,16 +53,54 @@ a {
 
 /* HEADER */
 
+
+/* HEADER ANDROID STYLE */
+
 .header {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 12px 0 22px;
+}
+
+.header-home {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text);
+}
+
+.header-home svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .header-title {
+  flex: 1;
   min-width: 0;
 }
+
+/* DRAWER NAVY */
+
+@media (max-width: 700px) {
+  .navigation-panel {
+    background: #101827;
+    border-right: 1px solid #29384b;
+  }
+
+  .navigation-panel .menu-item.active {
+    background: #202d40;
+    color: #7dd3fc;
+  }
+}
+
 
 .logo {
   width: 38px;
@@ -91,27 +129,26 @@ h1 {
 /* TOMBOL NAVIGASI HP */
 
 .nav-toggle {
-  display: none;
-  width: 42px;
-  height: 42px;
+  margin-left: auto;
+  width: 44px;
+  height: 44px;
   flex-shrink: 0;
-  padding: 0;
+  border-radius: 50%;
+  background: #30343b;
+  border: 1px solid #414957;
+  display: flex;
   align-items: center;
   justify-content: center;
   flex-direction: column;
   gap: 5px;
-  border: 1px solid var(--border);
-  border-radius: 50%;
-  background: var(--surface);
-  cursor: pointer;
+  padding: 0;
 }
 
 .nav-toggle span {
-  display: block;
-  width: 17px;
+  width: 18px;
   height: 2px;
+  background: #f1f5f9;
   border-radius: 2px;
-  background: var(--text);
 }
 
 /* GENERAL SECTION */
