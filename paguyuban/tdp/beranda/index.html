@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ruang Digital Paguyuban</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:#171717;
+  color:#eee;
+  font:16px/1.55 Arial,sans-serif;
+}
+main{
+  max-width:760px;
+  margin:16px auto;
+  padding:20px;
+  background:#242424;
+  border:1px solid #484848;
+  border-radius:18px;
+}
+header{
+  display:flex;
+  align-items:center;
+  gap:14px;
+}
+h1{
+  margin:0;
+  font-size:clamp(21px,5vw,32px);
+  line-height:1.2;
+}
+h2{font-size:21px;margin:0 0 8px}
+p{margin:8px 0}
+.muted,footer{color:#b8b8b8}
+.logo{
+  width:44px;
+  height:44px;
+  flex-shrink:0;
+}
+svg{
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.7;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+hr{
+  border:0;
+  border-top:1px solid #484848;
+  margin:20px 0;
+}
+.menu{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:10px;
+}
+.tile{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  min-height:92px;
+  background:#303030;
+  border:1px solid #484848;
+  border-radius:12px;
+  font-size:15px;
+}
+.tile svg{width:30px;height:30px}
+section{margin:18px 0}
+ul{padding-left:22px;margin:8px 0}
+li{margin:6px 0}
+.login{
+  display:inline-block;
+  padding:9px 16px;
+  border:1px solid #666;
+  border-radius:20px;
+  color:#eee;
+  text-decoration:none;
+}
+.slogan{text-align:center;font-weight:bold}
+footer{
+  text-align:center;
+  font-size:13px;
+}
+@media(max-width:480px){
+  main{margin:8px;padding:14px}
+  .menu{gap:7px}
+  .tile{min-height:78px;font-size:13px}
+  .logo{width:36px;height:36px}
+  .muted{font-size:14px}
+}
+</style>
+</head>
+<body>
+
+<!-- Kumpulan ikon -->
+<svg xmlns="http://www.w3.org/2000/svg"
+     style="display:none">
+  <symbol id="users" viewBox="0 0 24 24">
+    <circle cx="9" cy="7" r="4"/>
+    <path d="M2 21v-2a7 7 0 0 1 14 0v2
+             M16 3a4 4 0 0 1 0 8
+             M18 14a6 6 0 0 1 4 6"/>
+  </symbol>
+  <symbol id="home" viewBox="0 0 24 24">
+    <path d="M2 10l10-8 10 8
+             M5 8v13h14V8
+             M9 21v-8h6v8"/>
+  </symbol>
+  <symbol id="chat" viewBox="0 0 24 24">
+    <path d="M3 3h15v12H9l-6 4z
+             M18 8h3v13l-6-4h-4"/>
+  </symbol>
+  <symbol id="aspirasi" viewBox="0 0 24 24">
+    <path d="M3 9l18-6v18L3 15z
+             M6 16l2 6h4l-2-5"/>
+  </symbol>
+  <symbol id="arsip" viewBox="0 0 24 24">
+    <path d="M2 6h8l3 3h9v12H2z
+             M2 6V3h8l3 3h7v3"/>
+  </symbol>
+  <symbol id="agenda" viewBox="0 0 24 24">
+    <rect x="3" y="5" width="18" height="16" rx="2"/>
+    <path d="M7 2v6M17 2v6M3 11h18
+             M7 15h3m4 0h3M7 18h3"/>
+  </symbol>
+  <symbol id="iuran" viewBox="0 0 24 24">
+    <rect x="3" y="5" width="18" height="16" rx="2"/>
+    <path d="M3 9h18M21 13h-6v5h6"/>
+  </symbol>
+  <symbol id="umkm" viewBox="0 0 24 24">
+    <path d="M3 9l3-6h12l3 6
+             M3 9v2a3 3 0 0 0 6 0
+             a3 3 0 0 0 6 0a3 3 0 0 0 6 0V9z
+             M5 14v7h14v-7M9 21v-6h6v6"/>
+  </symbol>
+  <symbol id="sosmed" viewBox="0 0 24 24">
+    <circle cx="18" cy="4" r="3"/>
+    <circle cx="5" cy="12" r="3"/>
+    <circle cx="18" cy="20" r="3"/>
+    <path d="M8 10l7-4M8 14l7 4"/>
+  </symbol>
+</svg>
+
+<main>
+  <header>
+    <svg class="logo"><use href="#users"/></svg>
+    <div>
+      <h1>Ruang Digital Paguyuban</h1>
+      <div class="muted">Community Social Network</div>
+    </div>
+  </header>
+
+  <hr>
+
+  <nav class="menu" aria-label="Menu utama">
+    <div class="tile">
+      <svg><use href="#home"/></svg>Beranda
+    </div>
+    <div class="tile">
+      <svg><use href="#chat"/></svg>Diskusi
+    </div>
+    <div class="tile">
+      <svg><use href="#aspirasi"/></svg>Aspirasi
+    </div>
+    <div class="tile">
+      <svg><use href="#arsip"/></svg>Arsip
+    </div>
+    <div class="tile">
+      <svg><use href="#agenda"/></svg>Agenda
+    </div>
+    <div class="tile">
+      <svg><use href="#users"/></svg>Anggota
+    </div>
+    <div class="tile">
+      <svg><use href="#iuran"/></svg>Iuran
+    </div>
+    <div class="tile">
+      <svg><use href="#umkm"/></svg>UMKM
+    </div>
+    <div class="tile">
+      <svg><use href="#sosmed"/></svg>Sosmed
+    </div>
+  </nav>
+
+  <hr>
+
+  <section>
+    <div class="muted">Aktivitas komunitas</div>
+    <h2>Kerja bakti lingkungan</h2>
+    <p>Dokumentasi kegiatan dan informasi warga.</p>
+    <p class="muted">Contoh aktivitas komunitas</p>
+  </section>
+
+  <hr>
+
+  <section>
+    <h2>Visi</h2>
+    <p>Mewujudkan komunitas yang independen,
+    terhubung, transparan, dan berdaya melalui
+    ekosistem digital.</p>
+  </section>
+
+  <section>
+    <h2>Misi</h2>
+    <ul>
+      <li>Membangun platform digital komunitas yang independen.</li>
+      <li>Menyatukan komunikasi dan aktivitas komunitas.</li>
+      <li>Menyediakan ruang aspirasi dan partisipasi warga.</li>
+      <li>Mendorong transparansi pengelolaan paguyuban.</li>
+      <li>Menjaga kedaulatan data komunitas.</li>
+      <li>Mengembangkan potensi ekonomi dan UMKM anggota.</li>
+      <li>Mengintegrasikan publikasi sosial media.</li>
+    </ul>
+  </section>
+
+  <hr>
+
+  <div class="slogan">
+    Terhubung Tanpa Ketergantungan
+  </div>
+
+  <hr>
+
+  <footer>
+    Independent Prototype · Tahap Pengembangan
+  </footer>
+</main>
+</body>
+</html>
