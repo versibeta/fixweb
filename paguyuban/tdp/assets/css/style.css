@@ -733,3 +733,142 @@ hr {
     font-size: 12px;
   }
 }
+
+
+
+/* =========================================
+   HEADER ACCOUNT DROPDOWN
+========================================= */
+
+#akunHeader {
+  position: relative;
+  flex-shrink: 0;
+}
+
+#tombolAkun {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  padding: 6px;
+}
+
+#ikonAkun svg {
+  width: 25px;
+  height: 25px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+#fotoAkun {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+#menuAkun {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 260px;
+  max-width: calc(100vw - 24px);
+  padding: 16px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid #454545;
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.35);
+  z-index: 1000;
+}
+
+#menuAkun[hidden],
+#menuAkun [hidden],
+#akunHeader [hidden] {
+  display: none !important;
+}
+
+#menuAkun strong {
+  display: block;
+  margin-bottom: 10px;
+}
+
+#menuAkun form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+#menuAkun input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px;
+  border: 1px solid #555;
+  border-radius: 6px;
+  background: #1c1c1c;
+  color: #fff;
+  font-size: 14px;
+}
+
+#menuAkun button,
+#menuAkun a {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  padding: 10px;
+  border: none;
+  border-radius: 6px;
+  text-align: left;
+  text-decoration: none;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+#menuAkun button {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+#menuAkun button:hover,
+#menuAkun a:hover {
+  background: #444;
+}
+
+.akun-pilihan {
+  display: flex;
+  gap: 8px;
+}
+
+.akun-pilihan button {
+  text-align: center !important;
+}
+
+#menuAkun a {
+  color: var(--text);
+}
+
+#menuAkun hr {
+  border: 0;
+  border-top: 1px solid #555;
+  margin: 12px 0;
+}
+
+#pesanAkun {
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--accent);
+  overflow-wrap: anywhere;
+}
+
+#menuAkun button:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
