@@ -1,0 +1,16 @@
+:root {
+  --menu-active: #7dd3fc;
+  --menu-inactive: #64748b;
+}
+
+.item {
+  color: var(--menu-inactive);
+}
+
+.item.active {
+  color: var(--menu-active);
+}
+
+.item.inactive {
+  color: var(--menu-inactive);
+}
