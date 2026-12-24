@@ -1,53 +1,76 @@
 
-const db = window.supabaseClient;
+document.addEventListener("DOMContentLoaded", loadAspirasi);
 
 async function loadAspirasi() {
-  const container = document.getElementById("activityList");
+    const container = document.getElementById("activityList");
 
-  const { data, error } = await db
-    .from("aspirasi")
-    .select("judul,isi,created_at")
-    .eq("status", "disetujui")
-    .order("created_at", { ascending: false })
-    .limit(3);
+    if (!container) {
+        console.error("Elemen activityList tidak ditemukan.");
+        return;
+    }
 
-  if (error) {
-    console.error(error);
-    container.textContent = "Aktivitas belum dapat dimuat.";
-    return;
-  }
+    container.textContent = "Memuat aktivitas...";
 
-  if (!data || data.length === 0) {
-    container.textContent =
-      "Belum ada aktivitas yang ditampilkan.";
-    return;
-  }
+    try {
+        // Pastikan Supabase sudah tersedia
+        const db = window.supabaseClient;
 
-  container.innerHTML = "";
+        if (!db) {
+            throw new Error("Supabase client belum tersedia. Periksa supabase.js.");
+        }
 
-  data.forEach(item => {
-    const article = document.createElement("article");
-    article.className = "activity-entry";
+        // Ambil aktivitas yang telah disetujui
+        const request = db
+            .from("aspirasi")
+            .select("judul,isi,created_at")
+            .eq("status", "disetujui")
+            .order("created_at", { ascending: false })
+            .limit(3);
 
-    const title = document.createElement("h2");
-    title.textContent = item.judul;
+        // Batasi waktu tunggu agar tidak menggantung
+        const timeout = new Promise((_, reject) => {
+            setTimeout(() => {
+                reject(new Error("Koneksi ke server terlalu lama."));
+            }, 15000);
+        });
 
-    const content = document.createElement("p");
-    content.textContent = item.isi;
+        const { data, error } = await Promise.race([
+            request,
+            timeout
+        ]);
 
-    const date = document.createElement("small");
-    date.className = "activity-date";
-    date.textContent = item.created_at
-      ? new Date(item.created_at).toLocaleDateString("id-ID", {
-          day: "numeric",
-          month: "long",
-          year: "numeric"
-        })
-      : "";
+        if (error) throw error;
 
-    article.append(title, content, date);
-    container.appendChild(article);
-  });
+        container.replaceChildren();
+
+        if (!data || data.length === 0) {
+            container.textContent = "Belum ada aktivitas yang ditampilkan.";
+            return;
+        }
+
+        data.forEach(item => {
+            const article = document.createElement("article");
+            article.className = "activity-item";
+
+            const title = document.createElement("h3");
+            title.textContent = item.judul || "Tanpa judul";
+
+            const content = document.createElement("p");
+            content.textContent = item.isi || "";
+
+            const date = document.createElement("small");
+            date.textContent = item.created_at
+                ? new Date(item.created_at).toLocaleDateString("id-ID")
+                : "";
+
+            article.append(title, content, date);
+            container.appendChild(article);
+        });
+
+    } catch (error) {
+        console.error("Gagal memuat aktivitas:", error);
+
+        container.textContent =
+            "Aktivitas belum dapat dimuat. Silakan coba kembali.";
+    }
 }
-
-loadAspirasi();
