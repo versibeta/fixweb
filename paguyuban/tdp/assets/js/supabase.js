@@ -1,6 +1,4 @@
 // KONFIGURASI SUPABASE
-alert("SUPABASE.JS TERPANGGIL");
-
 
 const SUPABASE_URL =
  "https://qvplmexxiomxwvwsvsul.supabase.co";
@@ -12,13 +10,3 @@ window.db = supabase.createClient(
  SUPABASE_URL,
  SUPABASE_KEY
 );
-
-document.getElementById("aspirasi").textContent =
- "File eksternal berhasil dijalankan";
-
-window.db = supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
-);
-
-alert(window.db ? "DATABASE BERHASIL DIBUAT" : "DATABASE GAGAL");
