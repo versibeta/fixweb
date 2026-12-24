@@ -5,22 +5,23 @@
    ========================================= */
 
 :root {
-  --background: #000000;
-  --surface: #2f2f2f;
-  --surface-hover: #383838;
+  --background: #0d1117;
+  --surface: #161b22;
+  --surface-hover: #21262d;
 
-  --text: #ececec;
-  --muted: #a1a1a1;
+  --text: #f0f6fc;
+  --muted: #8b949e;
 
-  --accent: #60a5fa;
-  --accent-soft: #bfdbfe;
-  --accent-bg: #263b52;
+  --accent: #58a6ff;
+  --accent-soft: #b6d7ff;
+  --accent-bg: #1f3a5a;
 
-  --border: #414141;
-  --disabled: #999999;
+  --border: #30363d;
+  --disabled: #8b949e;
 
   --radius: 12px;
 }
+
 
 * {
   box-sizing: border-box;
@@ -35,8 +36,7 @@ body {
   background: var(--background);
   color: var(--text);
   font-family: Arial, sans-serif;
-  font-size: 15px;
-  line-height: 1.6;
+line-height: 1.6;
 }
 
 a {
@@ -55,6 +55,16 @@ a {
 
 
 /* HEADER ANDROID STYLE */
+
+#header {
+  background: #000000;
+}
+
+.header {
+  background: #000000;
+  padding: 14px 15px;
+}
+
 
 .header {
   display: flex;
