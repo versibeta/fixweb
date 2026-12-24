@@ -1,6 +1,11 @@
 
+/* =========================================
+   RUANG DIGITAL PAGUYUBAN
+   GLOBAL HEADER
+========================================= */
+
 document.getElementById("header").innerHTML = `
-<header class="header" style="display:flex; align-items:center;">
+<header class="header">
 
   <!-- TOGGLE NAVIGASI -->
   <button class="nav-toggle" type="button"
@@ -13,52 +18,48 @@ document.getElementById("header").innerHTML = `
   <div class="header-title">
     <h1>Ruang Digital Paguyuban</h1>
     <div class="subtitle">
-      <span>Community Social Network</span>
+      Community Social Network
     </div>
   </div>
 
   <!-- AKUN -->
-  <div id="akunHeader" style="position:relative; margin-left:auto;">
+  <div id="akunHeader">
 
-    <!-- IKON LOGIN / FOTO PROFIL -->
     <button id="tombolAkun" type="button"
       aria-label="Login"
-      aria-expanded="false"
-      style="width:auto;height:auto;padding:4px;
-             border:0;background:transparent;
-             border-radius:0;box-shadow:none;
-             cursor:pointer;">
+      aria-expanded="false">
 
-      <span id="ikonAkun"
-        style="font-size:23px;color:#bfdbfe;">⇥</span>
+      <!-- IKON LOGIN -->
+      <span id="ikonAkun">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
+          <path d="M10 17l5-5-5-5"/>
+          <path d="M15 12H3"/>
+        </svg>
+      </span>
 
-      <img id="fotoAkun" alt="Foto profil" hidden
-        style="width:38px;height:38px;object-fit:cover;
-               border-radius:50%;">
+      <!-- FOTO PROFIL -->
+      <img id="fotoAkun"
+        alt="Foto profil" hidden>
     </button>
 
-    <!-- MENU PROFIL -->
-    <div id="menuAkun" hidden
-      style="position:absolute;right:0;top:46px;z-index:999;
-             width:210px;padding:14px;background:#171c24;
-             border:1px solid #414141;border-radius:8px;">
+    <!-- DROPDOWN -->
+    <div id="menuAkun" hidden>
 
       <strong id="namaAkun">Akun Warga</strong>
       <div id="usernameAkun" class="muted"></div>
 
-      <hr style="margin:10px 0;">
+      <hr>
 
-      <a href="../profil/" style="display:block;padding:8px 0;">
-        Profil Saya
-      </a>
+      <a href="../profil/">Profil Saya</a>
 
-      <button id="keluarAkun" type="button"
-        style="width:100%;text-align:left;">
+      <button id="keluarAkun" type="button">
         Keluar
       </button>
-    </div>
 
+    </div>
   </div>
+
 </header>
 `;
 
@@ -70,15 +71,22 @@ const akunHeader = document.getElementById("akunHeader");
 
 let penggunaLogin = false;
 
+/* MENU AKUN */
+
 function bukaMenuAkun(buka) {
   if (!penggunaLogin) return;
 
   menuAkun.hidden = !buka;
-  tombolAkun.setAttribute("aria-expanded", String(buka));
+  tombolAkun.setAttribute(
+    "aria-expanded",
+    String(buka)
+  );
 }
 
-// KLIK IKON / FOTO
+/* KLIK AKUN */
+
 tombolAkun.addEventListener("click", () => {
+
   if (!penggunaLogin) {
     location.href = "../users/";
     return;
@@ -87,21 +95,24 @@ tombolAkun.addEventListener("click", () => {
   bukaMenuAkun(menuAkun.hidden);
 });
 
-// KLIK DI LUAR MENU
+/* KLIK DI LUAR */
+
 document.addEventListener("click", (event) => {
   if (!akunHeader.contains(event.target)) {
     bukaMenuAkun(false);
   }
 });
 
-// TOMBOL ESCAPE
+/* ESCAPE */
+
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") {
     bukaMenuAkun(false);
   }
 });
 
-// KELUAR
+/* LOGOUT */
+
 document.getElementById("keluarAkun")
   .addEventListener("click", async () => {
 
@@ -115,8 +126,10 @@ document.getElementById("keluarAkun")
     location.href = "../beranda/";
   });
 
-// MEMUAT STATUS AKUN
+/* MEMUAT STATUS AKUN */
+
 async function muatAkunHeader() {
+
   if (!window.db) return;
 
   const {
@@ -128,7 +141,10 @@ async function muatAkunHeader() {
 
   penggunaLogin = true;
 
-  tombolAkun.setAttribute("aria-label", "Menu profil");
+  tombolAkun.setAttribute(
+    "aria-label",
+    "Menu profil"
+  );
 
   const { data: profil } = await window.db
     .from("profiles")
@@ -136,18 +152,13 @@ async function muatAkunHeader() {
     .eq("id", user.id)
     .maybeSingle();
 
-  if (!profil) {
-    ikonAkun.textContent = "👤";
-    return;
-  }
-
   document.getElementById("namaAkun").textContent =
-    profil.full_name || "Akun Warga";
+    profil?.full_name || "Akun Warga";
 
   document.getElementById("usernameAkun").textContent =
-    profil.username ? "@" + profil.username : "";
+    profil?.username ? "@" + profil.username : "";
 
-  if (profil.foto_profil) {
+  if (profil?.foto_profil) {
     fotoAkun.src = profil.foto_profil;
     fotoAkun.hidden = false;
     ikonAkun.hidden = true;
