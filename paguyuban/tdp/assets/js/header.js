@@ -14,10 +14,13 @@ document.getElementById("header").innerHTML = `
     <path d="M18 14a6 6 0 0 1 4 6"/>
   </svg>
 
-  <div class="header-title" style="flex:1;">
-    <h1>Ruang Digital Paguyuban</h1>
-    <div class="subtitle">Community Social Network</div>
+<div class="header-title">
+  <h1>Ruang Digital Paguyuban</h1>
+  <div class="subtitle">
+    <span>Nama</span>
+    <span class="title-arrow">⌄</span>
   </div>
+</div>
 
   <div id="akunHeader" style="position:relative;">
     <button id="tombolAkun" type="button"
