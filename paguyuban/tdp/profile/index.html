@@ -1,2 +1,78 @@
-i
-jgcvjjjiu bjjhhhh bnnnhhh bbjjj
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0">
+
+  <title>Profil Saya | Ruang Digital Paguyuban</title>
+
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="profile.css">
+</head>
+
+<body>
+
+  <div id="header"></div>
+
+  <main class="profile-container">
+
+    <a href="../beranda/" class="back-home">
+      ← Kembali ke Beranda
+    </a>
+
+    <section class="profile-card">
+
+      <div class="profile-cover"></div>
+
+      <div class="profile-info">
+
+        <div class="profile-avatar">
+          <span id="defaultAvatar">👤</span>
+
+          <img id="fotoProfil"
+            alt="Foto Profil" hidden>
+        </div>
+
+        <h2 id="namaProfil">Memuat profil...</h2>
+
+        <p id="usernameProfil"></p>
+
+        <button id="editProfil" type="button">
+          Edit Profil
+        </button>
+
+      </div>
+
+    </section>
+
+    <section class="profile-detail">
+
+      <h3>Informasi Warga</h3>
+
+      <div class="detail-item">
+        <span>Nama Lengkap</span>
+        <strong id="detailNama">-</strong>
+      </div>
+
+      <div class="detail-item">
+        <span>Username</span>
+        <strong id="detailUsername">-</strong>
+      </div>
+
+    </section>
+
+  </main>
+
+  <div id="footer"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <script src="../js/supabase.js"></script>
+  <script src="../js/header.js"></script>
+  <script src="../js/footer.js"></script>
+
+  <script src="profile.js"></script>
+
+</body>
+</html>
