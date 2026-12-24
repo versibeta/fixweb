@@ -1,8 +1,5 @@
 // KONFIGURASI SUPABASE
 
-document.getElementById("aspirasi").textContent =
-    "FILE SUPABASE.JS BERHASIL DIMUAT";
-
 const SUPABASE_URL =
  "https://qvplmexxiomxwvwsvsul.supabase.co";
 
@@ -15,8 +12,5 @@ window.db = supabase.createClient(
 );
 
 document.getElementById("aspirasi").textContent =
-    window.db
-    ? "SUPABASE CLIENT BERHASIL DIBUAT"
-    : "SUPABASE CLIENT GAGAL";
-
+ "File eksternal berhasil dijalankan";
 
