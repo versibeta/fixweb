@@ -67,10 +67,11 @@ async function loadAspirasi() {
             container.appendChild(article);
         });
 
-    } catch (error) {
-        console.error("Gagal memuat aktivitas:", error);
+} catch (error) {
+    console.error("Gagal memuat aktivitas:", error);
 
-        container.textContent =
-            "Aktivitas belum dapat dimuat. Silakan coba kembali.";
-    }
+    container.textContent =
+        "Error: " + (error.message || String(error));
+}
+    
 }
