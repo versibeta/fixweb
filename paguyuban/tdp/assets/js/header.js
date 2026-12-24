@@ -754,12 +754,18 @@ async function muatAkunHeader() {
    STATUS BELUM LOGIN
 ========================================= */
 
+/* =========================================
+   STATUS BELUM LOGIN
+========================================= */
+
 function tampilkanStatusBelumLogin() {
 
   menuBelumLogin.hidden = false;
   menuSudahLogin.hidden = true;
 
+  ikonAkun.innerHTML = ikonLoginHTML;
   ikonAkun.hidden = false;
+
   fotoAkun.hidden = true;
 
   tombolAkun.setAttribute(
