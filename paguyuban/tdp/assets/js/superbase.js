@@ -1,13 +1,12 @@
+// KONFIGURASI SUPABASE
 
 const SUPABASE_URL =
-    "https://qvplmexxiomxwvwsvsul.supabase.co";
+ "https://qvplmexxiomxwvwsvsul.supabase.co";
 
 const SUPABASE_KEY =
-    "sb_publishable_cG9a0Tk3RoaB1ykFMtUZRw_cN4Ro5G9";
+ "sb_publishable_cG9a0Tk3RoaB1ykFMtUZRw_cN4Ro5G9";
 
-const db = supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
+window.db = supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_KEY
 );
-
-window.db = db;
