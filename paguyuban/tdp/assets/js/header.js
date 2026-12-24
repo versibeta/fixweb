@@ -6,6 +6,7 @@
    SUPABASE AUTHENTICATION
 ========================================= */
 
+
 /* =========================================
    HEADER HTML
 ========================================= */
@@ -13,545 +14,431 @@
 const headerContainer = document.getElementById("header");
 
 if (!headerContainer) {
+
   console.error("Elemen #header tidak ditemukan.");
+
 } else {
 
-headerContainer.innerHTML = `
-<header class="header">
+  headerContainer.innerHTML = `
+  <header class="header">
 
-  <!-- TOGGLE NAVIGASI -->
-  <button class="nav-toggle" type="button"
-    aria-label="Buka menu" aria-expanded="false">
-    <span></span>
-    <span></span>
-  </button>
-
-  <!-- JUDUL -->
-  <div class="header-title">
-    <h1>Ruang Digital Paguyuban</h1>
-    <div class="subtitle">
-      Community Social Network
-    </div>
-  </div>
-
-  <!-- AKUN -->
-  <div id="akunHeader">
-
-    <button id="tombolAkun" type="button"
-      aria-label="Login"
-      aria-expanded="false">
-
-      <!-- IKON LOGIN -->
-      <span id="ikonAkun">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
-          <path d="M10 17l5-5-5-5"/>
-          <path d="M15 12H3"/>
-        </svg>
-      </span>
-
-      <!-- FOTO PROFIL -->
-      <img id="fotoAkun"
-        alt="Foto profil" hidden>
+    <!-- TOGGLE NAVIGASI -->
+    <button class="nav-toggle" type="button"
+      aria-label="Buka menu" aria-expanded="false">
+      <span></span>
+      <span></span>
     </button>
 
-    <!-- DROPDOWN -->
-    <div id="menuAkun" hidden>
+    <!-- JUDUL -->
+    <div class="header-title">
+      <h1>Ruang Digital Paguyuban</h1>
+      <div class="subtitle">
+        Community Social Network
+      </div>
+    </div>
 
-      <!-- BELUM LOGIN -->
-      <div id="menuBelumLogin">
+    <!-- AKUN -->
+    <div id="akunHeader">
 
-        <strong>Akun Warga</strong>
+      <button id="tombolAkun" type="button"
+        aria-label="Login"
+        aria-expanded="false">
 
-        <!-- PILIHAN -->
-        <div class="akun-pilihan" id="pilihanAkun">
+        <!-- IKON LOGIN / PROFIL -->
+        <span id="ikonAkun">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
+            <path d="M10 17l5-5-5-5"/>
+            <path d="M15 12H3"/>
+          </svg>
+        </span>
 
-          <button type="button" id="pilihLogin">
-            Masuk
-          </button>
+        <!-- FOTO PROFIL -->
+        <img id="fotoAkun"
+          alt="Foto profil" hidden>
 
-          <button type="button" id="pilihDaftar">
-            Daftar
+      </button>
+
+      <!-- DROPDOWN -->
+      <div id="menuAkun" hidden>
+
+        <!-- BELUM LOGIN -->
+        <div id="menuBelumLogin">
+
+          <strong>Akun Warga</strong>
+
+          <!-- PILIHAN -->
+          <div class="akun-pilihan" id="pilihanAkun">
+
+            <button type="button" id="pilihLogin">
+              Masuk
+            </button>
+
+            <button type="button" id="pilihDaftar">
+              Daftar
+            </button>
+
+          </div>
+
+          <!-- FORM LOGIN -->
+          <form id="formLogin" hidden>
+
+            <strong>Masuk ke Akun</strong>
+
+            <input
+              type="text"
+              id="loginUsername"
+              placeholder="Username"
+              autocomplete="username"
+              required>
+
+            <input
+              type="password"
+              id="loginPassword"
+              placeholder="Password"
+              autocomplete="current-password"
+              required>
+
+            <button type="submit" id="tombolLogin">
+              Masuk
+            </button>
+
+            <button type="button" id="kembaliLogin">
+              Kembali
+            </button>
+
+          </form>
+
+          <!-- FORM DAFTAR -->
+          <form id="formDaftar" hidden>
+
+            <strong>Daftar Akun Warga</strong>
+
+            <input
+              type="text"
+              id="daftarUsername"
+              placeholder="Username"
+              autocomplete="username"
+              required>
+
+            <input
+              type="email"
+              id="daftarEmail"
+              placeholder="Email"
+              autocomplete="email"
+              required>
+
+            <input
+              type="password"
+              id="daftarPassword"
+              placeholder="Password"
+              autocomplete="new-password"
+              minlength="6"
+              required>
+
+            <input
+              type="password"
+              id="daftarKonfirmasi"
+              placeholder="Ulangi password"
+              autocomplete="new-password"
+              minlength="6"
+              required>
+
+            <button type="submit" id="tombolDaftar">
+              Daftar
+            </button>
+
+            <button type="button" id="kembaliDaftar">
+              Kembali
+            </button>
+
+          </form>
+
+        </div>
+
+        <!-- SUDAH LOGIN -->
+        <div id="menuSudahLogin" hidden>
+
+          <strong id="namaAkun">Akun Warga</strong>
+
+          <div id="usernameAkun" class="muted"></div>
+
+          <hr>
+
+          <a href="../profil/">Profil Saya</a>
+
+          <button id="keluarAkun" type="button">
+            Keluar
           </button>
 
         </div>
 
-        <!-- FORM LOGIN -->
-        <form id="formLogin" hidden>
+        <!-- PESAN -->
+        <div id="pesanAkun"
+          role="status"
+          aria-live="polite">
+        </div>
 
-          <strong>Masuk ke Akun</strong>
-
-          <input
-            type="text"
-            id="loginUsername"
-            placeholder="Username"
-            autocomplete="username"
-            required>
-
-          <input
-            type="password"
-            id="loginPassword"
-            placeholder="Password"
-            autocomplete="current-password"
-            required>
-
-          <button type="submit" id="tombolLogin">
-            Masuk
-          </button>
-
-          <button type="button" id="kembaliLogin">
-            Kembali
-          </button>
-
-        </form>
-
-        <!-- FORM DAFTAR -->
-        <form id="formDaftar" hidden>
-
-          <strong>Daftar Akun Warga</strong>
-
-          <input
-            type="text"
-            id="daftarUsername"
-            placeholder="Username"
-            autocomplete="username"
-            required>
-
-          <input
-            type="email"
-            id="daftarEmail"
-            placeholder="Email"
-            autocomplete="email"
-            required>
-
-          <input
-            type="password"
-            id="daftarPassword"
-            placeholder="Password"
-            autocomplete="new-password"
-            minlength="6"
-            required>
-
-          <input
-            type="password"
-            id="daftarKonfirmasi"
-            placeholder="Ulangi password"
-            autocomplete="new-password"
-            minlength="6"
-            required>
-
-          <button type="submit" id="tombolDaftar">
-            Daftar
-          </button>
-
-          <button type="button" id="kembaliDaftar">
-            Kembali
-          </button>
-
-        </form>
-
-      </div>
-
-      <!-- SUDAH LOGIN -->
-      <div id="menuSudahLogin" hidden>
-
-        <strong id="namaAkun">Akun Warga</strong>
-
-        <div id="usernameAkun" class="muted"></div>
-
-        <hr>
-
-        <a href="../profil/">Profil Saya</a>
-
-        <button id="keluarAkun" type="button">
-          Keluar
-        </button>
-
-      </div>
-
-      <!-- PESAN -->
-      <div id="pesanAkun"
-        role="status"
-        aria-live="polite">
       </div>
 
     </div>
 
-  </div>
-
-</header>
-`;
+  </header>
+  `;
 
 
-/* =========================================
-   ELEMEN DOM
-========================================= */
+  /* =========================================
+     ELEMEN DOM
+  ========================================= */
 
-const $ = (id) => document.getElementById(id);
+  const $ = (id) => document.getElementById(id);
 
-const tombolAkun = $("tombolAkun");
-const menuAkun = $("menuAkun");
-const akunHeader = $("akunHeader");
+  const tombolAkun = $("tombolAkun");
+  const menuAkun = $("menuAkun");
+  const akunHeader = $("akunHeader");
 
-const ikonAkun = $("ikonAkun");
-const fotoAkun = $("fotoAkun");
+  const ikonAkun = $("ikonAkun");
+  const fotoAkun = $("fotoAkun");
 
-const menuBelumLogin = $("menuBelumLogin");
-const menuSudahLogin = $("menuSudahLogin");
+  const menuBelumLogin = $("menuBelumLogin");
+  const menuSudahLogin = $("menuSudahLogin");
 
-const pilihanAkun = $("pilihanAkun");
+  const pilihanAkun = $("pilihanAkun");
 
-const formLogin = $("formLogin");
-const formDaftar = $("formDaftar");
+  const formLogin = $("formLogin");
+  const formDaftar = $("formDaftar");
 
-const pesanAkun = $("pesanAkun");
+  const pesanAkun = $("pesanAkun");
 
-let penggunaLogin = false;
+  let penggunaLogin = false;
 
 
-/* =========================================
-   DROPDOWN AKUN
-========================================= */
+  /* =========================================
+     IKON AKUN
+  ========================================= */
 
-function bukaMenuAkun(buka) {
+  const ikonLoginHTML = `
+  <svg viewBox="0 0 24 24"
+       aria-hidden="true"
+       fill="none"
+       stroke="currentColor"
+       stroke-width="2"
+       stroke-linecap="round"
+       stroke-linejoin="round">
+    <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
+    <path d="M10 17l5-5-5-5"/>
+    <path d="M15 12H3"/>
+  </svg>
+  `;
 
-  menuAkun.hidden = !buka;
+  const ikonProfilHTML = `
+  <svg viewBox="0 0 24 24"
+       aria-hidden="true"
+       fill="none"
+       stroke="currentColor"
+       stroke-width="2"
+       stroke-linecap="round"
+       stroke-linejoin="round">
+    <circle cx="12" cy="8" r="4"/>
+    <path d="M4 21a8 8 0 0 1 16 0"/>
+  </svg>
+  `;
 
-  tombolAkun.setAttribute(
-    "aria-expanded",
-    String(buka)
+
+  /* =========================================
+     DROPDOWN AKUN
+  ========================================= */
+
+  function bukaMenuAkun(buka) {
+
+    menuAkun.hidden = !buka;
+
+    tombolAkun.setAttribute(
+      "aria-expanded",
+      String(buka)
+    );
+
+  }
+
+  tombolAkun.addEventListener("click", () => {
+
+    bukaMenuAkun(menuAkun.hidden);
+
+  });
+
+
+  /* KLIK DI LUAR */
+
+  document.addEventListener("click", (event) => {
+
+    if (!akunHeader.contains(event.target)) {
+      bukaMenuAkun(false);
+    }
+
+  });
+
+
+  /* ESCAPE */
+
+  document.addEventListener("keydown", (event) => {
+
+    if (event.key === "Escape") {
+      bukaMenuAkun(false);
+    }
+
+  });
+
+
+  /* =========================================
+     PESAN
+  ========================================= */
+
+  function tampilkanPesan(pesan) {
+
+    pesanAkun.textContent = pesan;
+
+  }
+
+  function bersihkanPesan() {
+
+    pesanAkun.textContent = "";
+
+  }
+
+
+  /* =========================================
+     TAMPILAN FORM
+  ========================================= */
+
+  function tampilkanPilihan() {
+
+    pilihanAkun.hidden = false;
+    formLogin.hidden = true;
+    formDaftar.hidden = true;
+
+    bersihkanPesan();
+
+  }
+
+  function tampilkanLogin() {
+
+    pilihanAkun.hidden = true;
+    formLogin.hidden = false;
+    formDaftar.hidden = true;
+
+    bersihkanPesan();
+
+    $("loginUsername").focus();
+
+  }
+
+  function tampilkanDaftar() {
+
+    pilihanAkun.hidden = true;
+    formLogin.hidden = true;
+    formDaftar.hidden = false;
+
+    bersihkanPesan();
+
+    $("daftarUsername").focus();
+
+  }
+
+
+  /* =========================================
+     PILIH LOGIN / DAFTAR
+  ========================================= */
+
+  $("pilihLogin").addEventListener(
+    "click",
+    tampilkanLogin
   );
 
-}
+  $("pilihDaftar").addEventListener(
+    "click",
+    tampilkanDaftar
+  );
 
-tombolAkun.addEventListener("click", () => {
+  $("kembaliLogin").addEventListener(
+    "click",
+    tampilkanPilihan
+  );
 
-  bukaMenuAkun(menuAkun.hidden);
-
-});
-
-
-/* KLIK DI LUAR */
-
-document.addEventListener("click", (event) => {
-
-  if (!akunHeader.contains(event.target)) {
-    bukaMenuAkun(false);
-  }
-
-});
+  $("kembaliDaftar").addEventListener(
+    "click",
+    tampilkanPilihan
+  );
 
 
-/* ESCAPE */
+  /* =========================================
+     LOGIN DENGAN USERNAME
+     EDGE FUNCTION: smooth-function
+  ========================================= */
 
-document.addEventListener("keydown", (event) => {
+  formLogin.addEventListener("submit", async (event) => {
 
-  if (event.key === "Escape") {
-    bukaMenuAkun(false);
-  }
+    event.preventDefault();
 
-});
+    if (!window.db) {
 
+      tampilkanPesan("Koneksi Supabase belum tersedia.");
 
-/* =========================================
-   PESAN
-========================================= */
+      return;
 
-function tampilkanPesan(pesan) {
-  pesanAkun.textContent = pesan;
-}
+    }
 
-function bersihkanPesan() {
-  pesanAkun.textContent = "";
-}
+    const username =
+      $("loginUsername").value.trim();
 
+    const password =
+      $("loginPassword").value;
 
-/* =========================================
-   TAMPILAN FORM
-========================================= */
+    const tombol = $("tombolLogin");
 
-function tampilkanPilihan() {
+    tombol.disabled = true;
+    tombol.textContent = "Memproses...";
 
-  pilihanAkun.hidden = false;
-  formLogin.hidden = true;
-  formDaftar.hidden = true;
+    bersihkanPesan();
 
-  bersihkanPesan();
+    try {
 
-}
+      /*
+        MEKANISME LOGIN LAMA
+        USERNAME + PASSWORD
+      */
 
-function tampilkanLogin() {
-
-  pilihanAkun.hidden = true;
-  formLogin.hidden = false;
-  formDaftar.hidden = true;
-
-  bersihkanPesan();
-
-  $("loginUsername").focus();
-
-}
-
-function tampilkanDaftar() {
-
-  pilihanAkun.hidden = true;
-  formLogin.hidden = true;
-  formDaftar.hidden = false;
-
-  bersihkanPesan();
-
-  $("daftarUsername").focus();
-
-}
-
-
-/* =========================================
-   PILIH LOGIN / DAFTAR
-========================================= */
-
-$("pilihLogin").addEventListener(
-  "click",
-  tampilkanLogin
-);
-
-$("pilihDaftar").addEventListener(
-  "click",
-  tampilkanDaftar
-);
-
-$("kembaliLogin").addEventListener(
-  "click",
-  tampilkanPilihan
-);
-
-$("kembaliDaftar").addEventListener(
-  "click",
-  tampilkanPilihan
-);
-
-
-/* =========================================
-   LOGIN DENGAN USERNAME
-   EDGE FUNCTION: smooth-function
-========================================= */
-
-formLogin.addEventListener("submit", async (event) => {
-
-  event.preventDefault();
-
-  if (!window.db) {
-    tampilkanPesan("Koneksi Supabase belum tersedia.");
-    return;
-  }
-
-  const username =
-    $("loginUsername").value.trim();
-
-  const password =
-    $("loginPassword").value;
-
-  const tombol = $("tombolLogin");
-
-  tombol.disabled = true;
-  tombol.textContent = "Memproses...";
-
-  bersihkanPesan();
-
-  try {
-
-    /*
-      MEKANISME LOGIN LAMA
-      Username + Password
-    */
-
-    const { data, error } =
-      await window.db.functions.invoke(
-        "smooth-function",
-        {
-          body: {
-            username,
-            password
+      const { data, error } =
+        await window.db.functions.invoke(
+          "smooth-function",
+          {
+            body: {
+              username,
+              password
+            }
           }
-        }
-      );
+        );
 
-    if (error) {
-      throw error;
-    }
+      if (error) {
+        throw error;
+      }
 
-    if (
-      !data ||
-      !data.session ||
-      !data.session.access_token ||
-      !data.session.refresh_token
-    ) {
-      throw new Error(
-        data?.message || "Login gagal. Periksa kembali akun Anda."
-      );
-    }
+      if (
+        !data ||
+        !data.session ||
+        !data.session.access_token ||
+        !data.session.refresh_token
+      ) {
 
-    /*
-      MEMASANG SESSION SUPABASE
-    */
+        throw new Error(
+          data?.message ||
+          "Login gagal. Periksa kembali akun Anda."
+        );
 
-    const { error: sessionError } =
-      await window.db.auth.setSession({
+      }
 
-        access_token:
-          data.session.access_token,
-
-        refresh_token:
-          data.session.refresh_token
-
-      });
-
-    if (sessionError) {
-      throw sessionError;
-    }
-
-    /*
-      LOGIN BERHASIL
-      TETAP DI HALAMAN BERANDA
-    */
-
-    penggunaLogin = true;
-
-    await muatAkunHeader();
-
-    formLogin.reset();
-
-    bukaMenuAkun(false);
-
-  } catch (error) {
-
-    console.error("Login error:", error);
-
-    tampilkanPesan(
-      error.message || "Terjadi kesalahan saat login."
-    );
-
-  } finally {
-
-    tombol.disabled = false;
-    tombol.textContent = "Masuk";
-
-  }
-
-});
-
-
-/* =========================================
-   REGISTRASI AKUN WARGA
-========================================= */
-
-formDaftar.addEventListener("submit", async (event) => {
-
-  event.preventDefault();
-
-  if (!window.db) {
-    tampilkanPesan("Koneksi Supabase belum tersedia.");
-    return;
-  }
-
-  const username =
-    $("daftarUsername").value.trim();
-
-  const email =
-    $("daftarEmail").value.trim();
-
-  const password =
-    $("daftarPassword").value;
-
-  const konfirmasi =
-    $("daftarKonfirmasi").value;
-
-  const tombol = $("tombolDaftar");
-
-  bersihkanPesan();
-
-  /*
-    VALIDASI PASSWORD
-  */
-
-  if (password !== konfirmasi) {
-
-    tampilkanPesan(
-      "Konfirmasi password tidak sama."
-    );
-
-    return;
-
-  }
-
-  if (password.length < 6) {
-
-    tampilkanPesan(
-      "Password minimal 6 karakter."
-    );
-
-    return;
-
-  }
-
-  if (!/^[a-zA-Z0-9_]{3,30}$/.test(username)) {
-
-    tampilkanPesan(
-      "Username 3-30 karakter, gunakan huruf, angka, atau underscore."
-    );
-
-    return;
-
-  }
-
-  tombol.disabled = true;
-  tombol.textContent = "Memproses...";
-
-  try {
-
-    /*
-      REGISTRASI SUPABASE
-      PROFILE DIBUAT OLEH DATABASE TRIGGER
-    */
-
-    const { data, error } =
-      await window.db.auth.signUp({
-
-        email,
-        password,
-
-        options: {
-
-          data: {
-            username: username,
-            full_name: username
-          },
-
-          emailRedirectTo:
-            "https://fixweb.id/paguyuban/tdp/users/"
-
-        }
-
-      });
-
-    if (error) {
-      throw error;
-    }
-
-    if (!data.user) {
-
-      throw new Error(
-        "Pendaftaran belum berhasil."
-      );
-
-    }
-
-    formDaftar.reset();
-
-    /*
-      JIKA SESSION LANGSUNG TERBENTUK
-    */
-
-    if (data.session) {
+      /*
+        MEMASANG SESSION SUPABASE
+      */
 
       const { error: sessionError } =
         await window.db.auth.setSession({
@@ -568,277 +455,463 @@ formDaftar.addEventListener("submit", async (event) => {
         throw sessionError;
       }
 
+      /*
+        LOGIN BERHASIL
+        TETAP DI HALAMAN BERANDA
+      */
+
       penggunaLogin = true;
 
       await muatAkunHeader();
 
+      formLogin.reset();
+
       bukaMenuAkun(false);
 
-    } else {
+    } catch (error) {
 
-      /*
-        EMAIL VERIFIKASI AKTIF
-      */
+      console.error("Login error:", error);
 
       tampilkanPesan(
-        "Registrasi berhasil. Silakan periksa email untuk konfirmasi akun."
+        error.message ||
+        "Terjadi kesalahan saat login."
       );
+
+    } finally {
+
+      tombol.disabled = false;
+      tombol.textContent = "Masuk";
 
     }
 
-  } catch (error) {
-
-    console.error("Registration error:", error);
-
-    tampilkanPesan(
-      error.message || "Pendaftaran gagal."
-    );
-
-  } finally {
-
-    tombol.disabled = false;
-    tombol.textContent = "Daftar";
-
-  }
-
-});
+  });
 
 
-/* =========================================
-   LOGOUT
-========================================= */
+  /* =========================================
+     REGISTRASI AKUN WARGA
+  ========================================= */
 
-$("keluarAkun").addEventListener(
-  "click",
-  async () => {
+  formDaftar.addEventListener("submit", async (event) => {
 
-    if (!window.db) return;
+    event.preventDefault();
 
-    const tombol = $("keluarAkun");
+    if (!window.db) {
+
+      tampilkanPesan("Koneksi Supabase belum tersedia.");
+
+      return;
+
+    }
+
+    const username =
+      $("daftarUsername").value.trim();
+
+    const email =
+      $("daftarEmail").value.trim();
+
+    const password =
+      $("daftarPassword").value;
+
+    const konfirmasi =
+      $("daftarKonfirmasi").value;
+
+    const tombol = $("tombolDaftar");
+
+    bersihkanPesan();
+
+    /*
+      VALIDASI PASSWORD
+    */
+
+    if (password !== konfirmasi) {
+
+      tampilkanPesan(
+        "Konfirmasi password tidak sama."
+      );
+
+      return;
+
+    }
+
+    if (password.length < 6) {
+
+      tampilkanPesan(
+        "Password minimal 6 karakter."
+      );
+
+      return;
+
+    }
+
+    if (!/^[a-zA-Z0-9_]{3,30}$/.test(username)) {
+
+      tampilkanPesan(
+        "Username 3-30 karakter, gunakan huruf, angka, atau underscore."
+      );
+
+      return;
+
+    }
 
     tombol.disabled = true;
+    tombol.textContent = "Memproses...";
 
     try {
 
-      const { error } =
-        await window.db.auth.signOut();
+      /*
+        REGISTRASI SUPABASE
+        PROFILE DIBUAT OLEH DATABASE TRIGGER
+      */
+
+      const { data, error } =
+        await window.db.auth.signUp({
+
+          email,
+          password,
+
+          options: {
+
+            data: {
+              username: username,
+              full_name: username
+            },
+
+            emailRedirectTo:
+              "https://fixweb.id/paguyuban/tdp/users/"
+
+          }
+
+        });
 
       if (error) {
         throw error;
       }
 
-      penggunaLogin = false;
-
-      /*
-        KEMBALI KE BERANDA
-      */
-
-      location.reload();
-
-    } catch (error) {
-
-      console.error("Logout error:", error);
-
-      tampilkanPesan(error.message);
-
-      tombol.disabled = false;
-
-    }
-
-  }
-);
-
-
-/* =========================================
-   MEMUAT DATA AKUN
-========================================= */
-
-async function muatAkunHeader() {
-
-  if (!window.db) return;
-
-  const {
-    data: { user },
-    error
-  } = await window.db.auth.getUser();
-
-  if (error || !user) {
-
-    penggunaLogin = false;
-
-    tampilkanStatusBelumLogin();
-
-    return;
-
-  }
-
-  penggunaLogin = true;
-
-  menuBelumLogin.hidden = true;
-  menuSudahLogin.hidden = false;
-
-  tombolAkun.setAttribute(
-    "aria-label",
-    "Menu profil"
-  );
-
-  /*
-    AMBIL PROFIL
-  */
-
-  const { data: profil, error: profilError } =
-    await window.db
-      .from("profiles")
-      .select("full_name, username, foto_profil")
-      .eq("id", user.id)
-      .maybeSingle();
-
-  if (profilError) {
-
-    console.error(
-      "Gagal memuat profil:",
-      profilError
-    );
-
-  }
-
-  /*
-    NAMA AKUN
-  */
-
-  $("namaAkun").textContent =
-    profil?.full_name ||
-    user.user_metadata?.full_name ||
-    "Akun Warga";
-
-  /*
-    USERNAME
-  */
-
-  $("usernameAkun").textContent =
-    profil?.username
-      ? "@" + profil.username
-      : user.user_metadata?.username
-        ? "@" + user.user_metadata.username
-        : "";
-
-  /*
-    FOTO PROFIL
-  */
-
-  if (profil?.foto_profil) {
-
-    fotoAkun.src = profil.foto_profil;
-
-    fotoAkun.hidden = false;
-    ikonAkun.hidden = true;
-
-    fotoAkun.onerror = () => {
-
-      fotoAkun.hidden = true;
-      ikonAkun.hidden = false;
-
-    };
-
-  } else {
-
-    fotoAkun.hidden = true;
-    ikonAkun.hidden = false;
-
-  }
-
-}
-
-
-/* =========================================
-   STATUS BELUM LOGIN
-========================================= */
-
-/* =========================================
-   STATUS BELUM LOGIN
-========================================= */
-
-function tampilkanStatusBelumLogin() {
-
-  menuBelumLogin.hidden = false;
-  menuSudahLogin.hidden = true;
-
-  ikonAkun.innerHTML = ikonLoginHTML;
-  ikonAkun.hidden = false;
-
-  fotoAkun.hidden = true;
-
-  tombolAkun.setAttribute(
-    "aria-label",
-    "Login"
-  );
-
-}
-
-
-/* =========================================
-   INISIALISASI
-========================================= */
-
-async function inisialisasiAkunHeader() {
-
-  if (!window.db) {
-
-    console.error(
-      "Supabase belum tersedia. Periksa urutan pemanggilan script."
-    );
-
-    tampilkanStatusBelumLogin();
-
-    return;
-
-  }
-
-  /*
-    MEMUAT SESSION SAAT HALAMAN DIBUKA
-  */
-
-  await muatAkunHeader();
-
-  /*
-    MEMANTAU PERUBAHAN AUTH
-  */
-
-  window.db.auth.onAuthStateChange(
-    (event, session) => {
-
-      if (event === "SIGNED_OUT" || !session) {
-
-        penggunaLogin = false;
-
-        tampilkanStatusBelumLogin();
+      if (!data.user) {
+
+        throw new Error(
+          "Pendaftaran belum berhasil."
+        );
 
       }
 
-      if (event === "SIGNED_IN" && session) {
+      formDaftar.reset();
+
+      /*
+        JIKA SESSION LANGSUNG TERBENTUK
+      */
+
+      if (data.session) {
+
+        const { error: sessionError } =
+          await window.db.auth.setSession({
+
+            access_token:
+              data.session.access_token,
+
+            refresh_token:
+              data.session.refresh_token
+
+          });
+
+        if (sessionError) {
+          throw sessionError;
+        }
 
         penggunaLogin = true;
 
+        await muatAkunHeader();
+
+        bukaMenuAkun(false);
+
+      } else {
+
         /*
-          Ambil profil setelah callback auth selesai.
+          EMAIL VERIFIKASI AKTIF
         */
 
-        setTimeout(() => {
-          muatAkunHeader().catch(console.error);
-        }, 0);
+        tampilkanPesan(
+          "Registrasi berhasil. Silakan periksa email untuk konfirmasi akun."
+        );
+
+      }
+
+    } catch (error) {
+
+      console.error("Registration error:", error);
+
+      tampilkanPesan(
+        error.message ||
+        "Pendaftaran gagal."
+      );
+
+    } finally {
+
+      tombol.disabled = false;
+      tombol.textContent = "Daftar";
+
+    }
+
+  });
+
+
+  /* =========================================
+     LOGOUT
+  ========================================= */
+
+  $("keluarAkun").addEventListener(
+    "click",
+    async () => {
+
+      if (!window.db) return;
+
+      const tombol = $("keluarAkun");
+
+      tombol.disabled = true;
+
+      try {
+
+        const { error } =
+          await window.db.auth.signOut();
+
+        if (error) {
+          throw error;
+        }
+
+        penggunaLogin = false;
+
+        /*
+          KEMBALI KE BERANDA
+        */
+
+        location.reload();
+
+      } catch (error) {
+
+        console.error("Logout error:", error);
+
+        tampilkanPesan(error.message);
+
+        tombol.disabled = false;
 
       }
 
     }
   );
 
-}
+
+  /* =========================================
+     MEMUAT DATA AKUN
+  ========================================= */
+
+  async function muatAkunHeader() {
+
+    if (!window.db) return;
+
+    const {
+      data: { user },
+      error
+    } = await window.db.auth.getUser();
+
+    /*
+      BELUM LOGIN
+    */
+
+    if (error || !user) {
+
+      penggunaLogin = false;
+
+      tampilkanStatusBelumLogin();
+
+      return;
+
+    }
+
+    /*
+      SUDAH LOGIN
+    */
+
+    penggunaLogin = true;
+
+    menuBelumLogin.hidden = true;
+    menuSudahLogin.hidden = false;
+
+    tombolAkun.setAttribute(
+      "aria-label",
+      "Menu profil"
+    );
+
+    /*
+      TAMPILKAN IKON PROFIL SEMENTARA
+      JIKA FOTO BELUM TERSEDIA
+    */
+
+    fotoAkun.hidden = true;
+
+    ikonAkun.innerHTML = ikonProfilHTML;
+    ikonAkun.hidden = false;
+
+    /*
+      AMBIL DATA PROFIL
+    */
+
+    const { data: profil, error: profilError } =
+      await window.db
+        .from("profiles")
+        .select("full_name, username, foto_profil")
+        .eq("id", user.id)
+        .maybeSingle();
+
+    if (profilError) {
+
+      console.error(
+        "Gagal memuat profil:",
+        profilError
+      );
+
+    }
+
+    /*
+      NAMA AKUN
+    */
+
+    $("namaAkun").textContent =
+      profil?.full_name ||
+      user.user_metadata?.full_name ||
+      "Akun Warga";
+
+    /*
+      USERNAME
+    */
+
+    $("usernameAkun").textContent =
+      profil?.username
+        ? "@" + profil.username
+        : user.user_metadata?.username
+          ? "@" + user.user_metadata.username
+          : "";
+
+    /*
+      FOTO PROFIL ATAU IKON PROFIL
+    */
+
+    if (profil?.foto_profil) {
+
+      fotoAkun.onerror = () => {
+
+        fotoAkun.hidden = true;
+
+        ikonAkun.innerHTML = ikonProfilHTML;
+        ikonAkun.hidden = false;
+
+      };
+
+      fotoAkun.src = profil.foto_profil;
+
+      fotoAkun.hidden = false;
+      ikonAkun.hidden = true;
+
+    } else {
+
+      fotoAkun.hidden = true;
+
+      ikonAkun.innerHTML = ikonProfilHTML;
+      ikonAkun.hidden = false;
+
+    }
+
+  }
 
 
-/* =========================================
-   JALANKAN
-========================================= */
+  /* =========================================
+     STATUS BELUM LOGIN
+  ========================================= */
 
-inisialisasiAkunHeader().catch(console.error);
+  function tampilkanStatusBelumLogin() {
+
+    penggunaLogin = false;
+
+    menuBelumLogin.hidden = false;
+    menuSudahLogin.hidden = true;
+
+    fotoAkun.hidden = true;
+
+    ikonAkun.innerHTML = ikonLoginHTML;
+    ikonAkun.hidden = false;
+
+    tombolAkun.setAttribute(
+      "aria-label",
+      "Login"
+    );
+
+  }
+
+
+  /* =========================================
+     INISIALISASI
+  ========================================= */
+
+  async function inisialisasiAkunHeader() {
+
+    if (!window.db) {
+
+      console.error(
+        "Supabase belum tersedia. Periksa urutan pemanggilan script."
+      );
+
+      tampilkanStatusBelumLogin();
+
+      return;
+
+    }
+
+    /*
+      MEMUAT SESSION SAAT HALAMAN DIBUKA
+    */
+
+    await muatAkunHeader();
+
+    /*
+      MEMANTAU PERUBAHAN AUTH
+    */
+
+    window.db.auth.onAuthStateChange(
+      (event, session) => {
+
+        if (event === "SIGNED_OUT" || !session) {
+
+          penggunaLogin = false;
+
+          tampilkanStatusBelumLogin();
+
+        }
+
+        if (event === "SIGNED_IN" && session) {
+
+          penggunaLogin = true;
+
+          /*
+            AMBIL PROFIL SETELAH CALLBACK AUTH SELESAI
+          */
+
+          setTimeout(() => {
+
+            muatAkunHeader().catch(console.error);
+
+          }, 0);
+
+        }
+
+      }
+    );
+
+  }
+
+
+  /* =========================================
+     JALANKAN
+  ========================================= */
+
+  inisialisasiAkunHeader().catch(console.error);
 
 } // END HEADER CONTAINER
