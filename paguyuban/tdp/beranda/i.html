@@ -1,0 +1,378 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ruang Digital Paguyuban</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+ margin:0;
+ background:#101827;
+ color:#f1f5f9;
+ font:16px Arial,sans-serif;
+}
+
+.container{
+ max-width:850px;
+ margin:auto;
+ padding:16px;
+}
+
+.header{
+ display:flex;
+ align-items:center;
+ gap:14px;
+ padding:20px 12px;
+}
+
+.logo{
+ width:58px;
+ height:58px;
+ border-radius:15px;
+ background:#173b60;
+ display:grid;
+ place-items:center;
+ font-size:32px;
+}
+
+h1{
+ font-size:23px;
+ margin:0 0 5px;
+}
+
+.subtitle{
+ color:#94a3b8;
+ font-size:13px;
+}
+
+.panel{
+ background:#182334;
+ border:1px solid #334155;
+ border-radius:18px;
+ padding:16px;
+ margin-bottom:16px;
+}
+
+.identity{
+ text-align:center;
+ margin-bottom:16px;
+ color:#7dd3fc;
+ font-size:15px;
+}
+
+.menu{
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:10px;
+}
+
+.item{
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ gap:8px;
+ min-height:90px;
+ padding:12px 4px;
+ border-radius:14px;
+ text-decoration:none;
+ font-size:14px;
+ font-weight:bold;
+}
+
+.active{
+ background:#173b60;
+ color:#bae6fd;
+ border:1px solid #60a5fa;
+}
+
+.inactive{
+ background:#1b2534;
+ color:#64748b;
+ border:1px solid #293447;
+ cursor:default;
+}
+
+.symbol{
+ font-size:27px;
+}
+
+.section-title{
+ color:#7dd3fc;
+ font-size:18px;
+ margin:0 0 14px;
+}
+
+.record{
+ background:#202d40;
+ border:1px solid #334155;
+ border-radius:12px;
+ padding:14px;
+ margin-bottom:10px;
+}
+
+.record h3{
+ margin:0 0 8px;
+ font-size:16px;
+ color:#e0f2fe;
+}
+
+.record p{
+ margin:0 0 10px;
+ line-height:1.5;
+ font-size:14px;
+ overflow-wrap:anywhere;
+}
+
+.date{
+ color:#94a3b8;
+ font-size:12px;
+}
+
+.status{
+ display:inline-block;
+ background:#173b60;
+ color:#bae6fd;
+ border-radius:20px;
+ padding:4px 10px;
+ font-size:11px;
+ margin-bottom:8px;
+}
+
+footer{
+ text-align:center;
+ color:#94a3b8;
+ font-size:12px;
+ line-height:1.8;
+ padding:15px;
+}
+
+@media(max-width:380px){
+ .container{padding:10px}
+ .panel{padding:12px}
+ h1{font-size:19px}
+ .menu{gap:7px}
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header class="header">
+ <div class="logo">👥</div>
+ <div>
+  <h1>Ruang Digital Paguyuban</h1>
+  <div class="subtitle">Community Social Network</div>
+ </div>
+</header>
+
+<section class="panel">
+
+ <div class="identity">
+  Paguyuban TDP
+ </div>
+
+ <nav class="menu" id="menu"></nav>
+
+</section>
+
+<section class="panel">
+
+ <h2 class="section-title">📢 Aspirasi Terbaru</h2>
+
+ <div id="aspirasi">
+  Memuat aspirasi...
+ </div>
+
+</section>
+
+<footer>
+ Terhubung Tanpa Ketergantungan<br>
+ Independent Prototype · Tahap Pengembangan<br>
+ FixWeb.ID
+</footer>
+
+</div>
+
+<script>
+
+// KONFIGURASI MENU
+const modules = [
+ {
+  nama:"Beranda",
+  icon:"🏠",
+  aktif:true,
+  url:"./"
+ },
+ {
+  nama:"Diskusi",
+  icon:"💬",
+  aktif:false,
+  url:"../diskusi/"
+ },
+ {
+  nama:"Aspirasi",
+  icon:"📢",
+  aktif:true,
+  url:"../users/"
+ },
+ {
+  nama:"Arsip",
+  icon:"📁",
+  aktif:false,
+  url:"../arsip/"
+ },
+ {
+  nama:"Agenda",
+  icon:"📅",
+  aktif:false,
+  url:"../agenda/"
+ },
+ {
+  nama:"Anggota",
+  icon:"👥",
+  aktif:true,
+  url:"../users/"
+ },
+ {
+  nama:"Iuran",
+  icon:"💰",
+  aktif:false,
+  url:"../iuran/"
+ },
+ {
+  nama:"UMKM",
+  icon:"🏪",
+  aktif:false,
+  url:"../umkm/"
+ },
+ {
+  nama:"Sosmed",
+  icon:"🌐",
+  aktif:false,
+  url:"../sosmed/"
+ }
+];
+
+const menu = document.getElementById("menu");
+
+modules.forEach(m=>{
+ const el = document.createElement(
+  m.aktif ? "a" : "div"
+ );
+
+ el.className = "item " +
+  (m.aktif ? "active" : "inactive");
+
+ if(m.aktif) el.href=m.url;
+
+ const icon=document.createElement("span");
+ icon.className="symbol";
+ icon.textContent=m.icon;
+
+ const nama=document.createElement("span");
+ nama.textContent=m.nama;
+
+ el.append(icon,nama);
+ menu.appendChild(el);
+});
+
+
+
+
+// KONFIGURASI SUPABASE
+
+const SUPABASE_URL =
+ "https://qvplmexxiomxwvwsvsul.supabase.co";
+
+const SUPABASE_KEY =
+ "sb_publishable_cG9a0Tk3RoaB1ykFMtUZRw_cN4Ro5G9";
+
+const db = supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_KEY
+);
+
+
+// ASPIRASI TERBARU
+async function loadAspirasi(){
+
+ const area=document.getElementById("aspirasi");
+
+ try{
+
+  const {data,error}=await db
+   .from("aspirasi")
+   .select("judul,isi,status,created_at")
+   .eq("status","disetujui")
+   .order("created_at",{ascending:false})
+   .limit(3);
+
+  if(error) throw error;
+
+  area.replaceChildren();
+
+  if(!data || data.length===0){
+   area.textContent=
+    "Belum ada aspirasi yang dipublikasikan.";
+   return;
+  }
+
+  data.forEach(a=>{
+
+   const card=document.createElement("article");
+   card.className="record";
+
+   const status=document.createElement("span");
+   status.className="status";
+   status.textContent="Disetujui";
+
+   const judul=document.createElement("h3");
+   judul.textContent=a.judul;
+
+   const isi=document.createElement("p");
+   isi.textContent=a.isi;
+
+   const tanggal=document.createElement("div");
+   tanggal.className="date";
+
+   tanggal.textContent=a.created_at
+    ? new Date(a.created_at).toLocaleDateString(
+       "id-ID",
+       {
+        day:"numeric",
+        month:"long",
+        year:"numeric"
+       }
+      )
+    : "";
+
+   card.append(status,judul,isi,tanggal);
+   area.appendChild(card);
+
+  });
+
+ }catch(error){
+
+  console.error(error);
+  area.textContent=
+   "Aspirasi belum dapat dimuat.";
+
+ }
+
+}
+
+loadAspirasi();
+
+</script>
+
+</body>
+</html>
