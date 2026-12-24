@@ -81,8 +81,6 @@ a {
   gap: 12px;
 }
 
-/* HEADER TITLE */
-
 #header .header-title {
   flex: 1;
   min-width: 0;
@@ -152,7 +150,6 @@ a {
 
 /* =========================================
    HEADER RIGHT ACTION
-   Class untuk tombol login / foto profil
    ========================================= */
 
 #header .header-action {
