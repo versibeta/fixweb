@@ -1,83 +1,62 @@
 
-// ASPIRASI TERBARU
+async function loadAspirasi() {
 
-async function loadAspirasi(){
+    const area = document.getElementById("aspirasi");
 
- const area = document.getElementById("aspirasi");
+    console.log("Mulai loadAspirasi");
+    console.log("Database:", window.db);
 
- if (!area) {
-   console.error("Elemen aspirasi tidak ditemukan.");
-   return;
- }
+    if (!area) {
+        console.error("Elemen aspirasi tidak ditemukan");
+        return;
+    }
 
- try {
+    try {
 
-  const db = window.db;
+        if (!window.db) {
+            throw new Error("window.db tidak tersedia");
+        }
 
-  if (!db) {
-   throw new Error("Supabase client belum tersedia.");
-  }
+        const { data, error } = await window.db
+            .from("aspirasi")
+            .select("judul,isi,status,created_at")
+            .eq("status", "disetujui")
+            .order("created_at", { ascending: false })
+            .limit(3);
 
-  const {data,error} = await db
-   .from("aspirasi")
-   .select("judul,isi,status,created_at")
-   .eq("status","disetujui")
-   .order("created_at",{ascending:false})
-   .limit(3);
+        console.log("Data:", data);
+        console.log("Error Supabase:", error);
 
-  if(error) throw error;
+        if (error) throw error;
 
-  area.replaceChildren();
+        area.replaceChildren();
 
-  if(!data || data.length===0){
-   area.textContent =
-    "Belum ada aspirasi yang dipublikasikan.";
-   return;
-  }
+        if (!data || data.length === 0) {
+            area.textContent = "Belum ada aspirasi yang dipublikasikan.";
+            return;
+        }
 
-  data.forEach(a=>{
+        data.forEach(a => {
+            const card = document.createElement("article");
+            card.className = "record";
 
-   const card=document.createElement("article");
-   card.className="record";
+            const judul = document.createElement("h3");
+            judul.textContent = a.judul;
 
-   const status=document.createElement("span");
-   status.className="status";
-   status.textContent="Disetujui";
+            const isi = document.createElement("p");
+            isi.textContent = a.isi;
 
-   const judul=document.createElement("h3");
-   judul.textContent=a.judul;
+            card.append(judul, isi);
+            area.appendChild(card);
+        });
 
-   const isi=document.createElement("p");
-   isi.textContent=a.isi;
+    } catch (error) {
 
-   const tanggal=document.createElement("div");
-   tanggal.className="date";
+        console.error("KESALAHAN:", error);
 
-   tanggal.textContent=a.created_at
-    ? new Date(a.created_at).toLocaleDateString(
-       "id-ID",
-       {
-        day:"numeric",
-        month:"long",
-        year:"numeric"
-       }
-      )
-    : "";
-
-   card.append(status,judul,isi,tanggal);
-   area.appendChild(card);
-
-  });
-
- } catch(error) {
-
-  console.error("Gagal memuat aspirasi:",error);
-
-  area.textContent =
-   "Aspirasi belum dapat dimuat.";
-
- }
-
+        area.textContent =
+            "Error: " + (error.message || String(error));
+    }
 }
 
 loadAspirasi();
