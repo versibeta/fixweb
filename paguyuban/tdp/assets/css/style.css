@@ -1,4 +1,3 @@
-
 /* =========================================
    RUANG DIGITAL PAGUYUBAN
    GLOBAL DARK DESIGN SYSTEM
@@ -7,25 +6,19 @@
 :root {
   --background: #0d1729;
   --header-bg: #0d1117;
-
   --surface: #2f2f2f;
   --surface-hover: #383838;
-
   --text: #ececec;
   --muted: #a1a1a1;
-
   --accent: #60a5fa;
   --accent-soft: #bfdbfe;
   --accent-bg: #263b52;
-
   --border: #414141;
   --disabled: #999999;
-
   --radius: 12px;
 }
 
 /* GLOBAL RESET */
-
 * {
   box-sizing: border-box;
 }
@@ -36,6 +29,7 @@ html {
 
 body {
   margin: 0;
+  min-height: 100vh;
   background: var(--background);
   color: var(--text);
   font-family: Arial, sans-serif;
@@ -48,10 +42,7 @@ a {
   text-decoration: none;
 }
 
-/* =========================================
-   CONTAINER
-   ========================================= */
-
+/* CONTAINER */
 .container {
   width: 100%;
   max-width: 850px;
@@ -59,11 +50,15 @@ a {
   padding: 20px;
 }
 
-/* =========================================
-   GLOBAL HEADER
-   ========================================= */
-
+/* GLOBAL HEADER - FULL WIDTH */
 #header {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  background: var(--header-bg);
+}
+
+#header .site-header {
   width: 100%;
   background: var(--header-bg);
   border-bottom: 1px solid #292929;
@@ -75,10 +70,11 @@ a {
   min-height: 64px;
   margin: 0 auto;
   padding: 10px 16px;
-
   display: flex;
   align-items: center;
   gap: 12px;
+  background: transparent;
+  border: 0;
 }
 
 #header .header-title {
@@ -105,7 +101,6 @@ a {
 }
 
 /* HEADER LOGO */
-
 #header .logo {
   width: 38px;
   height: 38px;
@@ -118,22 +113,17 @@ a {
   stroke-linejoin: round;
 }
 
-/* =========================================
-   HEADER MENU TOGGLE
-   ========================================= */
-
+/* HEADER MENU TOGGLE */
 #header .nav-toggle {
   display: none;
   width: 42px;
   height: 42px;
   flex-shrink: 0;
   padding: 0;
-
   align-items: center;
   justify-content: center;
   flex-direction: column;
   gap: 5px;
-
   border: 1px solid #414141;
   border-radius: 50%;
   background: #303030;
@@ -148,62 +138,108 @@ a {
   background: #ececec;
 }
 
-/* =========================================
-   HEADER RIGHT ACTION
-   ========================================= */
+/* HEADER ACCOUNT */
+#header .akun-header {
+  position: relative;
+  margin-left: auto;
+  flex-shrink: 0;
+}
 
-#header .header-action {
+#header #tombolAkun {
   width: 42px;
   height: 42px;
-  flex-shrink: 0;
-
+  padding: 4px;
   display: flex;
   align-items: center;
   justify-content: center;
-
-  padding: 0;
   border: 1px solid transparent;
   border-radius: 50%;
-  background: #263b52;
+  background: transparent;
   color: #bfdbfe;
+  box-shadow: none;
   cursor: pointer;
 }
 
-#header .header-action:hover {
-  background: #354f6a;
+#header #tombolAkun:hover {
+  background: #263b52;
 }
 
-/* LOGIN ICON */
-
-#header .header-login {
-  background: #263b52;
+#header #ikonAkun {
+  font-size: 23px;
+  line-height: 1;
   color: #bfdbfe;
 }
 
-/* PROFILE PHOTO */
-
-#header .header-profile {
-  width: 42px;
-  height: 42px;
-  padding: 0;
-  overflow: hidden;
-  border: 2px solid #414141;
-  border-radius: 50%;
-  background: #33465f;
-  cursor: pointer;
-}
-
-#header .header-profile img {
+#header #fotoAkun {
   display: block;
-  width: 100%;
-  height: 100%;
+  width: 38px;
+  height: 38px;
   object-fit: cover;
+  border-radius: 50%;
+  border: 2px solid #414141;
 }
 
-/* =========================================
-   GENERAL SECTION
-   ========================================= */
+/* PROFILE DROPDOWN */
+#header .menu-akun,
+#header #menuAkun {
+  position: absolute;
+  top: 46px;
+  right: 0;
+  z-index: 999;
+  width: 210px;
+  padding: 14px;
+  background: #171c24;
+  border: 1px solid #414141;
+  border-radius: 8px;
+  box-shadow: 0 8px 25px rgba(0,0,0,.35);
+}
 
+#header #menuAkun strong {
+  display: block;
+  color: #ececec;
+}
+
+#header #menuAkun .muted {
+  font-size: 13px;
+}
+
+#header #menuAkun hr {
+  margin: 10px 0;
+}
+
+#header #menuAkun a {
+  display: block;
+  padding: 8px 0;
+  color: #bfdbfe;
+}
+
+#header #menuAkun a:hover {
+  color: #60a5fa;
+}
+
+#header #menuAkun button {
+  width: 100%;
+  margin-top: 5px;
+  padding: 8px 0;
+  text-align: left;
+  color: #ececec;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+
+#header #menuAkun button:hover {
+  color: #60a5fa;
+  background: transparent;
+}
+
+/* HIDDEN ELEMENT */
+[hidden],
+.hidden {
+  display: none !important;
+}
+
+/* GENERAL SECTION */
 .panel {
   background: transparent;
   border: 0;
@@ -230,10 +266,7 @@ a {
   margin-bottom: 12px;
 }
 
-/* =========================================
-   NAVIGATION DESKTOP / TABLET
-   ========================================= */
-
+/* NAVIGATION DESKTOP / TABLET */
 #navigation {
   position: relative;
 }
@@ -253,15 +286,12 @@ a {
   align-items: center;
   justify-content: center;
   gap: 12px;
-
   min-height: 100px;
   padding: 12px;
-
   border: 1px solid var(--border);
   border-radius: 12px;
   background: var(--surface);
   color: var(--disabled);
-
   font-size: 16px;
   transition: .2s;
 }
@@ -286,10 +316,7 @@ a {
   border-color: #777;
 }
 
-/* =========================================
-   ACTIVITY / RECORD
-   ========================================= */
-
+/* ACTIVITY / RECORD */
 .record {
   padding: 15px 0;
   margin: 0;
@@ -328,10 +355,7 @@ a {
   font-size: 12px;
 }
 
-/* =========================================
-   CONTENT
-   ========================================= */
-
+/* CONTENT */
 .content {
   margin: 24px 0;
 }
@@ -350,17 +374,14 @@ a {
   margin-bottom: 8px;
 }
 
-/* =========================================
-   BUTTON
-   ========================================= */
-
+/* BUTTON */
 button,
 .btn {
   font: inherit;
   cursor: pointer;
 }
 
-button:not(.nav-toggle):not(.nav-close):not(.header-action):not(.header-profile),
+button:not(.nav-toggle):not(.nav-close):not(.header-action):not(.header-profile):not(#tombolAkun):not(#keluarAkun),
 .btn {
   display: inline-block;
   padding: 9px 16px;
@@ -370,15 +391,12 @@ button:not(.nav-toggle):not(.nav-close):not(.header-action):not(.header-profile)
   color: var(--accent-soft);
 }
 
-button:not(.nav-toggle):not(.nav-close):not(.header-action):not(.header-profile):hover,
+button:not(.nav-toggle):not(.nav-close):not(.header-action):not(.header-profile):not(#tombolAkun):not(#keluarAkun):hover,
 .btn:hover {
   background: #354f6a;
 }
 
-/* =========================================
-   FORM
-   ========================================= */
-
+/* FORM */
 input,
 textarea,
 select {
@@ -398,10 +416,7 @@ select:focus {
   border-color: var(--accent);
 }
 
-/* =========================================
-   DIVIDER
-   ========================================= */
-
+/* DIVIDER */
 .divider,
 hr {
   border: 0;
@@ -409,10 +424,7 @@ hr {
   margin: 20px 0;
 }
 
-/* =========================================
-   FOOTER
-   ========================================= */
-
+/* FOOTER */
 #footer {
   margin-top: 35px;
   padding: 20px 0;
@@ -423,14 +435,7 @@ hr {
   line-height: 1.9;
 }
 
-/* =========================================
-   UTILITY
-   ========================================= */
-
-.hidden {
-  display: none !important;
-}
-
+/* UTILITY */
 .muted {
   color: var(--muted);
 }
@@ -439,27 +444,19 @@ hr {
   text-align: center;
 }
 
-/* =========================================
-   NAVIGATION MOBILE
-   ========================================= */
-
+/* NAVIGATION MOBILE */
 .nav-overlay,
 .mobile-nav-heading {
   display: none;
 }
 
-/* =========================================
-   RESPONSIVE TABLET / MOBILE
-   ========================================= */
-
+/* RESPONSIVE TABLET / MOBILE */
 @media (max-width: 700px) {
-
   .container {
     padding: 15px;
   }
 
   /* HEADER */
-
   #header .header {
     gap: 10px;
     min-height: 60px;
@@ -483,29 +480,28 @@ hr {
     font-size: 11px;
   }
 
-  #header .header-action,
-  #header .header-profile {
+  #header #tombolAkun {
     width: 40px;
     height: 40px;
   }
 
-  /* DRAWER */
+  #header #fotoAkun {
+    width: 36px;
+    height: 36px;
+  }
 
+  /* DRAWER */
   .navigation-panel {
     position: fixed;
     z-index: 1001;
     top: 0;
     left: 0;
     bottom: 0;
-
     width: min(290px, 85vw);
     padding: 18px;
-
     overflow-y: auto;
-
     background: #171717;
     border-right: 1px solid #383838;
-
     transform: translateX(-105%);
     transition: transform .25s ease;
   }
@@ -560,13 +556,11 @@ hr {
   }
 
   /* OVERLAY */
-
   .nav-overlay {
     display: block;
     position: fixed;
     z-index: 1000;
     inset: 0;
-
     background: rgba(0,0,0,.6);
     opacity: 0;
     visibility: hidden;
@@ -579,12 +573,8 @@ hr {
   }
 }
 
-/* =========================================
-   SMALL MOBILE
-   ========================================= */
-
+/* SMALL MOBILE */
 @media (max-width: 480px) {
-
   .section h2 {
     font-size: 17px;
   }
