@@ -10,3 +10,5 @@ window.db = supabase.createClient(
  SUPABASE_URL,
  SUPABASE_KEY
 );
+console.log("Supabase tersedia:", !!window.supabase);
+console.log("Database tersedia:", !!window.db);
