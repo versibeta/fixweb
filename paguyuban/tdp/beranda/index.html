@@ -49,27 +49,6 @@
 <script src="../assets/js/supabase.js"></script>
 <script src="../assets/js/header.js"></script>
 <script src="../assets/js/navigation.js"></script>
-
-<script>
-const SUPABASE_URL =
- "https://qvplmexxiomxwvwsvsul.supabase.co";
-
-const SUPABASE_KEY =
- "sb_publishable_cG9a0Tk3RoaB1ykFMtUZRw_cN4Ro5G9";
-
-window.db = supabase.createClient(
- SUPABASE_URL,
- SUPABASE_KEY
-);
-
-document.getElementById("aspirasi").textContent =
- window.db
- ? "Koneksi Supabase berhasil"
- : "Koneksi Supabase gagal";
-</script>
-
-
-    
 <script src="../assets/js/beranda.js"></script>
 <script src="../assets/js/footer.js"></script>
 
