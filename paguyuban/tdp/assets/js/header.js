@@ -23,11 +23,18 @@ document.getElementById("header").innerHTML = `
     <!-- IKON LOGIN / FOTO PROFIL -->
     <button id="tombolAkun" type="button"
       aria-label="Login"
-      style="width:38px;height:38px;padding:0;
-             border-radius:50%;overflow:hidden;">
-      <span id="ikonAkun">↪</span>
+      aria-expanded="false"
+      style="width:auto;height:auto;padding:4px;
+             border:0;background:transparent;
+             border-radius:0;box-shadow:none;
+             cursor:pointer;">
+
+      <span id="ikonAkun"
+        style="font-size:23px;color:#bfdbfe;">⇥</span>
+
       <img id="fotoAkun" alt="Foto profil" hidden
-        style="width:100%;height:100%;object-fit:cover;">
+        style="width:38px;height:38px;object-fit:cover;
+               border-radius:50%;">
     </button>
 
     <!-- MENU PROFIL -->
