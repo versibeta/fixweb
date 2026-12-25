@@ -1,1 +1,57 @@
 /*  */
+
+/* =========================================
+   ADD AKTIVITAS
+========================================= */
+
+.activity-toolbar {
+    display: flex;
+    justify-content: flex-end;
+    margin: 8px 0 14px;
+}
+
+.activity-add-button {
+    padding: 7px 12px;
+    border: 1px solid #3978c5;
+    border-radius: 5px;
+    background: #245b99;
+    color: #fff;
+    cursor: pointer;
+}
+
+/* FORM */
+
+.activity-form {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.activity-form input,
+.activity-form textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px;
+    border: 1px solid #555;
+    border-radius: 5px;
+    background: #202a38;
+    color: #fff;
+    font: inherit;
+}
+
+.activity-form-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.activity-form-actions button {
+    padding: 7px 14px;
+    border: 0;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.activity-form-actions button[type="submit"] {
+    background: #287c50;
+    color: white;
+}
