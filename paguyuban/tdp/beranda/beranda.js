@@ -37,55 +37,34 @@ function tampilkanError(bagian, error) {
 /* =========================================
    CEK PENGGUNA DAN HAK AKSES
 ========================================= */
-
 async function cekPengguna() {
+  const { data, error } = await window.db.auth.getSession();
 
-    pengguna = null;
-    profil = null;
-    isAdmin = false;
+  if (error) {
+    console.error("Gagal memeriksa sesi:", error);
+    return null;
+  }
 
-    try {
+  const user = data?.session?.user;
 
-        const { data, error } =
-            await window.db.auth.getUser();
+  // Belum login bukan kesalahan.
+  if (!user) {
+    return null;
+  }
 
-        if (error) throw error;
+  // Lanjutkan pemeriksaan profil jika sudah login.
+  const { data: profil, error: errorProfil } = await window.db
+    .from("profiles")
+    .select("*")
+    .eq("id", user.id)
+    .maybeSingle();
 
-        pengguna = data?.user || null;
+  if (errorProfil) {
+    console.error("Gagal membaca profil:", errorProfil);
+    return null;
+  }
 
-    } catch (error) {
-
-        tampilkanError("AUTH USER", error);
-
-        return;
-    }
-
-    if (pengguna) {
-
-        try {
-
-            const { data: p, error } =
-                await window.db
-                    .from("profiles")
-                    .select("role,status")
-                    .eq("id", pengguna.id)
-                    .single();
-
-            if (error) throw error;
-
-            profil = p;
-
-            isAdmin =
-                p.role === "admin" &&
-                p.status === "approved";
-
-        } catch (error) {
-
-            tampilkanError("PROFILES", error);
-        }
-    }
-
-    tampilkanTombolTambah();
+  return profil;
 }
 
 
