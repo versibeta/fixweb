@@ -1,14 +1,8 @@
-
 /* =========================================
    RUANG DIGITAL PAGUYUBAN
    GLOBAL HEADER
    LOGIN / REGISTER DROPDOWN
    SUPABASE AUTHENTICATION
-========================================= */
-
-
-/* =========================================
-   HEADER HTML
 ========================================= */
 
 const headerContainer = document.getElementById("header");
@@ -44,7 +38,6 @@ if (!headerContainer) {
         aria-label="Login"
         aria-expanded="false">
 
-        <!-- IKON LOGIN / PROFIL -->
         <span id="ikonAkun">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
@@ -53,7 +46,6 @@ if (!headerContainer) {
           </svg>
         </span>
 
-        <!-- FOTO PROFIL -->
         <img id="fotoAkun"
           alt="Foto profil" hidden>
 
@@ -67,7 +59,6 @@ if (!headerContainer) {
 
           <strong>Akun Warga</strong>
 
-          <!-- PILIHAN -->
           <div class="akun-pilihan" id="pilihanAkun">
 
             <button type="button" id="pilihLogin">
@@ -375,130 +366,186 @@ if (!headerContainer) {
      EDGE FUNCTION: smooth-function
   ========================================= */
 
-/* =========================================
-   LOGIN DENGAN USERNAME
-   EDGE FUNCTION: smooth-function
-========================================= */
+  formLogin.addEventListener("submit", async (event) => {
 
-formLogin.addEventListener("submit", async (event) => {
+    event.preventDefault();
 
-  event.preventDefault();
+    if (!window.db) {
 
-  if (!window.db) {
+      alert("Koneksi Supabase belum tersedia.");
 
-    alert("Koneksi Supabase belum tersedia.");
-    return;
+      return;
 
-  }
+    }
 
-  const username = $("loginUsername").value.trim();
-  const password = $("loginPassword").value;
+    const username =
+      $("loginUsername").value.trim();
 
-  const tombol = $("tombolLogin");
+    const password =
+      $("loginPassword").value;
 
-  tombol.disabled = true;
-  tombol.textContent = "Memproses...";
+    const tombol = $("tombolLogin");
 
-  bersihkanPesan();
+    tombol.disabled = true;
+    tombol.textContent = "Memproses...";
 
-  try {
+    bersihkanPesan();
 
-    const { data, error } =
-      await window.db.functions.invoke(
-        "smooth-function",
-        {
-          body: {
-            username,
-            password
+    try {
+
+      /*
+        PANGGIL EDGE FUNCTION
+      */
+
+      const { data, error } =
+        await window.db.functions.invoke(
+          "smooth-function",
+          {
+            body: {
+              username,
+              password
+            }
           }
+        );
+
+      /*
+        BACA ERROR ASLI EDGE FUNCTION
+      */
+
+      if (error) {
+
+        let pesan = error.message || "Login gagal.";
+
+        try {
+
+          if (error.context) {
+
+            const response = error.context;
+
+            const status = response.status;
+
+            const raw = await response.text();
+
+            let hasil = null;
+
+            try {
+              hasil = JSON.parse(raw);
+            } catch (e) {
+              hasil = null;
+            }
+
+            pesan = "HTTP " + status;
+
+            if (hasil) {
+
+              if (hasil.error) {
+                pesan += "\n" + hasil.error;
+              }
+
+              if (hasil.message) {
+                pesan += "\n" + hasil.message;
+              }
+
+              if (hasil.detail) {
+                pesan += "\n" + hasil.detail;
+              }
+
+              if (hasil.code) {
+                pesan += "\nKode: " + hasil.code;
+              }
+
+            } else if (raw) {
+
+              pesan += "\n" + raw;
+
+            }
+
+          }
+
+        } catch (e) {
+
+          pesan += "\n" + e.message;
+
         }
-      );
 
-    /* BACA PESAN ERROR EDGE FUNCTION */
-
-    if (error) {
-
-      let pesan = error.message || "Login gagal.";
-
-      try {
-
-        const respons = await error.context.json();
-
-        pesan = respons.error || pesan;
-
-        if (respons.detail) {
-          pesan += "\n" + respons.detail;
-        }
-
-      } catch (e) {
-
-        console.error("Response error:", e);
+        throw new Error(pesan);
 
       }
 
-      throw new Error(pesan);
+      /*
+        VALIDASI SESSION
+      */
 
-    }
+      if (
+        !data ||
+        !data.session ||
+        !data.session.access_token ||
+        !data.session.refresh_token
+      ) {
 
-    /* VALIDASI SESSION */
+        throw new Error(
+          data?.error ||
+          "Session login tidak tersedia."
+        );
 
-    if (
-      !data ||
-      !data.session ||
-      !data.session.access_token ||
-      !data.session.refresh_token
-    ) {
+      }
 
-      throw new Error(
-        data?.error || "Session login tidak tersedia."
+      /*
+        MEMASANG SESSION SUPABASE
+      */
+
+      const { error: sessionError } =
+        await window.db.auth.setSession({
+
+          access_token:
+            data.session.access_token,
+
+          refresh_token:
+            data.session.refresh_token
+
+        });
+
+      if (sessionError) {
+        throw sessionError;
+      }
+
+      /*
+        LOGIN BERHASIL
+      */
+
+      penggunaLogin = true;
+
+      await muatAkunHeader();
+
+      formLogin.reset();
+
+      bukaMenuAkun(false);
+
+      alert(
+        "Login berhasil.\n\n" +
+        "Selamat datang, " + username
       );
 
+    } catch (error) {
+
+      console.error("Login error:", error);
+
+      const pesan =
+        error.message ||
+        "Terjadi kesalahan saat login.";
+
+      alert("LOGIN ERROR\n\n" + pesan);
+
+      tampilkanPesan(pesan);
+
+    } finally {
+
+      tombol.disabled = false;
+      tombol.textContent = "Masuk";
+
     }
 
-    /* MEMASANG SESSION */
-
-    const { error: sessionError } =
-      await window.db.auth.setSession({
-
-        access_token: data.session.access_token,
-
-        refresh_token: data.session.refresh_token
-
-      });
-
-    if (sessionError) {
-      throw sessionError;
-    }
-
-    /* LOGIN BERHASIL */
-
-    penggunaLogin = true;
-
-    await muatAkunHeader();
-
-    formLogin.reset();
-
-    bukaMenuAkun(false);
-
-  } catch (error) {
-
-    console.error("Login error:", error);
-
-    const pesan =
-      error.message || "Terjadi kesalahan saat login.";
-
-    alert("LOGIN ERROR\n\n" + pesan);
-
-    tampilkanPesan(pesan);
-
-  } finally {
-
-    tombol.disabled = false;
-    tombol.textContent = "Masuk";
-
-  }
-
-});
+  });
 
 
   /* =========================================
@@ -511,7 +558,7 @@ formLogin.addEventListener("submit", async (event) => {
 
     if (!window.db) {
 
-      tampilkanPesan("Koneksi Supabase belum tersedia.");
+      alert("Koneksi Supabase belum tersedia.");
 
       return;
 
@@ -533,15 +580,14 @@ formLogin.addEventListener("submit", async (event) => {
 
     bersihkanPesan();
 
+
     /*
       VALIDASI PASSWORD
     */
 
     if (password !== konfirmasi) {
 
-      tampilkanPesan(
-        "Konfirmasi password tidak sama."
-      );
+      alert("Konfirmasi password tidak sama.");
 
       return;
 
@@ -549,9 +595,7 @@ formLogin.addEventListener("submit", async (event) => {
 
     if (password.length < 6) {
 
-      tampilkanPesan(
-        "Password minimal 6 karakter."
-      );
+      alert("Password minimal 6 karakter.");
 
       return;
 
@@ -559,8 +603,9 @@ formLogin.addEventListener("submit", async (event) => {
 
     if (!/^[a-zA-Z0-9_]{3,30}$/.test(username)) {
 
-      tampilkanPesan(
-        "Username 3-30 karakter, gunakan huruf, angka, atau underscore."
+      alert(
+        "Username 3-30 karakter, " +
+        "gunakan huruf, angka, atau underscore."
       );
 
       return;
@@ -638,14 +683,22 @@ formLogin.addEventListener("submit", async (event) => {
 
         bukaMenuAkun(false);
 
+        alert("Pendaftaran berhasil.");
+
       } else {
 
         /*
           EMAIL VERIFIKASI AKTIF
         */
 
+        alert(
+          "Registrasi berhasil.\n\n" +
+          "Silakan periksa email " +
+          "untuk konfirmasi akun."
+        );
+
         tampilkanPesan(
-          "Registrasi berhasil. Silakan periksa email untuk konfirmasi akun."
+          "Silakan periksa email untuk konfirmasi akun."
         );
 
       }
@@ -654,10 +707,12 @@ formLogin.addEventListener("submit", async (event) => {
 
       console.error("Registration error:", error);
 
-      tampilkanPesan(
-        error.message ||
-        "Pendaftaran gagal."
-      );
+      const pesan =
+        error.message || "Pendaftaran gagal.";
+
+      alert("REGISTRASI ERROR\n\n" + pesan);
+
+      tampilkanPesan(pesan);
 
     } finally {
 
@@ -694,17 +749,16 @@ formLogin.addEventListener("submit", async (event) => {
 
         penggunaLogin = false;
 
-        /*
-          KEMBALI KE BERANDA
-        */
-
         location.reload();
 
       } catch (error) {
 
         console.error("Logout error:", error);
 
-        tampilkanPesan(error.message);
+        alert(
+          "LOGOUT ERROR\n\n" +
+          (error.message || "Logout gagal.")
+        );
 
         tombol.disabled = false;
 
@@ -756,8 +810,7 @@ formLogin.addEventListener("submit", async (event) => {
     );
 
     /*
-      TAMPILKAN IKON PROFIL SEMENTARA
-      JIKA FOTO BELUM TERSEDIA
+      IKON PROFIL SEMENTARA
     */
 
     fotoAkun.hidden = true;
@@ -781,6 +834,11 @@ formLogin.addEventListener("submit", async (event) => {
       console.error(
         "Gagal memuat profil:",
         profilError
+      );
+
+      alert(
+        "PROFIL ERROR\n\n" +
+        profilError.message
       );
 
     }
@@ -903,10 +961,6 @@ formLogin.addEventListener("submit", async (event) => {
         if (event === "SIGNED_IN" && session) {
 
           penggunaLogin = true;
-
-          /*
-            AMBIL PROFIL SETELAH CALLBACK AUTH SELESAI
-          */
 
           setTimeout(() => {
 
