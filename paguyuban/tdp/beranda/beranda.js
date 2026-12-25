@@ -1,5 +1,5 @@
-
 /* =========================================
+   RUANG DIGITAL PAGUYUBAN TDP
    BERANDA - AKTIVITAS WARGA
    ADD, EDIT, DELETE
 ========================================= */
@@ -11,53 +11,100 @@ let pengguna = null;
 let profil = null;
 let isAdmin = false;
 
+
+/* =========================================
+   DEBUG ERROR
+========================================= */
+
+function tampilkanError(bagian, error) {
+
+    console.error(bagian, error);
+
+    const pesan =
+        error?.message ||
+        error?.error_description ||
+        String(error);
+
+    alert(
+        "ERROR " + bagian + "\n\n" +
+        pesan +
+        (error?.code ? "\nCode: " + error.code : "") +
+        (error?.details ? "\nDetail: " + error.details : "")
+    );
+}
+
+
 /* =========================================
    CEK PENGGUNA DAN HAK AKSES
 ========================================= */
 
 async function cekPengguna() {
 
-    const { data, error } =
-        await window.db.auth.getUser();
+    pengguna = null;
+    profil = null;
+    isAdmin = false;
 
-    if (error) throw error;
+    try {
 
-    pengguna = data.user || null;
+        const { data, error } =
+            await window.db.auth.getUser();
+
+        if (error) throw error;
+
+        pengguna = data?.user || null;
+
+    } catch (error) {
+
+        tampilkanError("AUTH USER", error);
+
+        return;
+    }
 
     if (pengguna) {
 
-        const { data: p, error: errProfil } =
-            await window.db
-                .from("profiles")
-                .select("role,status")
-                .eq("id", pengguna.id)
-                .single();
+        try {
 
-        if (errProfil) throw errProfil;
+            const { data: p, error } =
+                await window.db
+                    .from("profiles")
+                    .select("role,status")
+                    .eq("id", pengguna.id)
+                    .single();
 
-        profil = p;
+            if (error) throw error;
 
-        isAdmin =
-            p.role === "admin" &&
-            p.status === "approved";
+            profil = p;
+
+            isAdmin =
+                p.role === "admin" &&
+                p.status === "approved";
+
+        } catch (error) {
+
+            tampilkanError("PROFILES", error);
+        }
     }
 
     tampilkanTombolTambah();
 }
 
+
 /* =========================================
-   TOMBOL ADD
+   TOMBOL ADD AKTIVITAS
 ========================================= */
 
 function tampilkanTombolTambah() {
 
-    const judul = section?.querySelector("h2");
+    if (!section) return;
+
+    const judul = section.querySelector("h2");
 
     if (!judul) return;
 
     section.querySelector(".activity-toolbar")?.remove();
 
     const toolbar = document.createElement("div");
+
     toolbar.className = "activity-toolbar";
 
     if (pengguna) {
@@ -65,10 +112,16 @@ function tampilkanTombolTambah() {
         const tombol = document.createElement("button");
 
         tombol.type = "button";
+
         tombol.className = "activity-add-button";
+
         tombol.textContent = "+ Add Aktivitas";
 
-        tombol.addEventListener("click", tampilkanForm);
+        tombol.addEventListener("click", () => {
+
+            tampilkanForm();
+
+        });
 
         toolbar.appendChild(tombol);
     }
@@ -76,22 +129,25 @@ function tampilkanTombolTambah() {
     judul.insertAdjacentElement("afterend", toolbar);
 }
 
+
 /* =========================================
    FORM ADD / EDIT
 ========================================= */
 
 function tampilkanForm(aktivitas = null) {
 
-    if (!pengguna) return;
+    if (!pengguna || !area) return;
 
     document.getElementById("form-aktivitas")?.remove();
 
     const form = document.createElement("form");
 
     form.id = "form-aktivitas";
+
     form.className = "activity-form";
 
     form.innerHTML = `
+
         <input
             type="text"
             name="judul"
@@ -108,13 +164,24 @@ function tampilkanForm(aktivitas = null) {
         ></textarea>
 
         <div class="activity-form-actions">
-            <button type="submit">Simpan</button>
-            <button type="button" id="batal-aktivitas">Batal</button>
+
+            <button type="submit">
+                ${aktivitas ? "Update" : "Simpan"}
+            </button>
+
+            <button type="button" id="batal-aktivitas">
+                Batal
+            </button>
+
         </div>
+
     `;
 
-    form.elements.judul.value = aktivitas?.judul || "";
-    form.elements.isi.value = aktivitas?.isi || "";
+    form.elements.judul.value =
+        aktivitas?.judul || "";
+
+    form.elements.isi.value =
+        aktivitas?.isi || "";
 
     area.before(form);
 
@@ -123,70 +190,95 @@ function tampilkanForm(aktivitas = null) {
         event.preventDefault();
 
         if (aktivitas) {
-            await updateAktivitas(event, aktivitas.id);
+
+            await updateAktivitas(form, aktivitas.id);
+
         } else {
-            await simpanAktivitas(event);
+
+            await simpanAktivitas(form);
+
         }
+
     });
 
     form.querySelector("#batal-aktivitas")
-        .addEventListener("click", () => form.remove());
+        .addEventListener("click", () => {
+
+            form.remove();
+
+        });
+
+    form.elements.judul.focus();
 }
+
 
 /* =========================================
    SIMPAN AKTIVITAS
 ========================================= */
 
-async function simpanAktivitas(event) {
+async function simpanAktivitas(form) {
 
-    const form = event.currentTarget;
-    const tombol = form.querySelector('[type="submit"]');
+    const tombol =
+        form.querySelector('[type="submit"]');
 
     tombol.disabled = true;
 
     try {
 
-        const { data: sesi } =
+        const { data: sesi, error: authError } =
             await window.db.auth.getUser();
 
-        if (!sesi.user) {
-            throw new Error("Silakan login terlebih dahulu.");
+        if (authError) throw authError;
+
+        if (!sesi?.user) {
+
+            throw new Error(
+                "Silakan login terlebih dahulu."
+            );
         }
 
         const { error } = await window.db
             .from("aspirasi")
             .insert({
+
                 user_id: sesi.user.id,
-                judul: form.elements.judul.value.trim(),
-                isi: form.elements.isi.value.trim()
+
+                judul:
+                    form.elements.judul.value.trim(),
+
+                isi:
+                    form.elements.isi.value.trim()
+
             });
 
         if (error) throw error;
 
         form.remove();
 
-        notifikasi("Aktivitas berhasil ditambahkan.", "success");
+        notifikasi(
+            "Aktivitas berhasil ditambahkan.",
+            "success"
+        );
 
         await loadAspirasi();
 
     } catch (error) {
 
-        console.error(error);
-
-        notifikasi(error.message, "error");
+        tampilkanError("ADD AKTIVITAS", error);
 
         tombol.disabled = false;
     }
 }
 
+
 /* =========================================
    UPDATE AKTIVITAS
 ========================================= */
 
-async function updateAktivitas(event, id) {
+async function updateAktivitas(form, id) {
 
-    const form = event.currentTarget;
-    const tombol = form.querySelector('[type="submit"]');
+    const tombol =
+        form.querySelector('[type="submit"]');
 
     tombol.disabled = true;
 
@@ -195,8 +287,13 @@ async function updateAktivitas(event, id) {
         const { error } = await window.db
             .from("aspirasi")
             .update({
-                judul: form.elements.judul.value.trim(),
-                isi: form.elements.isi.value.trim()
+
+                judul:
+                    form.elements.judul.value.trim(),
+
+                isi:
+                    form.elements.isi.value.trim()
+
             })
             .eq("id", id);
 
@@ -204,19 +301,21 @@ async function updateAktivitas(event, id) {
 
         form.remove();
 
-        notifikasi("Aktivitas berhasil diperbarui.", "success");
+        notifikasi(
+            "Aktivitas berhasil diperbarui.",
+            "success"
+        );
 
         await loadAspirasi();
 
     } catch (error) {
 
-        console.error(error);
-
-        notifikasi(error.message, "error");
+        tampilkanError("EDIT AKTIVITAS", error);
 
         tombol.disabled = false;
     }
 }
+
 
 /* =========================================
    HAPUS AKTIVITAS
@@ -225,6 +324,7 @@ async function updateAktivitas(event, id) {
 async function hapusAktivitas(id) {
 
     if (!confirm("Yakin ingin menghapus aktivitas ini?")) {
+
         return;
     }
 
@@ -237,17 +337,19 @@ async function hapusAktivitas(id) {
 
         if (error) throw error;
 
-        notifikasi("Aktivitas berhasil dihapus.", "success");
+        notifikasi(
+            "Aktivitas berhasil dihapus.",
+            "success"
+        );
 
         await loadAspirasi();
 
     } catch (error) {
 
-        console.error(error);
-
-        notifikasi(error.message, "error");
+        tampilkanError("DELETE AKTIVITAS", error);
     }
 }
+
 
 /* =========================================
    NOTIFIKASI
@@ -255,19 +357,69 @@ async function hapusAktivitas(id) {
 
 function notifikasi(pesan, jenis) {
 
-    document.querySelector(".activity-notification")?.remove();
+    document.querySelector(
+        ".activity-notification"
+    )?.remove();
 
     const notif = document.createElement("div");
 
-    notif.className = `activity-notification ${jenis}`;
+    notif.className =
+        `activity-notification ${jenis}`;
+
     notif.textContent = pesan;
 
-    section.querySelector(".activity-toolbar")
-        ?.insertAdjacentElement("afterend", notif)
-        || area.before(notif);
+    const toolbar =
+        section?.querySelector(".activity-toolbar");
+
+    if (toolbar) {
+
+        toolbar.insertAdjacentElement(
+            "afterend",
+            notif
+        );
+
+    } else if (area) {
+
+        area.before(notif);
+
+    }
 
     setTimeout(() => notif.remove(), 3500);
 }
+
+
+/* =========================================
+   FOTO PROFIL DEFAULT
+========================================= */
+
+const avatarDefault =
+    "data:image/svg+xml," +
+    encodeURIComponent(`
+        <svg xmlns="http://www.w3.org/2000/svg"
+             viewBox="0 0 40 40">
+
+            <circle
+                cx="20"
+                cy="20"
+                r="20"
+                fill="#34465c"
+            />
+
+            <circle
+                cx="20"
+                cy="15"
+                r="7"
+                fill="#ffffff"
+            />
+
+            <path
+                d="M7 38c0-9 5-13 13-13s13 4 13 13"
+                fill="#ffffff"
+            />
+
+        </svg>
+    `);
+
 
 /* =========================================
    MEMUAT AKTIVITAS
@@ -275,14 +427,27 @@ function notifikasi(pesan, jenis) {
 
 async function loadAspirasi() {
 
-    if (!area) return;
+    if (!area) {
+
+        alert("Elemen aspirasi tidak ditemukan.");
+
+        return;
+    }
+
+    area.textContent = "Memuat aktivitas...";
 
     try {
 
+        /* ================================
+           AMBIL DATA AKTIVITAS
+        ================================ */
+
         const { data, error } = await window.db
             .from("aspirasi")
-            .select("id,user_id,judul,isi,status,created_at")
-            .order("created_at", { ascending: false })
+            .select("*")
+            .order("created_at", {
+                ascending: false
+            })
             .limit(3);
 
         if (error) throw error;
@@ -290,119 +455,218 @@ async function loadAspirasi() {
         area.replaceChildren();
 
         if (!data?.length) {
-            area.textContent = "Belum ada aktivitas.";
+
+            area.textContent =
+                "Belum ada aktivitas.";
+
             return;
         }
 
-        /* AMBIL IDENTITAS PENGIRIM */
 
-        const userIds = [...new Set(
-            data.map(a => a.user_id).filter(Boolean)
-        )];
+        /* ================================
+           AMBIL IDENTITAS PENGIRIM
+        ================================ */
+
+        const userIds = [
+            ...new Set(
+                data
+                    .map(a => a.user_id)
+                    .filter(Boolean)
+            )
+        ];
 
         let profiles = [];
 
         if (userIds.length) {
 
-            const { data: p, error: errProfil } =
-                await window.db
-                    .from("profiles_public")
-                    .select("id,username,foto_profil")
-                    .in("id", userIds);
+            try {
 
-            if (errProfil) throw errProfil;
+                const { data: p, error: errProfil } =
+                    await window.db
+                        .from("profiles_public")
+                        .select("*")
+                        .in("id", userIds);
 
-            profiles = p || [];
+                if (errProfil) throw errProfil;
+
+                profiles = p || [];
+
+            } catch (error) {
+
+                tampilkanError(
+                    "PROFILES_PUBLIC",
+                    error
+                );
+
+                // Aktivitas tetap ditampilkan.
+            }
         }
+
+
+        /* ================================
+           TAMPILKAN AKTIVITAS
+        ================================ */
 
         data.forEach(a => {
 
-            const pemilik = profiles.find(p => p.id === a.user_id);
+            const pemilik = profiles.find(
+                p => p.id === a.user_id
+            );
 
             const bolehKelola =
                 pengguna &&
-                (isAdmin || a.user_id === pengguna.id);
+                (
+                    isAdmin ||
+                    a.user_id === pengguna.id
+                );
 
-            const item = document.createElement("article");
+            const item =
+                document.createElement("article");
+
             item.className = "activity-item";
 
-            /* IDENTITAS */
 
-            const identitas = document.createElement("div");
+            /* ============================
+               IDENTITAS PENGIRIM
+            ============================ */
+
+            const identitas =
+                document.createElement("div");
+
             identitas.className = "activity-user";
 
-            const foto = document.createElement("img");
+            const foto =
+                document.createElement("img");
+
             foto.className = "activity-avatar";
+
             foto.alt = "Foto profil";
 
-            foto.src = pemilik?.foto_profil ||
-                "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='20' fill='%2334465c'/%3E%3Ccircle cx='20' cy='15' r='7' fill='%23ffffff'/%3E%3Cpath d='M7 38c0-9 5-13 13-13s13 4 13 13' fill='%23ffffff'/%3E%3C/svg%3E";
+            foto.src =
+                pemilik?.foto_profil ||
+                avatarDefault;
 
-            const info = document.createElement("div");
+            foto.onerror = () => {
+
+                foto.onerror = null;
+
+                foto.src = avatarDefault;
+
+            };
+
+            const info =
+                document.createElement("div");
+
             info.className = "activity-user-info";
 
-            const username = document.createElement("div");
-            username.className = "activity-username";
-            username.textContent = pemilik?.username
-                ? "@" + pemilik.username
-                : "Pengguna";
+            const username =
+                document.createElement("div");
 
-            const tanggal = document.createElement("small");
+            username.className = "activity-username";
+
+            username.textContent =
+                pemilik?.username
+                    ? "@" + pemilik.username
+                    : "Pengguna";
+
+            const tanggal =
+                document.createElement("small");
+
             tanggal.className = "activity-date";
 
-            tanggal.textContent = new Date(
-                a.created_at
-            ).toLocaleDateString("id-ID", {
-                day: "numeric",
-                month: "long",
-                year: "numeric"
-            });
+            if (a.created_at) {
+
+                tanggal.textContent =
+                    new Date(a.created_at)
+                        .toLocaleDateString("id-ID", {
+
+                            day: "numeric",
+
+                            month: "long",
+
+                            year: "numeric"
+
+                        });
+
+            }
 
             info.append(username, tanggal);
+
             identitas.append(foto, info);
 
-            /* TOMBOL EDIT DAN HAPUS */
+
+            /* ============================
+               TOMBOL EDIT DAN DELETE
+            ============================ */
 
             if (bolehKelola) {
 
-                const kelola = document.createElement("div");
+                const kelola =
+                    document.createElement("div");
+
                 kelola.className = "activity-manage";
 
-                const edit = document.createElement("button");
+                const edit =
+                    document.createElement("button");
+
                 edit.type = "button";
+
                 edit.title = "Edit aktivitas";
+
                 edit.textContent = "✏️";
 
                 edit.addEventListener("click", () => {
+
                     tampilkanForm(a);
+
                 });
 
-                const hapus = document.createElement("button");
+                const hapus =
+                    document.createElement("button");
+
                 hapus.type = "button";
+
                 hapus.className = "delete";
+
                 hapus.title = "Hapus aktivitas";
+
                 hapus.textContent = "🗑️";
 
                 hapus.addEventListener("click", () => {
+
                     hapusAktivitas(a.id);
+
                 });
 
                 kelola.append(edit, hapus);
+
                 identitas.appendChild(kelola);
             }
 
-            /* STATUS */
 
-            const status = document.createElement("span");
+            /* ============================
+               STATUS AKTIVITAS
+            ============================ */
+
+            const status =
+                document.createElement("span");
+
             status.className = "activity-status";
 
             const statusWarna = {
+
                 disetujui: "green",
+
                 selesai: "green",
+
                 dalam_proses: "yellow",
+
                 diskusi: "yellow",
+
                 ditolak: "red",
+
                 gagal: "red"
+
             };
 
             status.classList.add(
@@ -411,74 +675,140 @@ async function loadAspirasi() {
 
             status.title = a.status || "baru";
 
-            /* JUDUL */
 
-            const judul = document.createElement("h3");
+            /* ============================
+               JUDUL AKTIVITAS
+            ============================ */
+
+            const judul =
+                document.createElement("h3");
+
             judul.className = "activity-title";
 
             judul.append(
+
                 status,
-                document.createTextNode(a.judul)
+
+                document.createTextNode(
+                    a.judul || ""
+                )
+
             );
 
-            /* ISI */
 
-            const isi = document.createElement("p");
+            /* ============================
+               ISI AKTIVITAS
+            ============================ */
+
+            const isi =
+                document.createElement("p");
+
             isi.className = "activity-description";
-            isi.textContent = a.isi;
 
-            /* INTERAKSI */
+            isi.textContent = a.isi || "";
 
-            const aksi = document.createElement("div");
+
+            /* ============================
+               INTERAKSI
+            ============================ */
+
+            const aksi =
+                document.createElement("div");
+
             aksi.className = "activity-actions";
 
-            const setuju = document.createElement("button");
+            const setuju =
+                document.createElement("button");
+
             setuju.type = "button";
+
             setuju.className = "activity-button";
+
             setuju.textContent = "👍 Setuju";
 
-            const komentar = document.createElement("button");
+            const komentar =
+                document.createElement("button");
+
             komentar.type = "button";
+
             komentar.className = "activity-button";
+
             komentar.textContent = "💬 Komentar";
 
             aksi.append(setuju, komentar);
 
+
+            /* ============================
+               SUSUN AKTIVITAS
+            ============================ */
+
             item.append(
+
                 identitas,
+
                 judul,
+
                 isi,
+
                 aksi
+
             );
 
             area.appendChild(item);
+
         });
 
     } catch (error) {
 
-        console.error("Gagal memuat aktivitas:", error);
+        area.textContent =
+            "Aktivitas belum dapat dimuat.";
 
-        area.textContent = "Aktivitas belum dapat dimuat.";
+        tampilkanError("TABEL ASPIRASI", error);
     }
 }
 
+
 /* =========================================
-   INISIALISASI
+   INISIALISASI BERANDA
 ========================================= */
 
 async function inisialisasiBeranda() {
 
+    if (!area) {
+
+        alert("ID aspirasi tidak ditemukan di HTML.");
+
+        return;
+    }
+
+    if (!window.db) {
+
+        area.textContent =
+            "Supabase belum siap.";
+
+        alert("ERROR: window.db belum tersedia.");
+
+        return;
+    }
+
     try {
 
         await cekPengguna();
-        await loadAspirasi();
 
     } catch (error) {
 
-        console.error("Inisialisasi beranda gagal:", error);
-
-        area.textContent = "Beranda belum dapat dimuat.";
+        tampilkanError(
+            "INISIALISASI PENGGUNA",
+            error
+        );
     }
+
+    await loadAspirasi();
 }
+
+
+/* =========================================
+   START
+========================================= */
 
 inisialisasiBeranda();
