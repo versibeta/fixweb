@@ -1,21 +1,138 @@
-/*  */
 
 /* =========================================
-   ADD AKTIVITAS
+   BERANDA - AKTIVITAS TERBARU
 ========================================= */
 
 .activity-toolbar {
     display: flex;
     justify-content: flex-end;
-    margin: 8px 0 14px;
+    margin: 6px 0 12px;
 }
 
 .activity-add-button {
-    padding: 7px 12px;
+    padding: 6px 11px;
     border: 1px solid #3978c5;
     border-radius: 5px;
     background: #245b99;
     color: #fff;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+/* ITEM AKTIVITAS */
+
+.activity-item {
+    padding: 12px 0;
+    border-bottom: 1px solid #394454;
+}
+
+/* IDENTITAS PENGIRIM */
+
+.activity-user {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 9px;
+}
+
+.activity-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #34465c;
+}
+
+.activity-user-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.activity-username {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.activity-date {
+    display: block;
+    margin-top: 2px;
+    color: #929eae;
+    font-size: 11px;
+}
+
+/* EDIT DAN HAPUS */
+
+.activity-manage {
+    display: flex;
+    gap: 10px;
+}
+
+.activity-manage button {
+    padding: 3px;
+    border: 0;
+    background: transparent;
+    color: #aab5c3;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.activity-manage .delete {
+    color: #e36b6b;
+}
+
+/* JUDUL DAN STATUS */
+
+.activity-title {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin: 0 0 5px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.activity-status {
+    flex: 0 0 8px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+
+.activity-status.green {
+    background: #22c55e;
+}
+
+.activity-status.yellow {
+    background: #eab308;
+}
+
+.activity-status.red {
+    background: #ef4444;
+}
+
+/* DESKRIPSI */
+
+.activity-description {
+    margin: 0 0 9px;
+    color: #c3ccd8;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* INTERAKSI */
+
+.activity-actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.activity-button {
+    padding: 3px 0;
+    border: 0;
+    background: transparent;
+    color: #aab5c3;
+    font-size: 11px;
     cursor: pointer;
 }
 
@@ -23,20 +140,21 @@
 
 .activity-form {
     display: grid;
-    gap: 10px;
-    margin-bottom: 18px;
+    gap: 9px;
+    margin: 10px 0 16px;
 }
 
 .activity-form input,
 .activity-form textarea {
     width: 100%;
     box-sizing: border-box;
-    padding: 10px;
-    border: 1px solid #555;
+    padding: 9px;
+    border: 1px solid #465366;
     border-radius: 5px;
     background: #202a38;
     color: #fff;
     font: inherit;
+    font-size: 12px;
 }
 
 .activity-form-actions {
@@ -45,13 +163,33 @@
 }
 
 .activity-form-actions button {
-    padding: 7px 14px;
+    padding: 6px 12px;
     border: 0;
-    border-radius: 5px;
+    border-radius: 4px;
+    font-size: 12px;
     cursor: pointer;
 }
 
 .activity-form-actions button[type="submit"] {
     background: #287c50;
-    color: white;
+    color: #fff;
+}
+
+/* NOTIFIKASI */
+
+.activity-notification {
+    margin: 8px 0;
+    padding: 8px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+}
+
+.activity-notification.success {
+    background: #183d2d;
+    color: #75d69b;
+}
+
+.activity-notification.error {
+    background: #482626;
+    color: #ff9999;
 }
