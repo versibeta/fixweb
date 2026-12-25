@@ -375,116 +375,130 @@ if (!headerContainer) {
      EDGE FUNCTION: smooth-function
   ========================================= */
 
-  formLogin.addEventListener("submit", async (event) => {
+/* =========================================
+   LOGIN DENGAN USERNAME
+   EDGE FUNCTION: smooth-function
+========================================= */
 
-    event.preventDefault();
+formLogin.addEventListener("submit", async (event) => {
 
-    if (!window.db) {
+  event.preventDefault();
 
-      tampilkanPesan("Koneksi Supabase belum tersedia.");
+  if (!window.db) {
 
-      return;
+    alert("Koneksi Supabase belum tersedia.");
+    return;
 
-    }
+  }
 
-    const username =
-      $("loginUsername").value.trim();
+  const username = $("loginUsername").value.trim();
+  const password = $("loginPassword").value;
 
-    const password =
-      $("loginPassword").value;
+  const tombol = $("tombolLogin");
 
-    const tombol = $("tombolLogin");
+  tombol.disabled = true;
+  tombol.textContent = "Memproses...";
 
-    tombol.disabled = true;
-    tombol.textContent = "Memproses...";
+  bersihkanPesan();
 
-    bersihkanPesan();
+  try {
 
-    try {
-
-      /*
-        MEKANISME LOGIN LAMA
-        USERNAME + PASSWORD
-      */
-
-      const { data, error } =
-        await window.db.functions.invoke(
-          "smooth-function",
-          {
-            body: {
-              username,
-              password
-            }
+    const { data, error } =
+      await window.db.functions.invoke(
+        "smooth-function",
+        {
+          body: {
+            username,
+            password
           }
-        );
-
-      if (error) {
-        throw error;
-      }
-
-      if (
-        !data ||
-        !data.session ||
-        !data.session.access_token ||
-        !data.session.refresh_token
-      ) {
-
-        throw new Error(
-          data?.message ||
-          "Login gagal. Periksa kembali akun Anda."
-        );
-
-      }
-
-      /*
-        MEMASANG SESSION SUPABASE
-      */
-
-      const { error: sessionError } =
-        await window.db.auth.setSession({
-
-          access_token:
-            data.session.access_token,
-
-          refresh_token:
-            data.session.refresh_token
-
-        });
-
-      if (sessionError) {
-        throw sessionError;
-      }
-
-      /*
-        LOGIN BERHASIL
-        TETAP DI HALAMAN BERANDA
-      */
-
-      penggunaLogin = true;
-
-      await muatAkunHeader();
-
-      formLogin.reset();
-
-      bukaMenuAkun(false);
-
-    } catch (error) {
-
-      console.error("Login error:", error);
-
-      tampilkanPesan(
-        error.message ||
-        "Terjadi kesalahan saat login."
+        }
       );
 
-    } finally {
+    /* BACA PESAN ERROR EDGE FUNCTION */
 
-      tombol.disabled = false;
-      tombol.textContent = "Masuk";
+    if (error) {
+
+      let pesan = error.message || "Login gagal.";
+
+      try {
+
+        const respons = await error.context.json();
+
+        pesan = respons.error || pesan;
+
+        if (respons.detail) {
+          pesan += "\n" + respons.detail;
+        }
+
+      } catch (e) {
+
+        console.error("Response error:", e);
+
+      }
+
+      throw new Error(pesan);
 
     }
 
-  });
+    /* VALIDASI SESSION */
+
+    if (
+      !data ||
+      !data.session ||
+      !data.session.access_token ||
+      !data.session.refresh_token
+    ) {
+
+      throw new Error(
+        data?.error || "Session login tidak tersedia."
+      );
+
+    }
+
+    /* MEMASANG SESSION */
+
+    const { error: sessionError } =
+      await window.db.auth.setSession({
+
+        access_token: data.session.access_token,
+
+        refresh_token: data.session.refresh_token
+
+      });
+
+    if (sessionError) {
+      throw sessionError;
+    }
+
+    /* LOGIN BERHASIL */
+
+    penggunaLogin = true;
+
+    await muatAkunHeader();
+
+    formLogin.reset();
+
+    bukaMenuAkun(false);
+
+  } catch (error) {
+
+    console.error("Login error:", error);
+
+    const pesan =
+      error.message || "Terjadi kesalahan saat login.";
+
+    alert("LOGIN ERROR\n\n" + pesan);
+
+    tampilkanPesan(pesan);
+
+  } finally {
+
+    tombol.disabled = false;
+    tombol.textContent = "Masuk";
+
+  }
+
+});
 
 
   /* =========================================
