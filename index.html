@@ -3,27 +3,33 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>fixweb.id — Micro-Tools Web &amp; Jasa Perbaikan Cepat</title>
-  <meta name="description" content="Kumpulan alat gratis untuk hitung margin jualan, UTM link, dan audit landing page—plus layanan perbaikan web siap pakai." />
+  <title>fixweb.id — Micro-Tools Web &amp; Jasa Fix 1 Masalah Teknis</title>
+  <meta name="description" content="Kalkulator margin instan dan paket perbaikan web harga jelas: Tambal Cepat (Rp150k), Auth Kilat (Rp350k), dan Launch Ready (Rp500k)." />
+  <link rel="canonical" href="https://fixweb.id/" />
+  <meta property="og:title" content="fixweb.id — Micro-Tools Web &amp; Jasa Fix 1 Masalah Teknis" />
+  <meta property="og:description" content="Hitung margin bersih lalu kirim scope langsung ke WhatsApp untuk Tambal Cepat, Auth Kilat Supabase/OAuth, atau Launch Ready." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://fixweb.id/" />
   <style>
     :root { --bg:#f8fafc; --card:#ffffff; --ink:#0f172a; --muted:#475569; --line:#e2e8f0; --accent:#0f172a; }
     * { box-sizing: border-box; }
     body { margin:0; font-family: system-ui, -apple-system, sans-serif; background:var(--bg); color:var(--ink); line-height:1.5; }
     .wrap { max-width: 980px; margin: 0 auto; padding: 1.25rem; }
-    nav { display:flex; justify-content:space-between; align-items:center; gap:1rem; padding:.5rem 0 1.5rem; }
-    .brand { font-weight:700; text-decoration:none; color:var(--ink); font-size:1.1rem; }
-    .nav-links { display:flex; gap:.75rem; align-items:center; flex-wrap:wrap; }
-    .btn { display:inline-block; padding:.7rem 1rem; border-radius:10px; text-decoration:none; font-weight:600; border:1px solid var(--line); background:var(--card); color:var(--ink); cursor:pointer; }
+    nav { display:flex; justify-content:space-between; align-items:center; gap:1rem; padding:.5rem 0 1.5rem; flex-wrap:wrap; }
+    .brand { font-weight:700; text-decoration:none; color:var(--ink); font-size:1.15rem; }
+    .nav-links { display:flex; gap:.65rem; align-items:center; flex-wrap:wrap; }
+    .btn { display:inline-block; padding:.7rem 1rem; border-radius:10px; text-decoration:none; font-weight:600; border:1px solid var(--line); background:var(--card); color:var(--ink); cursor:pointer; font-size:.95rem; }
     .btn-primary { background:var(--accent); color:#fff; border-color:var(--accent); }
     .hero { display:grid; grid-template-columns: 1.15fr .85fr; gap:1.5rem; align-items:start; margin-bottom:2.5rem; }
     .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:1.35rem; }
-    h1 { margin:0 0 .6rem; font-size:clamp(1.6rem, 3.2vw, 2.35rem); line-height:1.15; }
+    h1 { margin:0 0 .65rem; font-size:clamp(1.65rem, 3.2vw, 2.35rem); line-height:1.15; }
     .muted { color:var(--muted); margin:0 0 1rem; }
     label { display:block; font-size:.82rem; color:var(--muted); margin:.65rem 0 .25rem; }
-    input, select { width:100%; padding:.65rem .75rem; border:1px solid var(--line); border-radius:8px; font-size:.95rem; background:#fff; }
+    input, select { width:100%; padding:.65rem .75rem; border:1px solid var(--line); border-radius:8px; font-size:.95rem; background:#fff; color:var(--ink); }
     .result { margin-top:.9rem; padding:.85rem; border-radius:10px; background:#f1f5f9; font-size:.9rem; }
-    .grid-3 { display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:1rem; margin-bottom:2.5rem; }
+    .grid-3 { display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:1rem; margin-bottom:2rem; }
     .grid-2 { display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:.85rem; margin-bottom:1.25rem; }
+    .badge { font-size:.8rem; font-weight:600; padding:.35rem .7rem; border-radius:999px; background:#f1f5f9; border:1px solid var(--line); }
     footer { border-top:1px solid var(--line); padding:1.5rem 0; color:var(--muted); font-size:.88rem; display:flex; justify-content:space-between; flex-wrap:wrap; gap:1rem; }
     @media (max-width: 780px) { .hero { grid-template-columns: 1fr; } }
   </style>
@@ -41,11 +47,13 @@
 
     <section class="hero">
       <div>
-        <h1>Alat cepat untuk jualan &amp; web—plus jasa bereskan masalah teknis.</h1>
-        <p class="muted">Pakai kalkulator di samping gratis tanpa daftar. Login Google lewat <code>/home/</code> hanya jika Anda ingin menyimpan riwayat &amp; akses akun.</p>
+        <h1>Hitung margin jualan &amp; bereskan 1 bug web tanpa drama.</h1>
+        <p class="muted">
+          Gunakan kalkulator margin di samping gratis tanpa daftar. Butuh simpan riwayat atau kelola sesi? Masuk lewat <code>/home/</code>.
+        </p>
         <div style="display:flex; gap:.65rem; flex-wrap:wrap;">
-          <a class="btn btn-primary" href="#tools">Jelajahi Micro-Tools</a>
-          <a class="btn" href="#jasa">Lihat Paket Fix</a>
+          <a class="btn btn-primary" href="#jasa">Lihat Paket Fix</a>
+          <a class="btn" href="#tools">Micro-Tools</a>
         </div>
       </div>
 
@@ -61,7 +69,7 @@
       </div>
     </section>
 
-    <section id="tools">
+    <section id="tools" style="margin-bottom:2.5rem;">
       <h2 style="margin:0 0 .8rem;">Micro-Tools Gratis</h2>
       <div class="grid-3">
         <div class="card">
@@ -75,9 +83,9 @@
           <a class="btn" href="/home/">Buka Akun</a>
         </div>
         <div class="card">
-          <h3>Audit Cepat Landing Page</h3>
-          <p class="muted">Cek struktur CTA, kecepatan muat, dan alur redirect login.</p>
-          <a class="btn" href="/home/users/index.html">Profil User</a>
+          <h3>Profil &amp; Sesi User</h3>
+          <p class="muted">Cek status login Google, ID Supabase, dan waktu kedaluwarsa sesi.</p>
+          <a class="btn" href="/home/users/index.html">Buka Profil</a>
         </div>
       </div>
     </section>
@@ -87,17 +95,15 @@
         <div>
           <h2 style="margin:0 0 .35rem;">Jasa Fix 1 Masalah Teknis (Harga Jelas)</h2>
           <p class="muted" style="margin:0;">
-            Bukan audit SEO bertele-tele. Pilih 1 masalah spesifik yang sedang macet, bayar sesuai paket, beres dalam 24–48 jam.
+            Fokus eksekusi bug nyata—bukan audit SEO generik. Pilih 1 masalah spesifik, kirim ke WhatsApp, beres 24–48 jam.
           </p>
         </div>
-        <span style="font-size:.82rem; font-weight:600; padding:.35rem .65rem; border-radius:999px; background:#f1f5f9; border:1px solid var(--line);">
-          DP 50% / Tiket Kecil Bayar Penuh
-        </span>
+        <span class="badge">DP 50% / Tiket Kecil Bayar Penuh</span>
       </div>
 
       <div class="grid-3" style="margin-bottom:1.25rem;">
         <div class="card" style="padding:1rem; border-radius:12px;">
-          <div style="font-size:.78rem; color:var(--muted); font-weight:600;">PAKET 1 · BUG UI / LINK</div>
+          <div style="font-size:.78rem; color:var(--muted); font-weight:700;">PAKET 1 · BUG UI / LINK</div>
           <h3 style="margin:.25rem 0 .25rem;">Tambal Cepat</h3>
           <div style="font-size:1.35rem; font-weight:700; margin-bottom:.4rem;">Rp150.000</div>
           <p class="muted" style="font-size:.88rem; margin-bottom:.75rem;">
@@ -109,7 +115,7 @@
         </div>
 
         <div class="card" style="padding:1rem; border-radius:12px; border-color:var(--accent);">
-          <div style="font-size:.78rem; color:var(--muted); font-weight:600;">PAKET 2 · LOGIN &amp; HASH</div>
+          <div style="font-size:.78rem; color:var(--muted); font-weight:700;">PAKET 2 · LOGIN &amp; HASH</div>
           <h3 style="margin:.25rem 0 .25rem;">Auth Kilat</h3>
           <div style="font-size:1.35rem; font-weight:700; margin-bottom:.4rem;">Rp350.000</div>
           <p class="muted" style="font-size:.88rem; margin-bottom:.75rem;">
@@ -121,7 +127,7 @@
         </div>
 
         <div class="card" style="padding:1rem; border-radius:12px;">
-          <div style="font-size:.78rem; color:var(--muted); font-weight:600;">PAKET 3 · HALAMAN JUALAN</div>
+          <div style="font-size:.78rem; color:var(--muted); font-weight:700;">PAKET 3 · HALAMAN JUALAN</div>
           <h3 style="margin:.25rem 0 .25rem;">Launch Ready</h3>
           <div style="font-size:1.35rem; font-weight:700; margin-bottom:.4rem;">Rp500.000</div>
           <p class="muted" style="font-size:.88rem; margin-bottom:.75rem;">
@@ -143,7 +149,7 @@
             <strong>After:</strong> Fallback hash di root meneruskan token ke <code>/home/</code>, profil tampil bersih tanpa loop.
           </p>
           <p style="margin:.45rem 0 0; font-size:.78rem; color:var(--muted);">
-            *Contoh implementasi internal fixweb.id; sertakan URL/screenshot saat konsultasi.
+            *Implementasi internal fixweb.id; lampirkan URL &amp; screenshot saat order.
           </p>
         </div>
 
@@ -201,22 +207,20 @@
     const fmt = (n) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(n);
 
     function hitung() {
-      const harga = Number(hargaEl.value) || 0;
-      const modal = Number(modalEl.value) || 0;
-      const feePct = Number(feeEl.value) || 0;
+      const harga = Number(hargaEl?.value) || 0;
+      const modal = Number(modalEl?.value) || 0;
+      const feePct = Number(feeEl?.value) || 0;
       const feeRp = harga * (feePct / 100);
       const laba = harga - modal - feeRp;
       const margin = harga > 0 ? ((laba / harga) * 100).toFixed(1) : "0.0";
-      outEl.innerHTML = `Fee: <b>${fmt(feeRp)}</b> · Laba: <b>${fmt(laba)}</b> (${margin}%)`;
+      if (outEl) outEl.innerHTML = `Fee: <b>${fmt(feeRp)}</b> · Laba: <b>${fmt(laba)}</b> (${margin}%)`;
       return { harga, modal, feePct, feeRp, laba, margin };
     }
-    [hargaEl, modalEl, feeEl].forEach((el) => el.addEventListener("input", hitung));
+    [hargaEl, modalEl, feeEl].forEach((el) => el?.addEventListener("input", hitung));
     hitung();
-  </script>
 
-  <script>
     (function () {
-      const WA_NUMBER = "6285882827510"; // Ganti dengan nomor WhatsApp aktif Anda (format internasional tanpa +)
+      const WA_NUMBER = "6285882827510"; // Ganti ke nomor WhatsApp aktif Anda (tanpa +)
       const namaEl = document.getElementById("wa-nama");
       const paketEl = document.getElementById("wa-paket");
       const catatanEl = document.getElementById("wa-catatan");
@@ -237,32 +241,3 @@
         const { harga, modal, feePct, feeRp, laba, margin } = hitung();
         const lines = [
           "Halo fixweb.id, saya mau order paket perbaikan 1 masalah.",
-          `Nama/Toko: ${(namaEl?.value || "-").trim()}`,
-          `Paket: ${paketEl?.value || "-"}`,
-          `Hasil Kalkulator: Harga ${fmt(harga)} | Modal ${fmt(modal)} | Fee ${feePct}% (${fmt(feeRp)}) | Laba ${fmt(laba)} (${margin}%)`,
-        ];
-
-        const catatan = (catatanEl?.value || "").trim();
-        if (catatan) lines.push(`URL & Masalah: ${catatan}`);
-        lines.push("Konfirmasi: Saya setuju scope 1 masalah & aturan DP/revisi fixweb.id.");
-
-        const url = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`;
-        if (waBtn) waBtn.href = url;
-      }
-
-      ["harga", "modal", "fee", "wa-nama", "wa-paket", "wa-catatan"].forEach((id) => {
-        document.getElementById(id)?.addEventListener("input", updateWaLink);
-        document.getElementById(id)?.addEventListener("change", updateWaLink);
-      });
-
-      updateWaLink();
-    })();
-  </script>
-
-  <script>
-    if (window.location.hash.includes("access_token=")) {
-      window.location.replace("/home/" + window.location.hash);
-    }
-  </script>
-</body>
-</html>
