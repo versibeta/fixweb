@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Memproses Login - fixweb.id</title>
+</head>
+<body>
+  <p>Menyelesaikan login Google...</p>
+
+  <script type="module">
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+    const supabase = createClient(
+      "https://ftptfbgedkmxalaarfak.supabase.co",
+      "ISI_ANON_KEY_SUPABASE_ANDA"
+    );
+
+    const { data, error } = await supabase.auth.getSession();
+    if (!error && data.session) {
+      window.location.replace("/");
+    } else {
+      window.location.replace("/login.html");
+    }
+  </script>
+</body>
+</html>
