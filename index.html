@@ -183,9 +183,9 @@
       <input id="wa-catatan" type="text" placeholder="Contoh: https://toko.id — klik beli tidak membuka WhatsApp" />
 
       <div style="display:flex; gap:.65rem; flex-wrap:wrap; margin-top:1rem;">
-        <a id="wa-btn" class="btn btn-primary" href="#" target="_blank" rel="noopener noreferrer">
+        <button id="wa-btn" type="button" class="btn btn-primary">
           Order Paket via WhatsApp
-        </a>
+        </button>
         <a class="btn" href="/home/">Masuk / Hubungkan Akun</a>
       </div>
     </section>
@@ -200,31 +200,51 @@
   </div>
 
   <script>
-    const hargaEl = document.getElementById("harga");
-    const modalEl = document.getElementById("modal");
-    const feeEl = document.getElementById("fee");
-    const outEl = document.getElementById("calc-out");
-    const fmt = (n) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(n);
-
-    function hitung() {
-      const harga = Number(hargaEl?.value) || 0;
-      const modal = Number(modalEl?.value) || 0;
-      const feePct = Number(feeEl?.value) || 0;
-      const feeRp = harga * (feePct / 100);
-      const laba = harga - modal - feeRp;
-      const margin = harga > 0 ? ((laba / harga) * 100).toFixed(1) : "0.0";
-      if (outEl) outEl.innerHTML = `Fee: <b>${fmt(feeRp)}</b> · Laba: <b>${fmt(laba)}</b> (${margin}%)`;
-      return { harga, modal, feePct, feeRp, laba, margin };
-    }
-    [hargaEl, modalEl, feeEl].forEach((el) => el?.addEventListener("input", hitung));
-    hitung();
-
     (function () {
-      const WA_NUMBER = "6285882827510"; // Ganti ke nomor WhatsApp aktif Anda (tanpa +)
+      const WA_NUMBER = "6285882827510";
+      const hargaEl = document.getElementById("harga");
+      const modalEl = document.getElementById("modal");
+      const feeEl = document.getElementById("fee");
+      const outEl = document.getElementById("calc-out");
       const namaEl = document.getElementById("wa-nama");
       const paketEl = document.getElementById("wa-paket");
       const catatanEl = document.getElementById("wa-catatan");
       const waBtn = document.getElementById("wa-btn");
+
+      const fmtCurr = (n) =>
+        new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(n);
+      const fmtNum = (n) =>
+        new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 }).format(n);
+
+      function hitung() {
+        const harga = Number(hargaEl?.value) || 0;
+        const modal = Number(modalEl?.value) || 0;
+        const feePct = Number(feeEl?.value) || 0;
+        const feeRp = harga * (feePct / 100);
+        const laba = harga - modal - feeRp;
+        const margin = harga > 0 ? ((laba / harga) * 100).toFixed(1) : "0.0";
+        if (outEl) {
+          outEl.innerHTML = `Fee: <b>${fmtCurr(feeRp)}</b> · Laba: <b>${fmtCurr(laba)}</b> (${margin}%)`;
+        }
+        return { harga, modal, feePct, feeRp, laba, margin };
+      }
+
+      function buildWaUrl() {
+        const calc = hitung();
+        const lines = [
+          "Halo fixweb.id, saya mau order paket perbaikan 1 masalah.",
+          `Nama/Toko: ${(namaEl?.value || "-").trim()}`,
+          `Paket: ${paketEl?.value || "-"}`,
+          `Hasil Kalkulator: Harga Rp ${fmtNum(calc.harga)} | Modal Rp ${fmtNum(calc.modal)} | Fee ${calc.feePct}% (Rp ${fmtNum(calc.feeRp)}) | Laba Rp ${fmtNum(calc.laba)} (${calc.margin}%)`,
+        ];
+
+        const catatan = (catatanEl?.value || "").trim();
+        if (catatan) lines.push(`URL & Masalah: ${catatan}`);
+        lines.push("Konfirmasi: Saya setuju scope 1 masalah & aturan DP/revisi fixweb.id.");
+
+        const cleanNum = String(WA_NUMBER).replace(/\D/g, "");
+        return `https://api.whatsapp.com/send?phone=${cleanNum}&text=${encodeURIComponent(lines.join("\n"))}`;
+      }
 
       document.querySelectorAll(".pilih-paket").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -232,12 +252,37 @@
           if (paketEl && nilai) {
             paketEl.value = nilai;
             paketEl.scrollIntoView({ behavior: "smooth", block: "center" });
-            updateWaLink();
           }
         });
       });
 
-      function updateWaLink() {
-        const { harga, modal, feePct, feeRp, laba, margin } = hitung();
-        const lines = [
-          "Halo fixweb.id, saya mau order paket perbaikan 1 masalah.",
+      [hargaEl, modalEl, feeEl].forEach((el) => {
+        el?.addEventListener("input", hitung);
+        el?.addEventListener("change", hitung);
+      });
+
+      waBtn?.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const url = buildWaUrl();
+        const opened = window.open(url, "_blank", "noopener,noreferrer");
+        if (!opened) {
+          window.location.assign(url);
+        }
+      });
+
+      hitung();
+    })();
+  </script>
+
+  <script>
+    (function () {
+      const hasHashAuth = window.location.hash.includes("access_token=") || window.location.hash.includes("error=");
+      const hasCode = new URLSearchParams(window.location.search).has("code");
+      if (hasHashAuth || hasCode) {
+        window.location.replace("/home/" + window.location.search + window.location.hash);
+      }
+    })();
+  </script>
+</body>
+</html>
