@@ -143,6 +143,61 @@
     hitung();
   </script>
 
+
+<script>
+  (function () {
+    const WA_NUMBER = "6285882827510"; // Ganti dengan nomor WhatsApp aktif Anda (format internasional tanpa +)
+    const namaEl = document.getElementById("wa-nama");
+    const paketEl = document.getElementById("wa-paket");
+    const catatanEl = document.getElementById("wa-catatan");
+    const waBtn = document.getElementById("wa-btn");
+
+    function updateWaLink() {
+      const harga = Number(document.getElementById("harga")?.value) || 0;
+      const modal = Number(document.getElementById("modal")?.value) || 0;
+      const feePct = Number(document.getElementById("fee")?.value) || 0;
+      const feeRp = harga * (feePct / 100);
+      const laba = harga - modal - feeRp;
+      const margin = harga > 0 ? ((laba / harga) * 100).toFixed(1) : "0.0";
+
+      const fmt = (n) =>
+        new Intl.NumberFormat("id-ID", {
+          style: "currency",
+          currency: "IDR",
+          maximumFractionDigits: 0,
+        }).format(n);
+
+      const lines = [
+        "Halo fixweb.id, saya mau konsultasi Jasa Fix.",
+        `Nama/Toko: ${(namaEl?.value || "-").trim()}`,
+        `Kebutuhan: ${paketEl?.value || "-"}`,
+        `Hasil Kalkulator: Harga ${fmt(harga)} | Modal ${fmt(modal)} | Fee ${feePct}% (${fmt(feeRp)}) | Laba ${fmt(laba)} (${margin}%)`,
+      ];
+
+      const catatan = (catatanEl?.value || "").trim();
+      if (catatan) lines.push(`Catatan: ${catatan}`);
+
+      const url = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`;
+      if (waBtn) waBtn.href = url;
+    }
+
+    ["harga", "modal", "fee", "wa-nama", "wa-paket", "wa-catatan"].forEach((id) => {
+      document.getElementById(id)?.addEventListener("input", updateWaLink);
+      document.getElementById(id)?.addEventListener("change", updateWaLink);
+    });
+
+    updateWaLink();
+  })();
+</script>
+
+
+
+
+
+
+
+
+  
   <script>
     if (window.location.hash.includes("access_token=")) {
       window.location.replace("/home/" + window.location.hash);
