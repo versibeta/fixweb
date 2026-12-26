@@ -3,33 +3,221 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Login - fixweb.id</title>
+  <title>Home - fixweb.id</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      display: grid;
+      place-items: center;
+      min-height: 100vh;
+      margin: 0;
+      background: #f5f5f5;
+      color: #18181b;
+    }
+    .card {
+      background: #fff;
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      max-width: 520px;
+      width: 100%;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+    #avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 999px;
+      object-fit: cover;
+      background: #e4e4e7;
+      display: none;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      font-size: 0.9rem;
+    }
+    .item {
+      background: #fafafa;
+      border: 1px solid #e4e4e7;
+      border-radius: 8px;
+      padding: 0.65rem 0.75rem;
+      word-break: break-word;
+    }
+    .label {
+      display: block;
+      color: #71717a;
+      font-size: 0.78rem;
+      margin-bottom: 0.15rem;
+    }
+    pre {
+      margin: 1rem 0 0;
+      padding: 0.85rem;
+      border-radius: 8px;
+      background: #18181b;
+      color: #f4f4f5;
+      font-size: 0.78rem;
+      overflow: auto;
+      max-height: 220px;
+    }
+    button, a.btn {
+      display: block;
+      width: 100%;
+      box-sizing: border-box;
+      text-align: center;
+      text-decoration: none;
+      margin-top: 0.75rem;
+      padding: 0.75rem 1rem;
+      border: 1px solid #d4d4d8;
+      border-radius: 8px;
+      background: #fff;
+      color: #18181b;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    #login-btn {
+      border: 0;
+      background: #18181b;
+      color: #fff;
+      font-weight: 600;
+    }
+  </style>
 </head>
 <body>
-  <button id="btn" type="button">Login Google</button>
-  <pre id="out"></pre>
+  <div class="card">
+    <div id="guest-view">
+      <h1 style="margin:0 0 0.5rem; font-size:1.25rem;">Masuk ke fixweb.id</h1>
+      <p style="margin:0 0 1rem; color:#52525b; font-size:0.9rem;">
+        Login dengan Google untuk menampilkan profil di <code>/home/</code>.
+      </p>
+      <button id="login-btn" type="button">Login dengan Google</button>
+    </div>
+
+    <div id="profil" style="display:none;">
+      <div class="header">
+        <img id="avatar" alt="Foto profil" />
+        <div>
+          <h1 id="nama" style="margin:0; font-size:1.2rem;"></h1>
+          <div id="email-sub" style="color:#52525b; font-size:0.9rem;"></div>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="item"><span class="label">Nama Lengkap</span><span id="v-name">-</span></div>
+        <div class="item"><span class="label">Email</span><span id="v-email">-</span></div>
+        <div class="item"><span class="label">Email Terverifikasi</span><span id="v-verified">-</span></div>
+        <div class="item"><span class="label">Google ID</span><span id="v-google-id">-</span></div>
+        <div class="item"><span class="label">Supabase User ID</span><span id="v-uid">-</span></div>
+        <div class="item"><span class="label">Sesi Berakhir</span><span id="v-expires">-</span></div>
+      </div>
+
+      <pre id="vars-json">{}</pre>
+      <a class="btn" href="/home/users/index.html">Buka Halaman Users</a>
+      <button id="logout-btn" type="button">Keluar</button>
+    </div>
+  </div>
 
   <script type="module">
     import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
-    const supabase = createClient(
-      "https://ftptfbgedkmxalaarfak.supabase.co",
-      "sb_publishable_MXWgT8BZUywM82IkehZmiQ_LItMKjAg"
-    );
+    const SUPABASE_URL = "https://ftptfbgedkmxalaarfak.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_MXWgT8BZUywM82IkehZmiQ_LItMKjAg";
+    const REDIRECT_TO = "https://fixweb.id/home/";
 
-    const out = document.getElementById("out");
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("error_description") || window.location.hash.includes("error=")) {
-      out.textContent = decodeURIComponent(window.location.hash || window.location.search);
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const guestView = document.getElementById("guest-view");
+    const profilEl = document.getElementById("profil");
+    const loginBtn = document.getElementById("login-btn");
+    const logoutBtn = document.getElementById("logout-btn");
+
+    function cleanHash() {
+      if (window.location.hash.includes("access_token=") || window.location.hash.includes("error=")) {
+        history.replaceState(null, "", window.location.pathname + window.location.search);
+      }
     }
 
-    document.getElementById("btn").addEventListener("click", async () => {
+    function render(session) {
+      const user = session?.user;
+      if (!user) {
+        profilEl.style.display = "none";
+        guestView.style.display = "block";
+        return;
+      }
+
+      const meta = user.user_metadata || {};
+      const variables = {
+        id: user.id,
+        email: user.email ?? null,
+        full_name: meta.full_name ?? null,
+        name: meta.name ?? null,
+        email_verified: meta.email_verified ?? false,
+        avatar_url: meta.avatar_url ?? null,
+        picture: meta.picture ?? null,
+        provider: user.app_metadata?.provider ?? "google",
+        provider_id: meta.provider_id ?? meta.sub ?? null,
+        expires_at: session.expires_at ?? null,
+        expires_at_local: session.expires_at
+          ? new Date(session.expires_at * 1000).toLocaleString("id-ID")
+          : null,
+      };
+
+      document.getElementById("nama").textContent = variables.full_name || variables.name || "Pengguna";
+      document.getElementById("email-sub").textContent = variables.email || "-";
+      document.getElementById("v-name").textContent = variables.full_name || variables.name || "-";
+      document.getElementById("v-email").textContent = variables.email || "-";
+      document.getElementById("v-verified").textContent = variables.email_verified ? "Ya" : "Tidak";
+      document.getElementById("v-google-id").textContent = variables.provider_id || "-";
+      document.getElementById("v-uid").textContent = variables.id;
+      document.getElementById("v-expires").textContent = variables.expires_at_local || "-";
+      document.getElementById("vars-json").textContent = JSON.stringify(variables, null, 2);
+
+      const avatarImg = document.getElementById("avatar");
+      const foto = variables.avatar_url || variables.picture || "";
+      if (foto) {
+        avatarImg.src = foto;
+        avatarImg.style.display = "block";
+      } else {
+        avatarImg.style.display = "none";
+      }
+
+      cleanHash();
+      guestView.style.display = "none";
+      profilEl.style.display = "block";
+    }
+
+    loginBtn.addEventListener("click", async () => {
+      loginBtn.disabled = true;
+      loginBtn.textContent = "Mengalihkan ke Google...";
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",
-        options: { redirectTo: "https://fixweb.id/home/users/index.html" },
+        options: { redirectTo: REDIRECT_TO },
       });
-      if (error) out.textContent = error.message;
+      if (error) {
+        loginBtn.disabled = false;
+        loginBtn.textContent = "Login dengan Google";
+        alert("Gagal login: " + error.message);
+      }
     });
+
+    logoutBtn.addEventListener("click", async () => {
+      logoutBtn.disabled = true;
+      await supabase.auth.signOut();
+      logoutBtn.disabled = false;
+      render(null);
+    });
+
+    supabase.auth.onAuthStateChange((_event, session) => {
+      render(session);
+    });
+
+    const { data } = await supabase.auth.getSession();
+    render(data.session);
   </script>
 </body>
 </html>
