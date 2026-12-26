@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>fixweb.id — Micro-Tools Web & Jasa Perbaikan Cepat</title>
+  <meta name="description" content="Kumpulan alat gratis untuk hitung margin jualan, UTM link, dan audit landing page—plus layanan perbaikan web siap pakai." />
+  <style>
+    :root { --bg:#f8fafc; --card:#ffffff; --ink:#0f172a; --muted:#475569; --line:#e2e8f0; --accent:#0f172a; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: system-ui, -apple-system, sans-serif; background:var(--bg); color:var(--ink); line-height:1.5; }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 1.25rem; }
+    nav { display:flex; justify-content:space-between; align-items:center; gap:1rem; padding:.5rem 0 1.5rem; }
+    .brand { font-weight:700; text-decoration:none; color:var(--ink); font-size:1.1rem; }
+    .nav-links { display:flex; gap:.75rem; align-items:center; }
+    .btn { display:inline-block; padding:.7rem 1rem; border-radius:10px; text-decoration:none; font-weight:600; border:1px solid var(--line); background:var(--card); color:var(--ink); cursor:pointer; }
+    .btn-primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+    .hero { display:grid; grid-template-columns: 1.15fr .85fr; gap:1.5rem; align-items:start; margin-bottom:2.5rem; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:1.35rem; }
+    h1 { margin:0 0 .6rem; font-size:clamp(1.6rem, 3.2vw, 2.35rem); line-height:1.15; }
+    .muted { color:var(--muted); margin:0 0 1rem; }
+    label { display:block; font-size:.82rem; color:var(--muted); margin:.65rem 0 .25rem; }
+    input { width:100%; padding:.65rem .75rem; border:1px solid var(--line); border-radius:8px; font-size:.95rem; }
+    .result { margin-top:.9rem; padding:.85rem; border-radius:10px; background:#f1f5f9; font-size:.9rem; }
+    .grid-3 { display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:1rem; margin-bottom:2.5rem; }
+    footer { border-top:1px solid var(--line); padding:1.5rem 0; color:var(--muted); font-size:.88rem; display:flex; justify-content:space-between; flex-wrap:wrap; gap:1rem; }
+    @media (max-width: 780px) { .hero { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav>
+      <a class="brand" href="/">fixweb.id</a>
+      <div class="nav-links">
+        <a class="btn" href="#tools">Tools</a>
+        <a class="btn" href="#jasa">Jasa Fix</a>
+        <a class="btn btn-primary" href="/home/">Masuk / Akun</a>
+      </div>
+    </nav>
+
+    <section class="hero">
+      <div>
+        <h1>Alat cepat untuk jualan &amp; web—plus jasa bereskan masalah teknis.</h1>
+        <p class="muted">Pakai kalkulator di samping gratis tanpa daftar. Login Google lewat <code>/home/</code> hanya jika Anda ingin menyimpan riwayat &amp; akses akun.</p>
+        <div style="display:flex; gap:.65rem; flex-wrap:wrap;">
+          <a class="btn btn-primary" href="#tools">Jelajahi Micro-Tools</a>
+          <a class="btn" href="#jasa">Minta Audit Web</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <strong>Kalkulator Margin Bersih Instan</strong>
+        <label for="harga">Harga Jual (Rp)</label>
+        <input id="harga" type="number" value="150000" min="0" />
+        <label for="modal">Modal / HPP (Rp)</label>
+        <input id="modal" type="number" value="85000" min="0" />
+        <label for="fee">Potongan / Fee (%)</label>
+        <input id="fee" type="number" value="8" min="0" max="100" step="0.5" />
+        <div class="result" id="calc-out">Memuat hasil...</div>
+      </div>
+    </section>
+
+    <section id="tools">
+      <h2 style="margin:0 0 .8rem;">Micro-Tools Gratis</h2>
+      <div class="grid-3">
+        <div class="card">
+          <h3>Kalkulator Fee &amp; Margin</h3>
+          <p class="muted">Hitung laba bersih setelah potongan marketplace dan biaya kemasan.</p>
+          <a class="btn" href="/home/">Simpan Riwayat (Login)</a>
+        </div>
+        <div class="card">
+          <h3>Generator Terbilang &amp; Invoice</h3>
+          <p class="muted">Ubah nominal Rupiah ke teks rapi untuk kwitansi dan penawaran.</p>
+          <a class="btn" href="/home/">Buka Akun</a>
+        </div>
+        <div class="card">
+          <h3>Audit Cepat Landing Page</h3>
+          <p class="muted">Cek struktur CTA, kecepatan muat, dan alur redirect login.</p>
+          <a class="btn" href="/home/users/index.html">Profil User</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="jasa" class="card" style="margin-bottom:2.5rem;">
+      <h2 style="margin:0 0 .4rem;">Butuh Langsung Beres?</h2>
+      <p class="muted">Paket perbaikan 1 halaman, integrasi login Supabase, atau optimasi kecepatan Netlify dengan scope jelas.</p>
+      <a class="btn btn-primary" href="/home/">Mulai &amp; Hubungkan Akun</a>
+    </section>
+
+    <footer>
+      <span>© fixweb.id</span>
+      <div style="display:flex; gap:1rem;">
+        <a href="/home/">Home / Login</a>
+        <a href="/home/users/index.html">Users</a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const hargaEl = document.getElementById("harga");
+    const modalEl = document.getElementById("modal");
+    const feeEl = document.getElementById("fee");
+    const outEl = document.getElementById("calc-out");
+    const fmt = (n) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(n);
+
+    function hitung() {
+      const harga = Number(hargaEl.value) || 0;
+      const modal = Number(modalEl.value) || 0;
+      const feePct = Number(feeEl.value) || 0;
+      const feeRp = harga * (feePct / 100);
+      const laba = harga - modal - feeRp;
+      const margin = harga > 0 ? ((laba / harga) * 100).toFixed(1) : "0.0";
+      outEl.innerHTML = `Fee: <b>${fmt(feeRp)}</b> · Laba: <b>${fmt(laba)}</b> (${margin}%)`;
+    }
+    [hargaEl, modalEl, feeEl].forEach((el) => el.addEventListener("input", hitung));
+    hitung();
+  </script>
+
+  <script>
+    if (window.location.hash.includes("access_token=")) {
+      window.location.replace("/home/" + window.location.hash);
+    }
+  </script>
+</body>
+</html>
