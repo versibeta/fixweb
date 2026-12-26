@@ -81,11 +81,38 @@
       </div>
     </section>
 
-    <section id="jasa" class="card" style="margin-bottom:2.5rem;">
-      <h2 style="margin:0 0 .4rem;">Butuh Langsung Beres?</h2>
-      <p class="muted">Paket perbaikan 1 halaman, integrasi login Supabase, atau optimasi kecepatan Netlify dengan scope jelas.</p>
-      <a class="btn btn-primary" href="/home/">Mulai &amp; Hubungkan Akun</a>
-    </section>
+<section id="jasa" class="card" style="margin-bottom:2.5rem;">
+  <h2 style="margin:0 0 .4rem;">Butuh Langsung Beres?</h2>
+  <p class="muted">
+    Kirim ringkasan perhitungan Anda ke WhatsApp untuk audit cepat, setup login Supabase, atau perbaikan landing page.
+  </p>
+
+  <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:.75rem;">
+    <div>
+      <label for="wa-nama">Nama / Toko</label>
+      <input id="wa-nama" type="text" placeholder="Contoh: Toko Berkah" />
+    </div>
+    <div>
+      <label for="wa-paket">Kebutuhan</label>
+      <select id="wa-paket" style="width:100%; padding:.65rem .75rem; border:1px solid var(--line); border-radius:8px; font-size:.95rem; background:#fff;">
+        <option value="Audit Landing Page &amp; Kecepatan">Audit Landing Page &amp; Kecepatan</option>
+        <option value="Setup Login OAuth Supabase">Setup Login OAuth Supabase</option>
+        <option value="Fix Bug 1 Halaman (Netlify)">Fix Bug 1 Halaman (Netlify)</option>
+      </select>
+    </div>
+  </div>
+
+  <label for="wa-catatan">Catatan Singkat (Opsional)</label>
+  <input id="wa-catatan" type="text" placeholder="Contoh: URL fixweb.id, target konversi, atau deadline" />
+
+  <div style="display:flex; gap:.65rem; flex-wrap:wrap; margin-top:1rem;">
+    <a id="wa-btn" class="btn btn-primary" href="#" target="_blank" rel="noopener noreferrer">
+      Kirim Hasil ke WhatsApp
+    </a>
+    <a class="btn" href="/home/">Masuk / Hubungkan Akun</a>
+  </div>
+</section>
+
 
     <footer>
       <span>© fixweb.id</span>
