@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id);
 
 const DEFAULT_MESSAGE='Selamat menyongsong 2027\nSemoga penuh berkah, kesehatan, dan pencapaian gemilang 🤍';
 
-const SUPPORT_COFFEE_ICON='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/></svg>';
+const SUPPORT_COFFEE_ICON='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/></svg>';
 
 const themes=[
 ['Formal Navy','#062b61','#00132f','#8fb9e8','formal'],
@@ -845,33 +845,10 @@ function syncShareButton(fmt){
 }
 
 function applySupportCoffeeIcon(){
- if(!document.querySelector('.fw-support-style')){
-  const st=document.createElement('style');
-  st.className='fw-support-style';
-  st.textContent='.fw-support-coffee-btn{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border-radius:999px;line-height:1}';
-  document.head.append(st);
- }
-
- document.querySelectorAll('[data-support-icon],.fw-support-icon').forEach(el=>{
+ document.querySelectorAll('.dq-float').forEach(el=>{
   el.innerHTML=SUPPORT_COFFEE_ICON;
- });
-
- const selector='a,button,[role="button"]';
- document.querySelectorAll(selector).forEach(el=>{
-  const id=(el.id||'').toLowerCase();
-  const href=(el.getAttribute('href')||'').toLowerCase();
-  const txt=(el.textContent||'').trim().toLowerCase();
-  const isSupport=el.hasAttribute('data-support')
-   ||['support','donate','dukung','coffee','traktir'].includes(id)
-   ||/saweria|trakteer|ko-fi|sociabuzz/.test(href)
-   ||txt==='dukung pengembangan';
-
-  if(!isSupport)return;
-  const label=(el.getAttribute('aria-label')||el.textContent||'Dukung Pengembangan').trim()||'Dukung Pengembangan';
-  el.innerHTML=SUPPORT_COFFEE_ICON;
-  el.classList.add('fw-support-coffee-btn');
-  el.setAttribute('aria-label',label);
-  el.setAttribute('title',label);
+  el.classList.add('dq-float--icon');
+  if(!el.getAttribute('aria-label'))el.setAttribute('aria-label','Dukung Pengembangan');
  });
 }
 
