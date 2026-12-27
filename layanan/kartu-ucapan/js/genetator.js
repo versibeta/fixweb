@@ -29,72 +29,32 @@ if(kind==='sun'){c.beginPath();c.arc(w*.5,h*.12,u*.09,0,Math.PI*2);c.fill();for(
 if(kind==='confetti'){for(let i=0;i<70;i++){const x=((i*137)%997)/997*w,y=((i*79)%983)/983*h;if(y<h*.23||y>h*.82)c.fillRect(x,y,u*.012,u*.025)}}c.restore()}
 
 const wallpapers=[
- ['none','Tanpa gambar','','theme'],
- ['fireworks','Kembang api','fire','scene'],
- ['stars','Bintang-bintang di langit','stars','scene'],
- ['clouds','Awan malam & senja','clouds','scene'],
- ['moon','Bulan purnama','moon','scene'],
- ['space','Angkasa & nebula','space','scene'],
- ['city-life','Kehidupan kota malam','city','scene'],
- ['gold','Gold luxury','gold','theme'],
- ['confetti','Confetti meriah','confetti','scene'],
- ['bokeh','Bokeh cahaya','bokeh','scene'],
- ['geometric','Geometris modern','geo','theme'],
- ['sparkle','Kilau elegan','sparkle','scene'],
- ['ribbon','Pita perayaan','ribbon','theme'],
- ['ornament','Ornamen klasik','ornament','theme'],
- ['floral','Floral lembut','floral','theme'],
- ['rose','Mawar elegan','rose','theme'],
- ['leaves','Daun tropis','leaves','theme'],
- ['orchid','Anggrek','orchid','theme'],
- ['blossom','Bunga sakura','blossom','theme'],
- ['mountain','Pegunungan','mountain','scene'],
- ['ocean','Laut tenang','ocean','scene'],
- ['forest','Hutan hijau','forest','scene'],
- ['sunrise','Cahaya fajar','sunrise','scene'],
- ['marble','Marmer','marble','theme'],
- ['minimal','Minimalis','minimal','theme'],
- ['monas-night','Night city · Monas Jakarta','monas','scene']
+ ['none','Tanpa gambar',''],
+ ['fireworks','Kembang api','fire'],['stars','Bintang-bintang di langit','stars'],['clouds','Awan malam & senja','clouds'],
+ ['moon','Bulan purnama','moon'],['space','Angkasa & nebula','space'],['city-life','Kehidupan kota malam','city'],
+ ['gold','Gold luxury','gold'],['confetti','Confetti meriah','confetti'],['bokeh','Bokeh cahaya','bokeh'],
+ ['geometric','Geometris modern','geo'],['sparkle','Kilau elegan','sparkle'],['ribbon','Pita perayaan','ribbon'],['ornament','Ornamen klasik','ornament'],
+ ['floral','Floral lembut','floral'],['rose','Mawar elegan','rose'],['leaves','Daun tropis','leaves'],['orchid','Anggrek','orchid'],['blossom','Bunga sakura','blossom'],
+ ['mountain','Pegunungan','mountain'],['ocean','Laut tenang','ocean'],['forest','Hutan hijau','forest'],['sunrise','Cahaya fajar','sunrise'],['marble','Marmer','marble'],['minimal','Minimalis','minimal'],
+ ['monas-night','Night city · Monas Jakarta','monas']
 ];
 
-function getWallpaperSpec(id){
- return wallpapers.find(x=>x[0]===id)||wallpapers[0];
-}
-
-function paintSceneOverlay(c,w,h,id,thumb=false){
+function paintSceneOverlay(c,w,h,id){
+ if(!['fireworks','stars','clouds','moon','space','city-life','bokeh','confetti','sparkle','monas-night'].includes(id))return;
  const g=c.createLinearGradient(0,0,0,h);
- if(id==='fireworks'||id==='sparkle'||id==='confetti'){
-  g.addColorStop(0,'rgba(6,13,41,.35)');
-  g.addColorStop(1,'rgba(5,8,22,.45)');
- }else if(id==='stars'||id==='space'){
-  g.addColorStop(0,'rgba(9,4,24,.32)');
-  g.addColorStop(1,'rgba(5,6,18,.45)');
- }else if(id==='clouds'||id==='moon'){
-  g.addColorStop(0,'rgba(19,41,84,.25)');
-  g.addColorStop(1,'rgba(5,10,24,.35)');
- }else if(id==='city-life'||id==='monas-night'){
-  g.addColorStop(0,'rgba(4,11,36,.15)');
-  g.addColorStop(.75,'rgba(4,11,36,.25)');
-  g.addColorStop(1,'rgba(5,17,38,.55)');
+ if(id==='city-life'||id==='monas-night'){
+  g.addColorStop(0,'rgba(4,11,36,.12)');
+  g.addColorStop(.75,'rgba(4,11,36,.22)');
+  g.addColorStop(1,'rgba(5,17,38,.45)');
  }else{
-  return;
+  g.addColorStop(0,'rgba(6,13,41,.18)');
+  g.addColorStop(1,'rgba(5,8,22,.28)');
  }
- c.save();
- c.fillStyle=g;
- c.fillRect(0,0,w,h);
- if(!thumb){
-  const scrim=c.createLinearGradient(0,0,0,h);
-  scrim.addColorStop(0,'rgba(0,0,0,.10)');
-  scrim.addColorStop(.5,'rgba(0,0,0,.22)');
-  scrim.addColorStop(1,'rgba(0,0,0,.32)');
-  c.fillStyle=scrim;
-  c.fillRect(0,0,w,h);
- }
- c.restore();
+ c.save();c.fillStyle=g;c.fillRect(0,0,w,h);c.restore();
 }
 
 function paintWallpaper(c,w,h,id,accent,thumb=false){
- if(id==='none')return;const u=Math.min(w,h),alpha=thumb?.78:.30;
+ if(id==='none')return;const u=Math.min(w,h),alpha=thumb?.72:.24;
  c.save();c.globalAlpha=alpha;c.strokeStyle=accent;c.fillStyle=accent;c.lineWidth=Math.max(1,u*.0025);
  const dot=(x,y,r)=>{c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()};
  if(id==='fireworks'||id==='sparkle'||id==='bokeh'||id==='confetti'){
@@ -103,42 +63,32 @@ function paintWallpaper(c,w,h,id,accent,thumb=false){
  }else if(id==='stars'||id==='space'){
   if(id==='space'){
    const neb=c.createRadialGradient(w*.78,h*.22,u*.02,w*.78,h*.22,u*.42);
-   neb.addColorStop(0,'rgba(192,132,252,.45)');
-   neb.addColorStop(.5,'rgba(56,189,248,.18)');
-   neb.addColorStop(1,'rgba(0,0,0,0)');
+   neb.addColorStop(0,'rgba(192,132,252,.42)');neb.addColorStop(1,'rgba(0,0,0,0)');
    c.fillStyle=neb;c.fillRect(0,0,w,h);
   }
   c.fillStyle='#ffffff';
-  for(let i=0;i<85;i++){
+  for(let i=0;i<80;i++){
    const sx=((i*197)%991)/991*w,sy=((i*113)%977)/977*h;
-   const sr=Math.max(1,u*(i%9===0?.007:i%3===0?.004:.0022));
    c.globalAlpha=thumb?.9:(i%5===0?.85:.42);
-   dot(sx,sy,sr);
+   dot(sx,sy,Math.max(1,u*(i%9===0?.007:i%3===0?.004:.0022)));
   }
  }else if(id==='clouds'){
   c.fillStyle='#dbeafe';
-  const puffs=[[w*.18,h*.20,u*.08],[w*.26,h*.18,u*.10],[w*.34,h*.21,u*.07],[w*.78,h*.26,u*.09],[w*.86,h*.24,u*.07],[w*.22,h*.84,u*.10],[w*.80,h*.86,u*.11]];
-  puffs.forEach(([x,y,r])=>{c.globalAlpha=thumb?.55:.22;dot(x,y,r)});
+  [[w*.18,h*.20,u*.08],[w*.26,h*.18,u*.10],[w*.34,h*.21,u*.07],[w*.78,h*.26,u*.09],[w*.86,h*.24,u*.07],[w*.22,h*.84,u*.10],[w*.80,h*.86,u*.11]].forEach(([x,y,r])=>{c.globalAlpha=thumb?.55:.22;dot(x,y,r)});
  }else if(id==='moon'){
   const mx=w*.82,my=h*.20,mr=u*.085;
   const glow=c.createRadialGradient(mx,my,mr*.3,mx,my,mr*2.4);
-  glow.addColorStop(0,'rgba(254,240,138,.55)');
-  glow.addColorStop(1,'rgba(254,240,138,0)');
+  glow.addColorStop(0,'rgba(254,240,138,.5)');glow.addColorStop(1,'rgba(254,240,138,0)');
   c.fillStyle=glow;c.beginPath();c.arc(mx,my,mr*2.4,0,Math.PI*2);c.fill();
-  c.globalAlpha=thumb?.95:.75;c.fillStyle='#fef3c7';dot(mx,my,mr);
-  c.fillStyle='#cbd5e1';c.globalAlpha=.35;dot(mx-mr*.25,my-mr*.15,mr*.18);dot(mx+mr*.22,my+mr*.20,mr*.13);
+  c.globalAlpha=thumb?.95:.72;c.fillStyle='#fef3c7';dot(mx,my,mr);
  }else if(id==='city-life'){
   const baseY=thumb?h*.88:h*.82;
-  const bld=[[0,.14,.16],[.13,.10,.12],[.22,.13,.21],[.34,.11,.15],[.46,.12,.19],[.59,.10,.13],[.69,.13,.22],[.81,.12,.16],[.91,.10,.12]];
-  bld.forEach(([bx,bw,bhRatio])=>{
+  [[0,.14,.16],[.13,.10,.12],[.22,.13,.21],[.34,.11,.15],[.46,.12,.19],[.59,.10,.13],[.69,.13,.22],[.81,.12,.16],[.91,.10,.12]].forEach(([bx,bw,bhRatio])=>{
    const bh=h*bhRatio;
-   c.globalAlpha=thumb?.85:.48;c.fillStyle='#0b132b';c.fillRect(w*bx,baseY-bh,w*bw,bh);
-   c.globalAlpha=thumb?.95:.65;c.fillStyle='#fde68a';
-   const cols=Math.max(2,Math.floor(w*bw/(u*.032)));
-   const rows=Math.max(2,Math.floor(bh/(u*.04)));
-   for(let r=1;r<rows;r++)for(let col=1;col<cols;col++){
-    if((r+col*2)%3===0)dot(w*bx+(w*bw/cols)*col,baseY-bh+(bh/rows)*r,Math.max(1,u*.0026));
-   }
+   c.globalAlpha=thumb?.85:.45;c.fillStyle='#0b132b';c.fillRect(w*bx,baseY-bh,w*bw,bh);
+   c.globalAlpha=thumb?.95:.62;c.fillStyle='#fde68a';
+   const cols=Math.max(2,Math.floor(w*bw/(u*.032))),rows=Math.max(2,Math.floor(bh/(u*.04)));
+   for(let r=1;r<rows;r++)for(let col=1;col<cols;col++)if((r+col*2)%3===0)dot(w*bx+(w*bw/cols)*col,baseY-bh+(bh/rows)*r,Math.max(1,u*.0026));
   });
  }else if(id==='gold'||id==='ornament'||id==='ribbon'){
   c.lineWidth=u*.012;c.beginPath();c.moveTo(-w*.05,h*.20);c.bezierCurveTo(w*.25,-h*.02,w*.38,h*.32,w*.62,h*.12);c.stroke();c.beginPath();c.moveTo(w*.35,h*1.05);c.bezierCurveTo(w*.65,h*.72,w*.82,h*.98,w*1.05,h*.72);c.stroke();
@@ -190,7 +140,7 @@ function addWallpaperPicker(){
  const wrap=document.createElement('div');wrap.className='wallpaper-control';wrap.innerHTML='<label>Background gambar (opsional)</label><details class="wallpaper-picker"><summary><canvas width="52" height="38" aria-hidden="true"></canvas><span class="wallpaper-current">Tanpa gambar</span><span class="wallpaper-chevron">▾</span></summary><div class="wallpaper-options" role="listbox" aria-label="Pilih background gambar"></div></details><p class="wallpaper-help">Pilih gambar dekorasi; warna dasar kartu tetap mengikuti tema di atas.</p>';
  const style=document.createElement('style');style.textContent='.wallpaper-control{margin-top:16px}.wallpaper-picker{position:relative}.wallpaper-picker summary{display:flex;align-items:center;gap:10px;list-style:none;cursor:pointer;border:1px solid #526176;border-radius:10px;padding:7px 10px;background:#f8fafc;color:#172033}.wallpaper-picker summary::-webkit-details-marker{display:none}.wallpaper-picker summary canvas,.wallpaper-options canvas{width:60px;height:44px;object-fit:cover;border-radius:6px;flex:none;border:1px solid #64748b}.wallpaper-current{flex:1}.wallpaper-chevron{opacity:.75}.wallpaper-options{position:absolute;z-index:20;top:calc(100% + 5px);left:0;right:0;max-height:270px;overflow:auto;padding:6px;background:#ffffff;color:#172033;border:1px solid #94a3b8;border-radius:10px;box-shadow:0 12px 30px #0008}.wallpaper-option{display:flex;align-items:center;gap:10px;width:100%;padding:6px;border:0;border-radius:7px;background:transparent;color:#172033;text-align:left;font:inherit;cursor:pointer}.wallpaper-option:hover,.wallpaper-option[aria-selected=true]{background:#e2e8f0;color:#172033}.wallpaper-help{font-size:.82rem;opacity:.75;margin:6px 0 0}';document.head.append(style);
  const details=wrap.querySelector('details'),summary=wrap.querySelector('summary'),thumb=summary.querySelector('canvas'),current=wrap.querySelector('.wallpaper-current'),list=wrap.querySelector('.wallpaper-options');
- function preview(cv,id){const c=cv.getContext('2d');const grad=c.createLinearGradient(0,0,cv.width,cv.height);grad.addColorStop(0,'#17365b');grad.addColorStop(1,'#081629');c.fillStyle=grad;c.fillRect(0,0,cv.width,cv.height);try{paintWallpaper(c,cv.width,cv.height,id,'#e7c77b',true)}catch(_){}}
+ function preview(cv,id){const c=cv.getContext('2d');const grad=c.createLinearGradient(0,0,cv.width,cv.height);grad.addColorStop(0,'#17365b');grad.addColorStop(1,'#081629');c.fillStyle=grad;c.fillRect(0,0,cv.width,cv.height);paintWallpaper(c,cv.width,cv.height,id,'#e7c77b',true)}
  wallpapers.forEach(([id,name])=>{const b=document.createElement('button');b.type='button';b.className='wallpaper-option';b.setAttribute('role','option');b.setAttribute('aria-selected',String(id===wallpaper));const cv=document.createElement('canvas');cv.width=104;cv.height=76;preview(cv,id);const span=document.createElement('span');span.textContent=name;b.append(cv,span);b.addEventListener('click',()=>{wallpaper=id;current.textContent=name;preview(thumb,id);list.querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',String(x===b)));details.open=false;render()});list.append(b)});
  preview(thumb,'none');formatGrid.insertAdjacentElement('afterend',wrap);
 }
@@ -334,10 +284,8 @@ function render(){
  if(t[4]==='formal'){
   const white='#f7f9fc',soft='#d5deea',line='#8190a6';
   formalBackground(c,w,h,t);
-  const wp=getWallpaperSpec(wallpaper);
-  const isScene=wp[3]==='scene';
-  if(isScene)paintSceneOverlay(c,w,h,wallpaper,false);
-  paintWallpaper(c,w,h,wallpaper,isScene?'#ffd166':accent);
+  paintSceneOverlay(c,w,h,wallpaper);
+  paintWallpaper(c,w,h,wallpaper,accent);
   const sender=($('sender')?$('sender').value:'').trim();
   const rec=($('recipient')?$('recipient').value:'').trim();
   const msg=($('message')?$('message').value:'').trim();
@@ -351,18 +299,18 @@ function render(){
   c.strokeStyle=line;c.lineWidth=Math.max(2,u*.0025);c.beginPath();c.moveTo(padX,h*.215);c.lineTo(w-padX,h*.215);c.stroke();
   let titleSize=Math.min(u*.070,h*.055);c.font=`600 ${titleSize}px Arial`;
   while(c.measureText('Selamat Tahun Baru').width>w*.88&&titleSize>12){titleSize--;c.font=`600 ${titleSize}px Arial`}
-  drawGoldHeadline(c,'Selamat Tahun Baru',w/2,h*.288,w*.89,titleSize,accent,true);
+  drawGoldHeadline(c,'Selamat Tahun Baru',w/2,h*.298,w*.89,titleSize,accent,true);
   const yearSize=Math.min(u*.112,h*.088);
-  drawGoldHeadline(c,'2027',w/2,h*.352,w*.82,yearSize,accent,true);
+  drawGoldHeadline(c,'2027',w/2,h*.368,w*.82,yearSize,accent,true);
   c.save();
-  const streakGrad=c.createLinearGradient(w*.22,h*.395,w*.78,h*.395);
+  const streakGrad=c.createLinearGradient(w*.22,h*.412,w*.78,h*.412);
   streakGrad.addColorStop(0,'rgba(255,243,176,0)');
   streakGrad.addColorStop(.5,'rgba(255,243,176,.85)');
   streakGrad.addColorStop(1,'rgba(255,243,176,0)');
   c.strokeStyle=streakGrad;c.lineWidth=Math.max(1.5,u*.0032);
-  c.beginPath();c.moveTo(w*.22,h*.395);c.quadraticCurveTo(w*.5,h*.385,w*.78,h*.395);c.stroke();
+  c.beginPath();c.moveTo(w*.22,h*.412);c.quadraticCurveTo(w*.5,h*.402,w*.78,h*.412);c.stroke();
   c.restore();
-  const msgTop=h*.425,msgBottom=h*.715,maxW=w*.80;let msgSize=Math.min(u*.050,h*.040),lines=[];
+  const msgTop=h*.445,msgBottom=h*.715,maxW=w*.80;let msgSize=Math.min(u*.050,h*.040),lines=[];
   do{c.font=`400 ${msgSize}px Arial`;lines=wrap(c,msg,maxW);if(lines.length*msgSize*1.48<=msgBottom-msgTop)break;msgSize-=1}while(msgSize>12);
   c.font=`400 ${msgSize}px Arial`;c.fillStyle=soft;c.textAlign='center';c.textBaseline='middle';
   const lineH=msgSize*1.48,totalH=lines.length*lineH,bodyY=msgTop+Math.max(0,(msgBottom-msgTop-totalH)/2)+lineH/2;
@@ -385,12 +333,9 @@ const templatesEl=$('templates');
 if(templatesEl){
  themes.forEach((t,i)=>{
   const b=document.createElement('button');b.type='button';b.className='template';b.setAttribute('aria-pressed',String(i===0));
-  const c=document.createElement('canvas');c.width=360;c.height=360;const ctx=c.getContext('2d');
-  try{
-   art(ctx,360,360,t);
-   if(t[4]==='formal'){formalBackground(ctx,360,360,t);ctx.fillStyle='#d5deea';ctx.textAlign='center';ctx.font='12px Arial';ctx.fillText('Kepada:',180,43);ctx.fillStyle='#f7f9fc';ctx.font='bold 17px Arial';ctx.fillText('NAMA PENERIMA',180,67);ctx.strokeStyle='#8190a6';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(18,91);ctx.lineTo(342,91);ctx.stroke();drawGoldHeadline(ctx,'Selamat Tahun Baru',180,122,320,22,t[3],true);drawGoldHeadline(ctx,'2027',180,154,300,34,t[3],true);ctx.fillStyle='#d5deea';ctx.font='13px Arial';ctx.fillText('Isi ucapan yang mudah dibaca',180,214);ctx.beginPath();ctx.moveTo(18,275);ctx.lineTo(342,275);ctx.stroke();drawSenderBadge(ctx,{cx:180,cy:314,avatarSize:52,labelText:'NAMA PENGIRIM',theme:t,photoImg:null,isThumb:true})}
-   else{text(ctx,'HAPPY NEW YEAR',180,130,300,22,t[3],'Georgia');text(ctx,'2027',180,192,300,64,t[3],'Georgia')}
-  }catch(_){}
+  const c=document.createElement('canvas');c.width=360;c.height=360;const ctx=c.getContext('2d');art(ctx,360,360,t);
+  if(t[4]==='formal'){formalBackground(ctx,360,360,t);ctx.fillStyle='#d5deea';ctx.textAlign='center';ctx.font='12px Arial';ctx.fillText('Kepada:',180,43);ctx.fillStyle='#f7f9fc';ctx.font='bold 17px Arial';ctx.fillText('NAMA PENERIMA',180,67);ctx.strokeStyle='#8190a6';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(18,91);ctx.lineTo(342,91);ctx.stroke();drawGoldHeadline(ctx,'Selamat Tahun Baru',180,126,320,22,t[3],true);drawGoldHeadline(ctx,'2027',180,160,300,34,t[3],true);ctx.fillStyle='#d5deea';ctx.font='13px Arial';ctx.fillText('Isi ucapan yang mudah dibaca',180,218);ctx.beginPath();ctx.moveTo(18,275);ctx.lineTo(342,275);ctx.stroke();drawSenderBadge(ctx,{cx:180,cy:314,avatarSize:52,labelText:'NAMA PENGIRIM',theme:t,photoImg:null,isThumb:true})}
+  else{text(ctx,'HAPPY NEW YEAR',180,130,300,22,t[3],'Georgia');text(ctx,'2027',180,192,300,64,t[3],'Georgia')}
   b.append(c,document.createTextNode(t[0]));
   b.onclick=()=>{selected=i;document.querySelectorAll('.template').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));render()};
   templatesEl.append(b);
@@ -413,10 +358,7 @@ function bindSenderDefault(el,defaultVal){
    render();
   }
  });
- el.addEventListener('input',()=>{
-  syncColor();
-  render();
- });
+ el.addEventListener('input',()=>{syncColor();render();});
  el.addEventListener('blur',()=>{
   if(!el.value.trim())el.value=el.dataset.defaultVal;
   syncColor();
@@ -427,7 +369,7 @@ function bindSenderDefault(el,defaultVal){
 const formatEl=$('format');
 if(formatEl){
  formats.forEach(f=>{const o=document.createElement('option');o.value=f[0];o.textContent=`${f[1]} (${f[2]} × ${f[3]})`;formatEl.append(o)});
- if(formats.some(f=>f[0]==='ig-story'))formatEl.value='ig-story';
+ formatEl.value='ig-story';
 }
 const senderEl=$('sender');
 bindSenderDefault(senderEl,(senderEl&&senderEl.value.trim())||'Keluarga Besar');
@@ -439,7 +381,7 @@ const clearBtn=$('clear');if(clearBtn)clearBtn.onclick=clear;
 const photoInput=$('photo');
 if(photoInput)photoInput.onchange=()=>{const f=photoInput.files[0];if(!f)return;const v=++version;const url=URL.createObjectURL(f),img=new Image();img.onload=()=>{if(v===version){photo=img;render()}URL.revokeObjectURL(url)};img.onerror=()=>{URL.revokeObjectURL(url);setStatus('Foto tidak dapat dibaca.')};img.src=url};
 const resetBtn=$('reset');
-if(resetBtn)resetBtn.onclick=()=>{if($('sender')){$('sender').value='Keluarga Besar';$('sender').style.color='#94a3b8';}if($('recipient'))$('recipient').value='';if($('message'))$('message').value='Semoga tahun 2027 membawa kesehatan, kebahagiaan, dan kesuksesan untuk kita semua.';if(formatEl&&formats.some(f=>f[0]==='ig-story'))formatEl.value='ig-story';clear();const firstTpl=document.querySelector('.template');if(firstTpl)firstTpl.click();setStatus('Form direset.')};
+if(resetBtn)resetBtn.onclick=()=>{if($('sender')){$('sender').value='Keluarga Besar';$('sender').style.color='#94a3b8';}if($('recipient'))$('recipient').value='';if($('message'))$('message').value='Semoga tahun 2027 membawa kesehatan, kebahagiaan, dan kesuksesan untuk kita semua.';if(formatEl)formatEl.value='ig-story';clear();const firstTpl=document.querySelector('.template');if(firstTpl)firstTpl.click();setStatus('Form direset.')};
 const dlBtn=$('download');
 if(dlBtn)dlBtn.onclick=()=>{const a=document.createElement('a');const curFmt=formats.find(f=>f[0]===(formatEl?formatEl.value:'ig-story'))||formats[0];a.download=`fixweb-2027-${curFmt[0]}.png`;a.href=canvas.toDataURL('image/png');a.click();setStatus('Unduhan diproses.')};
 const shareBtn=$('share');
