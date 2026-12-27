@@ -1323,36 +1323,45 @@ function addTimelineNav(){
  const prevTarget=document.querySelector('#step-preview,[data-step="preview"]')
   ||(canvas?canvas.closest('section,article,.card,.panel,.box')||canvas:null);
 
+ const icons={
+  template:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+  personalize:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+  preview:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>'
+ };
+
  const steps=[
-  {key:'template',label:'Pilih template',el:tplTarget},
-  {key:'personalize',label:'Personalisasi',el:persTarget},
-  {key:'preview',label:'Pratinjau',el:prevTarget}
+  {key:'template',label:'1. Pilih template',el:tplTarget,icon:icons.template},
+  {key:'personalize',label:'2. Personalisasi',el:persTarget,icon:icons.personalize},
+  {key:'preview',label:'3. Pratinjau',el:prevTarget,icon:icons.preview}
  ].filter(s=>s.el);
 
  if(!steps.length)return;
 
  const style=document.createElement('style');
  style.textContent=`
-  .fw-timeline-nav{position:sticky;top:0;z-index:30;display:flex;gap:8px;align-items:center;overflow-x:auto;padding:10px 12px;margin:0 0 16px;background:rgba(15,23,42,.92);backdrop-filter:blur(8px);border:1px solid rgba(148,163,184,.28);border-radius:12px}
-  .fw-timeline-btn{flex:1 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:8px 12px;border:1px solid rgba(148,163,184,.35);border-radius:999px;background:rgba(30,41,59,.75);color:#e2e8f0;font:600 13px/1.2 Arial,sans-serif;cursor:pointer;white-space:nowrap;transition:.18s ease}
-  .fw-timeline-btn:hover{border-color:#fbbf24;color:#fff}
-  .fw-timeline-btn[aria-current="step"]{background:linear-gradient(135deg,#f59e0b,#d97706);border-color:#fde68a;color:#0f172a}
-  .fw-timeline-num{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.14);font-size:11px;font-weight:700}
-  .fw-timeline-btn[aria-current="step"] .fw-timeline-num{background:rgba(15,23,42,.18)}
+  .fw-timeline-nav{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:50;display:inline-flex;gap:4px;align-items:center;height:38px;padding:3px;background:rgba(15,23,42,.82);backdrop-filter:blur(10px);border:1px solid rgba(148,163,184,.28);border-radius:999px;box-shadow:0 8px 22px rgba(0,0,0,.28);white-space:nowrap;flex-wrap:nowrap}
+  .fw-timeline-btn{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border:0;border-radius:999px;background:transparent;color:#e2e8f0;cursor:pointer;transition:.16s ease;flex:none}
+  .fw-timeline-btn:hover{background:rgba(255,255,255,.12);color:#fde68a}
+  .fw-timeline-btn[aria-current="step"]{background:linear-gradient(135deg,#f59e0b,#d97706);color:#0f172a}
  `;
  document.head.append(style);
+
+ const bodyPad=parseFloat(getComputedStyle(document.body).paddingTop)||0;
+ if(bodyPad<54)document.body.style.paddingTop='54px';
 
  const nav=document.createElement('nav');
  nav.className='fw-timeline-nav';
  nav.setAttribute('aria-label','Alur pembuatan kartu');
 
  const buttons=steps.map((s,idx)=>{
-  s.el.style.scrollMarginTop='72px';
+  s.el.style.scrollMarginTop='60px';
 
   const btn=document.createElement('button');
   btn.type='button';
   btn.className='fw-timeline-btn';
-  btn.innerHTML=`<span class="fw-timeline-num">${idx+1}</span><span>${s.label}</span>`;
+  btn.setAttribute('aria-label',s.label);
+  btn.setAttribute('title',s.label);
+  btn.innerHTML=s.icon;
   if(idx===0)btn.setAttribute('aria-current','step');
 
   btn.addEventListener('click',()=>{
@@ -1365,11 +1374,10 @@ function addTimelineNav(){
   return btn;
  });
 
- const host=(tplTarget&&tplTarget.parentElement)||canvas.parentElement||document.body;
- host.insertBefore(nav,host.firstChild);
+ document.body.append(nav);
 
  const updateActive=()=>{
-  const offset=140;
+  const offset=120;
   let activeIdx=0;
   steps.forEach((s,idx)=>{
    const top=s.el.getBoundingClientRect().top;
