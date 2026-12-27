@@ -179,120 +179,39 @@
 
   async function muatMenu() {
     if (!menuSlot) return;
-    const menuUrl = menuSlot.getAttribute("data-menu");
-    if (!menuUrl) return;
+    const menuUrl = menuSlot.getAttribute("data-menu") || "/partials/menu.html";
     try {
       const res = await fetch(menuUrl, { cache: "no-store" });
-      if (!res.ok) throw new Error("Gagal memuat menu");
-      menuSlot.innerHTML = await res.text();
+      if (!res.ok) throw new Error("Menu HTTP " + res.status);
+      const html = await res.text();
+
+      const temp = document.createElement("div");
+      temp.innerHTML = html;
+
+      const headerEl = temp.querySelector("header.site-header");
+      const sidebarEl = temp.querySelector("aside#sidebar-layanan, aside.sidebar");
+      const sidebarMount = document.getElementById("sidebar-mount");
+
+      if (headerEl) {
+        menuSlot.replaceChildren(headerEl);
+      } else {
+        menuSlot.innerHTML = html;
+      }
+
+      if (sidebarEl && sidebarMount) {
+        sidebarMount.replaceChildren(sidebarEl);
+      }
+
       syncSidebarGroups();
-    } catch {
-      // Fallback tetap tampil
+    } catch (err) {
+      console.warn("[fixweb] Gagal memuat menu:", err);
+      syncSidebarGroups();
     }
   }
 
   async function muatLayananAktif() {
     if (!layananHost) return;
-    const manifestUrl = layananHost.getAttribute("data-manifest");
-    if (!manifestUrl) return;
+    const manifestUrl = layananHost.getAttribute("data-manifest") || "/layanan/manifest.json";
 
     try {
-      const res = await fetch(manifestUrl, { cache: "no-store" });
-      if (!res.ok) throw new Error("Gagal memuat manifest");
-      const data = await res.json();
-
-      const items = Array.isArray(data) ? data : data.items || [];
-      const periode = !Array.isArray(data) ? data.periode : "";
-      const aktif = items.filter((item) => item && item.aktif === true && item.card);
-      manifestItems = aktif;
-
-      if (!aktif.length) {
-        layananHost.innerHTML = `<section class="card" style="margin-bottom:2.5rem;">
-          ${renderPeriodeHeader(periode, 0)}
-          <h2 style="margin:0 0 .35rem;">Daftar Layanan</h2>
-          <p class="muted" style="margin:0;">Belum ada layanan yang diaktifkan untuk periode ini.</p>
-        </section>`;
-        syncSidebarGroups();
-        return;
-      }
-
-      const panels = await Promise.all(
-        aktif.map(async (item) => {
-          const slug = escapeHtml(item.slug || "");
-          const group = escapeHtml(String(item.group || "Lainnya").trim() || "Lainnya");
-          let html = "";
-          try {
-            const r = await fetch(item.card, { cache: "no-store" });
-            if (!r.ok) throw new Error("HTTP " + r.status);
-            html = await r.text();
-          } catch {
-            html = renderFallbackCard(item);
-          }
-          return `<div id="layanan-${slug}" class="layanan-panel" data-slug="${slug}" data-group="${group}">${html}</div>`;
-        })
-      );
-
-      layananHost.innerHTML = `${renderPeriodeHeader(periode, aktif.length)}${panels.join("\n")}`;
-      syncSidebarGroups();
-    } catch {
-      // Fallback bawaan tetap tampil
-    }
-  }
-
-  document.addEventListener("click", (e) => {
-    const toggleBtn = e.target.closest(".sidebar-toggle");
-    if (toggleBtn) {
-      const sidebar = document.getElementById("sidebar-layanan");
-      if (sidebar) {
-        const isOpen = sidebar.classList.toggle("is-open");
-        toggleBtn.setAttribute("aria-expanded", String(isOpen));
-      }
-      return;
-    }
-
-    const groupBtn = e.target.closest("[data-group-toggle]");
-    if (groupBtn) {
-      const expanded = groupBtn.getAttribute("aria-expanded") === "true";
-      groupBtn.setAttribute("aria-expanded", String(!expanded));
-      return;
-    }
-
-    const tabLink = e.target.closest("[data-tab]");
-    if (tabLink) {
-      e.preventDefault();
-      const tabKey = tabLink.getAttribute("data-tab") || "all";
-      setActiveTab(tabKey, true);
-      return;
-    }
-
-    const pilihBtn = e.target.closest(".pilih-paket");
-    if (pilihBtn) {
-      const paketEl = document.getElementById("wa-paket");
-      const nilai = pilihBtn.getAttribute("data-paket");
-      if (paketEl && nilai) {
-        setActiveTab("all", false);
-        paketEl.value = nilai;
-        paketEl.scrollIntoView({ behavior: "smooth", block: "center" });
-      }
-      return;
-    }
-
-    const waBtn = e.target.closest("#wa-btn");
-    if (waBtn) {
-      e.preventDefault();
-      e.stopPropagation();
-      const url = buildWaUrl();
-      const opened = window.open(url, "_blank", "noopener,noreferrer");
-      if (!opened) window.location.assign(url);
-    }
-  });
-
-  [hargaEl, modalEl, feeEl].forEach((el) => {
-    el?.addEventListener("input", hitung);
-    el?.addEventListener("change", hitung);
-  });
-
-  hitung();
-  muatMenu();
-  muatLayananAktif();
-})();
+      const res =
