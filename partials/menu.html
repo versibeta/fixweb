@@ -1,18 +1,33 @@
-<nav class="gh-nav" aria-label="Navigasi utama">
-  <div class="gh-nav-top">
-    <a class="brand" href="/">fixweb.id</a>
-    <div class="nav-links">
-      <a class="btn btn-primary" href="/home/">Masuk / Akun</a>
+<header class="site-header">
+  <a class="brand" href="/">fixweb.id</a>
+  <div class="nav-links">
+    <button type="button" class="btn sidebar-toggle" aria-expanded="false" aria-controls="sidebar-layanan">
+      Menu Layanan
+    </button>
+    <a class="btn btn-primary" href="/home/">Masuk / Akun</a>
+  </div>
+</header>
+
+<aside id="sidebar-layanan" class="sidebar" aria-label="Daftar layanan">
+  <div class="sidebar-head">
+    <strong>Navigasi</strong>
+    <span class="gh-count" id="gh-count-all">0</span>
+  </div>
+
+  <div class="sidebar-group">
+    <button type="button" class="sidebar-group-btn" aria-expanded="true">
+      Utama
+    </button>
+    <div class="sidebar-list">
+      <a class="sidebar-link is-active" href="#tools" data-tab="tools">Micro-Tools</a>
+      <a class="sidebar-link" href="#layanan-aktif" data-tab="all">Semua Layanan Aktif</a>
     </div>
   </div>
 
-  <div class="gh-tabs" role="tablist" aria-label="Menu layanan dan tools">
-    <a class="gh-tab is-active" href="#tools" data-tab="tools">
-      Tools <span class="gh-count">3</span>
-    </a>
-    <a class="gh-tab" href="#layanan-aktif" data-tab="all">
-      Daftar Layanan <span class="gh-count" id="gh-count-all">0</span>
-    </a>
-    <span id="gh-dynamic-tabs" class="gh-tabs-dynamic"></span>
+  <div class="sidebar-group">
+    <button type="button" class="sidebar-group-btn" aria-expanded="true">
+      Layanan Bulan Ini
+    </button>
+    <div id="sidebar-dynamic-list" class="sidebar-list"></div>
   </div>
-</nav>
+</aside>
