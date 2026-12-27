@@ -60,13 +60,8 @@
     const calc = hitung();
     const lines = [
       "Halo fixweb.id, saya mau order paket perbaikan 1 masalah.",
-      `Nama/Toko: ${(namaEl?.value || "-").trim()}`,
-      `Paket: ${paketEl?.value || "-"}`,
-      `Hasil Kalkulator: Harga Rp ${fmtNum(calc.harga)} | Modal Rp ${fmtNum(calc.modal)} | Fee ${calc.feePct}% (Rp ${fmtNum(calc.feeRp)}) | Laba Rp ${fmtNum(calc.laba)} (${calc.margin}%)`,
-    ];
-
-    const catatan = (catatanEl?.value || "").trim();
-    if (catatan) lines.push(`URL & Masalah: ${catatan}`);
+      `Nama/Toko: ${(namaEl?.value \vert{}\vert{} "-").trim()}`, `Paket: ${paketEl?.value || "-"}`,
+      `Hasil Kalkulator: Harga Rp ${fmtNum(calc.harga)} | Modal Rp ${fmtNum(calc.modal)} \vert{} Fee${calc.feePct}% (Rp ${fmtNum(calc.feeRp)}) \vert{} Laba Rp${fmtNum(calc.laba)} (${calc.margin}\%)`, ];  const catatan = (catatanEl?.value \vert{}\vert{} "").trim(); if (catatan) lines.push(`URL & Masalah: ${catatan}`);
     lines.push("Konfirmasi: Saya setuju scope 1 masalah & aturan DP/revisi fixweb.id.");
 
     const cleanNum = String(WA_NUMBER).replace(/\D/g, "");
@@ -91,6 +86,20 @@
     </div>`;
   }
 
+  function ensureSearchEmptyEl() {
+    if (!layananHost) return null;
+    let el = document.getElementById("search-empty-state");
+    if (!el) {
+      el = document.createElement("section");
+      el.id = "search-empty-state";
+      el.className = "card";
+      el.style.marginBottom = "2.5rem";
+      el.hidden = true;
+      layananHost.appendChild(el);
+    }
+    return el;
+  }
+
   function applySearchFilter() {
     const q = searchQuery.trim().toLowerCase();
 
@@ -101,12 +110,16 @@
       link.hidden = !match;
     });
 
+    let visibleGroups = 0;
     document.querySelectorAll("#sidebar-dynamic-groups .sidebar-group").forEach((groupEl) => {
       const visibleLinks = groupEl.querySelectorAll(".sidebar-link:not([hidden])").length;
-      groupEl.hidden = q ? visibleLinks === 0 : false;
+      const hide = q ? visibleLinks === 0 : false;
+      groupEl.hidden = hide;
+      if (!hide) visibleGroups += 1;
     });
 
     const panels = layananHost?.querySelectorAll(".layanan-panel") || [];
+    let visiblePanels = 0;
     panels.forEach((panel) => {
       if (panel.hidden && activeFilter !== "all" && activeFilter !== "tools") return;
       const slug = (panel.getAttribute("data-slug") || "").toLowerCase();
@@ -114,253 +127,14 @@
       const text = (panel.textContent || "").toLowerCase();
       const match = !q || slug.includes(q) || group.includes(q) || text.includes(q);
       panel.style.display = match ? "" : "none";
-    });
-  }
-
-  function setActiveTab(tabKey, shouldScroll) {
-    activeFilter = tabKey || "all";
-
-    document.querySelectorAll(".sidebar-link").forEach((link) => {
-      link.classList.toggle("is-active", link.getAttribute("data-tab") === activeFilter);
+      if (match && !panel.hidden) visiblePanels += 1;
     });
 
-    if (toolsSection) {
-      toolsSection.style.display = "block";
-    }
-
-    const panels = layananHost?.querySelectorAll(".layanan-panel") || [];
-    panels.forEach((panel) => {
-      const slug = panel.getAttribute("data-slug");
-      const group = panel.getAttribute("data-group");
-      const show =
-        activeFilter === "all" ||
-        activeFilter === "tools" ||
-        slug === activeFilter ||
-        group === activeFilter;
-      panel.hidden = !show;
-      if (show) panel.style.display = "";
-    });
-
-    applySearchFilter();
-
-    const sidebar = document.getElementById("sidebar-layanan");
-    const toggleBtn = document.querySelector(".sidebar-toggle");
-    if (sidebar && window.innerWidth <= 900) {
-      sidebar.classList.remove("is-open");
-      toggleBtn?.setAttribute("aria-expanded", "false");
-    }
-
-    if (shouldScroll) {
-      const target = activeFilter === "tools" ? toolsSection : layananHost;
-      target?.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-  }
-
-  function groupManifestItems(items) {
-    const map = new Map();
-    items.forEach((item) => {
-      const groupName = String(item.group || "Lainnya").trim() || "Lainnya";
-      if (!map.has(groupName)) map.set(groupName, []);
-      map.get(groupName).push(item);
-    });
-    return map;
-  }
-
-  function syncSidebarGroups() {
-    const total = manifestItems.length;
-    const countAll = document.getElementById("gh-count-all");
-    const countSidebarAll = document.getElementById("gh-count-sidebar-all");
-    const dynamicGroupsEl = document.getElementById("sidebar-dynamic-groups");
-
-    if (countAll) countAll.textContent = String(total);
-    if (countSidebarAll) countSidebarAll.textContent = String(total);
-    if (!dynamicGroupsEl) return;
-
-    const grouped = groupManifestItems(manifestItems);
-    const html = [];
-
-    grouped.forEach((items, groupName) => {
-      const safeGroup = escapeHtml(groupName);
-      const linksHtml = items
-        .map((item) => {
-          const slug = escapeHtml(item.slug || "");
-          const label = escapeHtml(item.tabLabel || item.fallbackTitle || item.slug || "Layanan");
-          return `<a class="sidebar-link" href="#layanan-${slug}" data-tab="${slug}">
-            <span>${label}</span>
-          </a>`;
-        })
-        .join("");
-
-      html.push(`<div class="sidebar-group">
-        <button type="button" class="sidebar-group-btn" aria-expanded="true" data-group-toggle>
-          <span>${safeGroup}</span>
-          <span class="sidebar-group-meta">
-            <span class="gh-count">${items.length}</span>
-            <span class="sidebar-chevron" aria-hidden="true">▾</span>
-          </span>
-        </button>
-        <div class="sidebar-list">${linksHtml}</div>
-      </div>`);
-    });
-
-    dynamicGroupsEl.innerHTML = html.join("\n");
-    setActiveTab(activeFilter, false);
-  }
-
-  async function muatMenu() {
-    if (!menuSlot) return;
-    const menuUrl = menuSlot.getAttribute("data-menu") || "/partials/menu.html";
-    try {
-      const res = await fetch(menuUrl, { cache: "no-store" });
-      if (!res.ok) throw new Error("Menu HTTP " + res.status);
-      const html = await res.text();
-
-      const temp = document.createElement("div");
-      temp.innerHTML = html;
-
-      const headerEl = temp.querySelector("header.site-header");
-      const sidebarMount = document.getElementById("sidebar-mount");
-
-      if (headerEl) {
-        menuSlot.replaceChildren(headerEl);
-        headerEl.remove();
-      } else {
-        menuSlot.innerHTML = html;
-      }
-
-      const restNodes = [...temp.childNodes].filter(
-        (n) => !(n.nodeType === Node.TEXT_NODE && !n.textContent.trim())
-      );
-      if (restNodes.length && sidebarMount) {
-        sidebarMount.replaceChildren(...restNodes);
-      }
-
-      syncSidebarGroups();
-    } catch (err) {
-      console.warn("[fixweb] Gagal memuat menu:", err);
-      syncSidebarGroups();
-    }
-  }
-
-  async function muatLayananAktif() {
-    if (!layananHost) return;
-    const manifestUrl = layananHost.getAttribute("data-manifest") || "/layanan/manifest.json";
-
-    try {
-      const res = await fetch(manifestUrl, { cache: "no-store" });
-      if (!res.ok) throw new Error("Manifest HTTP " + res.status);
-      const data = await res.json();
-
-      const items = Array.isArray(data) ? data : data.items || [];
-      const periode = !Array.isArray(data) ? data.periode : "";
-      const aktif = items.filter((item) => item && item.aktif === true && item.card);
-      manifestItems = aktif;
-
-      if (!aktif.length) {
-        layananHost.innerHTML = `<section class="card" style="margin-bottom:2.5rem;">
-          ${renderPeriodeHeader(periode, 0)}
-          <h2 style="margin:0 0 .35rem;">Daftar Layanan</h2>
-          <p class="muted" style="margin:0;">Belum ada layanan yang diaktifkan untuk periode ini.</p>
-        </section>`;
-        syncSidebarGroups();
-        return;
-      }
-
-      const panels = await Promise.all(
-        aktif.map(async (item) => {
-          const slug = escapeHtml(item.slug || "");
-          const group = escapeHtml(String(item.group || "Lainnya").trim() || "Lainnya");
-          let html = "";
-          try {
-            const r = await fetch(item.card, { cache: "no-store" });
-            if (!r.ok) throw new Error("Card HTTP " + r.status);
-            html = await r.text();
-          } catch {
-            html = renderFallbackCard(item);
-          }
-          return `<div id="layanan-${slug}" class="layanan-panel" data-slug="${slug}" data-group="${group}">${html}</div>`;
-        })
-      );
-
-      layananHost.innerHTML = `${renderPeriodeHeader(periode, aktif.length)}${panels.join("\n")}`;
-      syncSidebarGroups();
-    } catch (err) {
-      console.warn("[fixweb] Gagal memuat manifest:", err);
-      syncSidebarGroups();
-    }
-  }
-
-  document.addEventListener("input", (e) => {
-    const input = e.target.closest("#menu-search-input");
-    if (!input) return;
-    searchQuery = input.value || "";
-    applySearchFilter();
-  });
-
-  document.addEventListener("click", (e) => {
-    const clearBtn = e.target.closest("#menu-search-clear");
-    if (clearBtn) {
-      const input = document.getElementById("menu-search-input");
-      if (input) input.value = "";
-      searchQuery = "";
-      setActiveTab("all", false);
-      return;
-    }
-
-    const toggleBtn = e.target.closest(".sidebar-toggle");
-    if (toggleBtn) {
-      const sidebar = document.getElementById("sidebar-layanan");
-      if (sidebar) {
-        const isOpen = sidebar.classList.toggle("is-open");
-        toggleBtn.setAttribute("aria-expanded", String(isOpen));
-      }
-      return;
-    }
-
-    const groupBtn = e.target.closest("[data-group-toggle]");
-    if (groupBtn) {
-      const expanded = groupBtn.getAttribute("aria-expanded") === "true";
-      groupBtn.setAttribute("aria-expanded", String(!expanded));
-      return;
-    }
-
-    const tabLink = e.target.closest("[data-tab]");
-    if (tabLink) {
-      e.preventDefault();
-      const tabKey = tabLink.getAttribute("data-tab") || "all";
-      setActiveTab(tabKey, true);
-      return;
-    }
-
-    const pilihBtn = e.target.closest(".pilih-paket");
-    if (pilihBtn) {
-      const paketEl = document.getElementById("wa-paket");
-      const nilai = pilihBtn.getAttribute("data-paket");
-      if (paketEl && nilai) {
-        setActiveTab("all", false);
-        paketEl.value = nilai;
-        paketEl.scrollIntoView({ behavior: "smooth", block: "center" });
-      }
-      return;
-    }
-
-    const waBtn = e.target.closest("#wa-btn");
-    if (waBtn) {
-      e.preventDefault();
-      e.stopPropagation();
-      const url = buildWaUrl();
-      const opened = window.open(url, "_blank", "noopener,noreferrer");
-      if (!opened) window.location.assign(url);
-    }
-  });
-
-  [hargaEl, modalEl, feeEl].forEach((el) => {
-    el?.addEventListener("input", hitung);
-    el?.addEventListener("change", hitung);
-  });
-
-  hitung();
-  Promise.all([muatMenu(), muatLayananAktif()]).then(() => {
-    syncSidebarGroups();
-  });
-})();
+    const emptyEl = ensureSearchEmptyEl();
+    if (emptyEl) {
+      const noMatch = Boolean(q) && visiblePanels === 0 && visibleGroups === 0;
+      emptyEl.hidden = !noMatch;
+      if (noMatch) {
+        emptyEl.innerHTML = `
+          <h2 style="margin:0 0 .35rem;">Tidak ada layanan yang cocok</h2>
+          <p class="muted" style="margin:0 0 .8
