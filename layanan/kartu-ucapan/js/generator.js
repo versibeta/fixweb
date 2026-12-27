@@ -161,9 +161,11 @@ function roundRectPath(c,x,y,w,h,r){
 
 function drawSenderBadge(c,{cx,cy,avatarSize,labelText,theme,photoImg,isThumb=false}){
  const [,base,deep,accent]=theme;
- const outerR=avatarSize*.56,ringW=Math.max(2,outerR*.11),innerR=outerR-ringW;
- const labelPad=Math.max(10,avatarSize*.24),pillH=avatarSize*.78,overlap=outerR*.22;
- const maxPillW=isThumb?196:Math.max(avatarSize*2.1,avatarSize*3.8);
+ const outerR=avatarSize*.58,ringW=Math.max(2,outerR*.12),innerR=outerR-ringW;
+ // Geser pill lebih ke kiri mendekati bulatan seperti gambar referensi
+ const overlap=outerR*.46;
+ const labelPad=Math.max(12,avatarSize*.24),pillH=avatarSize*.78;
+ const maxPillW=isThumb?196:Math.max(avatarSize*2.15,avatarSize*3.85);
  let fontSize=isThumb?Math.max(11,avatarSize*.27):Math.max(14,avatarSize*.34);
  c.save();
  c.font=`700 ${fontSize}px Arial`;
@@ -172,7 +174,7 @@ function drawSenderBadge(c,{cx,cy,avatarSize,labelText,theme,photoImg,isThumb=fa
   c.font=`700 ${fontSize}px Arial`;
  }
  const textW=Math.min(maxPillW-labelPad*2-overlap,c.measureText(labelText).width);
- const pillW=Math.max(avatarSize*1.2,textW+labelPad*2+overlap);
+ const pillW=Math.max(avatarSize*1.25,textW+labelPad*2+overlap);
  const totalW=outerR+pillW;
  const ax=cx-totalW/2+outerR;
  const px=ax+outerR-overlap;
@@ -192,17 +194,17 @@ function drawSenderBadge(c,{cx,cy,avatarSize,labelText,theme,photoImg,isThumb=fa
  c.lineWidth=Math.max(1.5,avatarSize*.025);
  c.stroke();
  c.fillStyle='#ffffff';
- c.textAlign='center';
+ c.textAlign='left';
  c.textBaseline='middle';
  c.font=`700 ${fontSize}px Arial`;
- c.fillText(labelText,px+overlap+(pillW-overlap)/2,cy+Math.max(0.5,fontSize*.04),pillW-overlap-labelPad*1.2);
+ c.fillText(labelText,px+overlap+labelPad*.45,cy+Math.max(0.5,fontSize*.04),pillW-overlap-labelPad*.9);
  c.restore();
 
  c.save();
- c.shadowColor='rgba(0,0,0,.45)';
+ c.shadowColor='rgba(0,0,0,.48)';
  c.shadowBlur=Math.max(6,avatarSize*.18);
  c.shadowOffsetY=Math.max(2,avatarSize*.06);
- c.beginPath();c.arc(ax,cy,outerR+ringW*.45,0,Math.PI*2);
+ c.beginPath();c.arc(ax,cy,outerR+ringW*.5,0,Math.PI*2);
  c.fillStyle='#f8fafc';c.fill();
  c.restore();
 
@@ -293,11 +295,40 @@ if(templatesEl){
  });
 }
 
+function bindSenderDefault(el,defaultVal){
+ if(!el)return;
+ el.dataset.defaultVal=defaultVal;
+ const syncColor=()=>{
+  const isDefault=!el.value.trim()||el.value===el.dataset.defaultVal;
+  el.style.color=isDefault?'#94a3b8':'';
+ };
+ if(!el.value.trim())el.value=defaultVal;
+ syncColor();
+ el.addEventListener('focus',()=>{
+  if(el.value===el.dataset.defaultVal){
+   el.value='';
+   syncColor();
+   render();
+  }
+ });
+ el.addEventListener('input',()=>{
+  syncColor();
+  render();
+ });
+ el.addEventListener('blur',()=>{
+  if(!el.value.trim())el.value=el.dataset.defaultVal;
+  syncColor();
+  render();
+ });
+}
+
 const formatEl=$('format');
 if(formatEl){
  formats.forEach(f=>{const o=document.createElement('option');o.value=f[0];o.textContent=`${f[1]} (${f[2]} × ${f[3]})`;formatEl.append(o)});
 }
-['sender','recipient','message','format'].forEach(id=>{const el=$(id);if(el)el.addEventListener('input',render)});
+const senderEl=$('sender');
+bindSenderDefault(senderEl,(senderEl&&senderEl.value.trim())||'Keluarga Besar');
+['recipient','message','format'].forEach(id=>{const el=$(id);if(el)el.addEventListener('input',render)});
 addWallpaperPicker();
 
 function clear(){version++;photo=null;const p=$('photo');if(p)p.value='';render()}
@@ -305,7 +336,7 @@ const clearBtn=$('clear');if(clearBtn)clearBtn.onclick=clear;
 const photoInput=$('photo');
 if(photoInput)photoInput.onchange=()=>{const f=photoInput.files[0];if(!f)return;const v=++version;const url=URL.createObjectURL(f),img=new Image();img.onload=()=>{if(v===version){photo=img;render()}URL.revokeObjectURL(url)};img.onerror=()=>{URL.revokeObjectURL(url);setStatus('Foto tidak dapat dibaca.')};img.src=url};
 const resetBtn=$('reset');
-if(resetBtn)resetBtn.onclick=()=>{if($('sender'))$('sender').value='Keluarga Besar';if($('recipient'))$('recipient').value='';if($('message'))$('message').value='Semoga tahun 2027 membawa kesehatan, kebahagiaan, dan kesuksesan untuk kita semua.';if(formatEl)formatEl.selectedIndex=0;clear();const firstTpl=document.querySelector('.template');if(firstTpl)firstTpl.click();setStatus('Form direset.')};
+if(resetBtn)resetBtn.onclick=()=>{if($('sender')){$('sender').value='Keluarga Besar';$('sender').style.color='#94a3b8';}if($('recipient'))$('recipient').value='';if($('message'))$('message').value='Semoga tahun 2027 membawa kesehatan, kebahagiaan, dan kesuksesan untuk kita semua.';if(formatEl)formatEl.selectedIndex=0;clear();const firstTpl=document.querySelector('.template');if(firstTpl)firstTpl.click();setStatus('Form direset.')};
 const dlBtn=$('download');
 if(dlBtn)dlBtn.onclick=()=>{const a=document.createElement('a');const curFmt=formats.find(f=>f[0]===(formatEl?formatEl.value:formats[0][0]))||formats[0];a.download=`fixweb-2027-${curFmt[0]}.png`;a.href=canvas.toDataURL('image/png');a.click();setStatus('Unduhan diproses.')};
 const shareBtn=$('share');
