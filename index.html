@@ -11,16 +11,28 @@
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://fixweb.id/" />
   <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/script.css" />
 </head>
 <body>
   <div class="wrap">
     <div id="menu-slot" data-menu="/partials/menu.html">
       <header class="site-header">
-        <a class="brand" href="/">fixweb.id</a>
-        <div class="nav-links">
+        <div class="header-left">
+          <a class="brand" href="/">fixweb.id</a>
           <button type="button" class="btn sidebar-toggle" aria-expanded="false" aria-controls="sidebar-layanan">
             Menu Layanan
           </button>
+        </div>
+        <div class="header-right">
+          <form class="menu-search" role="search" onsubmit="return false;">
+            <input
+              type="search"
+              placeholder="Cari layanan..."
+              aria-label="Cari layanan"
+              autocomplete="off"
+            />
+            <button type="button" class="btn btn-sm" aria-label="Reset pencarian">Reset</button>
+          </form>
           <a class="btn btn-primary" href="/home/">Masuk / Akun</a>
         </div>
       </header>
