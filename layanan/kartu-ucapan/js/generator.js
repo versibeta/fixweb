@@ -17,7 +17,10 @@ const themes=[
 ['Jakarta Fireworks','#072357','#020b24','#ffd166','festive'],
 ['Crimson Gala','#5c1128','#1e0512','#ffcf70','festive'],
 ['Emerald Celebration','#074d3d','#021d1a','#a7f3d0','festive'],
-['Royal Festivity','#3b1963','#140726','#f0abfc','festive']
+['Royal Festivity','#3b1963','#140726','#f0abfc','festive'],
+['Obsidian Fireworks','#111827','#030712','#fbbf24','festive'],
+['Midnight Velvet Gala','#2a0d1c','#090206','#f3c677','festive'],
+['Deep Pine Festivity','#0b2923','#020c0a','#86efac','festive']
 ];
 
 const formats=[
@@ -589,13 +592,13 @@ function festiveBackground(c,w,h,t){
   const glow=c.createRadialGradient(cx,cy,rad*.05,cx,cy,rad);
   glow.addColorStop(0,col);
   glow.addColorStop(1,'rgba(0,0,0,0)');
-  c.globalAlpha=.34;
+  c.globalAlpha=.30;
   c.fillStyle=glow;
   c.beginPath();
   c.arc(cx,cy,rad,0,Math.PI*2);
   c.fill();
 
-  c.globalAlpha=.72;
+  c.globalAlpha=.68;
   c.strokeStyle=col;
   c.lineWidth=Math.max(1.2,u*.0024);
   for(let i=0;i<36;i++){
@@ -612,8 +615,8 @@ function festiveBackground(c,w,h,t){
  // Siluet kota malam + Monas sederhana di bagian bawah
  const baseY=h*.80;
  const bld=[[0,.15,.11],[.11,.10,.08],[.20,.14,.14],[.33,.11,.09],[.44,.13,.12],[.57,.10,.08],[.67,.13,.13],[.79,.11,.09]];
- c.globalAlpha=.52;
- c.fillStyle='#081326';
+ c.globalAlpha=.56;
+ c.fillStyle='#050914';
  bld.forEach(([bx,bw,bhRatio])=>{
   const bh=h*bhRatio;
   c.fillRect(w*bx,baseY-bh,w*bw,bh);
@@ -968,16 +971,17 @@ function render(){
      ctx.fillText(rec,cw*.06,ch*.118,cw*.48);
     }
 
-    drawGoldHeadline(ctx,'2027',cw*.27,ch*.33,cw*.44,Math.min(u*.14,ch*.12),accent,true,'center');
-    drawGoldHeadline(ctx,'Selamat Tahun Baru',cw*.66,ch*.30,cw*.58,Math.min(u*.068,ch*.056),accent,true,'center');
+    // Jarak aman agar "2027" dan "Selamat Tahun Baru" tidak bertumpuk di IG Feed
+    drawGoldHeadline(ctx,'2027',cw*.21,ch*.31,cw*.34,Math.min(u*.115,ch*.105),accent,true,'center');
+    drawGoldHeadline(ctx,'Selamat Tahun Baru',cw*.68,ch*.29,cw*.56,Math.min(u*.060,ch*.052),accent,true,'center');
 
-    const lines=wrap(ctx,msg,cw*.62);
+    const lines=wrap(ctx,msg,cw*.56);
     ctx.fillStyle='#f1f5f9';
     ctx.textAlign='center';
     ctx.textBaseline='middle';
-    const mSize=Math.min(u*.036,ch*.030);
+    const mSize=Math.min(u*.035,ch*.029);
     ctx.font=`italic 500 ${mSize}px Arial`;
-    lines.slice(0,3).forEach((ln,i)=>ctx.fillText(ln,cw*.66,ch*.42+i*mSize*1.35,cw*.62));
+    lines.slice(0,3).forEach((ln,i)=>ctx.fillText(ln,cw*.68,ch*.40+i*mSize*1.35,cw*.56));
    }
 
    const avatar=Math.min(u*.175,ch*.145,cw*.22);
@@ -1110,8 +1114,8 @@ if(templatesEl){
     });
    }else if(theme[4]==='festive'){
     festiveBackground(ctx,w,h,theme);
-    drawGoldHeadline(ctx,'2027',w*.32,h*.36,w*.5,44,accent,true,'center');
-    drawGoldHeadline(ctx,'Selamat Tahun Baru',w*.64,h*.56,w*.68,22,accent,true,'center');
+    drawGoldHeadline(ctx,'2027',w*.24,h*.34,w*.38,34,accent,true,'center');
+    drawGoldHeadline(ctx,'Selamat Tahun Baru',w*.67,h*.48,w*.56,19,accent,true,'center');
     drawSenderBadge(ctx,{
      cx:w*.5,
      cy:h*.84,
