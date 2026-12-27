@@ -3,6 +3,8 @@
   "items": [
     {
       "slug": "fix-bug",
+      "group": "Teknis",
+      "tabLabel": "Fix Bug",
       "aktif": true,
       "card": "/layanan/fix-bug/card.html",
       "fallbackTitle": "Jasa Fix 1 Masalah Teknis",
@@ -10,13 +12,26 @@
     },
     {
       "slug": "iklan-properti",
+      "group": "Iklan",
+      "tabLabel": "Iklan Properti",
       "aktif": true,
       "card": "/layanan/iklan-properti/card.html",
       "fallbackTitle": "Jasa Pembuatan Iklan Properti",
       "fallbackUrl": "/iklan/properti/"
     },
     {
+      "slug": "iklan-umkm",
+      "group": "Iklan",
+      "tabLabel": "Iklan UMKM",
+      "aktif": true,
+      "card": "/layanan/iklan-umkm/card.html",
+      "fallbackTitle": "Jasa Iklan UMKM",
+      "fallbackUrl": "/iklan/umkm/"
+    },
+    {
       "slug": "bot-wa-eksperimen",
+      "group": "Eksperimen",
+      "tabLabel": "Bot WA AI",
       "aktif": false,
       "card": "/layanan/bot-wa-eksperimen/card.html",
       "fallbackTitle": "Eksperimen Bot WA AI",
