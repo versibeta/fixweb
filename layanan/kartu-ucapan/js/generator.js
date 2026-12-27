@@ -20,7 +20,8 @@ const themes=[
 ['Royal Festivity','#3b1963','#140726','#f0abfc','festive'],
 ['Obsidian Fireworks','#111827','#030712','#fbbf24','festive'],
 ['Midnight Velvet Gala','#2a0d1c','#090206','#f3c677','festive'],
-['Deep Pine Festivity','#0b2923','#020c0a','#86efac','festive']
+['Deep Pine Festivity','#0b2923','#020c0a','#86efac','festive'],
+['Aurora Gold','#132a4a','#060e1f','#ffd479','festive']
 ];
 
 const formats=[
