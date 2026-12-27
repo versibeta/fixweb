@@ -27,15 +27,6 @@
       "card": "/layanan/iklan-umkm/card.html",
       "fallbackTitle": "Jasa Iklan UMKM",
       "fallbackUrl": "/iklan/umkm/"
-    },
-    {
-      "slug": "bot-wa-eksperimen",
-      "group": "Eksperimen",
-      "tabLabel": "Bot WA AI",
-      "aktif": false,
-      "card": "/layanan/bot-wa-eksperimen/card.html",
-      "fallbackTitle": "Eksperimen Bot WA AI",
-      "fallbackUrl": "/layanan/bot-wa-eksperimen/"
     }
   ]
 }
