@@ -944,44 +944,53 @@ function render(){
    ctx.textBaseline='top';
 
    if(portrait){
+    const blockX=cw*.09;
+    const blockW=cw*.82;
+
     ctx.textAlign='center';
-    ctx.font=`600 ${Math.min(u*.042,ch*.026)}px Arial`;
-    ctx.fillText('Kepada:',cw/2,ch*.08,cw*.84);
+    ctx.font=`600 ${Math.min(u*.044,ch*.028)}px Arial`;
+    ctx.fillText('Kepada:',cw/2,ch*.075,blockW);
     if(rec){
-     ctx.font=`700 ${Math.min(u*.055,ch*.035)}px Arial`;
-     ctx.fillText(rec.toUpperCase(),cw/2,ch*.115,cw*.88);
+     ctx.font=`700 ${Math.min(u*.058,ch*.038)}px Arial`;
+     ctx.fillText(rec.toUpperCase(),cw/2,ch*.112,blockW);
     }
 
-    drawGoldHeadline(ctx,'2027',cw/2,ch*.24,cw*.8,Math.min(u*.15,ch*.10),accent,true,'center');
-    drawGoldHeadline(ctx,'Selamat Tahun Baru',cw/2,ch*.33,cw*.88,Math.min(u*.072,ch*.048),accent,true,'center');
+    drawGoldHeadline(ctx,'2027',cw/2,ch*.215,blockW,Math.min(u*.165,ch*.108),accent,true,'center');
 
-    const lines=wrap(ctx,msg,cw*.80);
+    const titleSize=Math.min(u*.080,ch*.053);
+    drawGoldHeadline(ctx,'Selamat Tahun Baru',blockX,ch*.305,blockW,titleSize,accent,true,'left');
+
+    const msgSize=Math.min(u*.047,ch*.033);
+    ctx.font=`italic 500 ${msgSize}px Arial`;
+    const lines=wrap(ctx,msg,blockW);
     ctx.fillStyle='#f1f5f9';
-    ctx.textAlign='center';
-    ctx.textBaseline='middle';
-    const mSize=Math.min(u*.040,ch*.028);
-    ctx.font=`italic 500 ${mSize}px Arial`;
-    lines.slice(0,4).forEach((ln,i)=>ctx.fillText(ln,cw/2,ch*.43+i*mSize*1.4,cw*.80));
-   }else{
     ctx.textAlign='left';
-    ctx.font=`600 ${Math.min(u*.04,ch*.032)}px Arial`;
-    ctx.fillText('Kepada:',cw*.06,ch*.075,cw*.44);
+    ctx.textBaseline='top';
+    lines.slice(0,4).forEach((ln,i)=>ctx.fillText(ln,blockX,ch*.362+i*msgSize*1.38,blockW));
+   }else{
+    const blockX=cw*.43;
+    const blockW=cw*.52;
+
+    ctx.textAlign='left';
+    ctx.font=`600 ${Math.min(u*.042,ch*.034)}px Arial`;
+    ctx.fillText('Kepada:',cw*.06,ch*.072,cw*.44);
     if(rec){
-     ctx.font=`700 ${Math.min(u*.052,ch*.042)}px Arial`;
-     ctx.fillText(rec,cw*.06,ch*.118,cw*.48);
+     ctx.font=`700 ${Math.min(u*.055,ch*.045)}px Arial`;
+     ctx.fillText(rec,cw*.06,ch*.116,cw*.48);
     }
 
-    // Jarak aman agar "2027" dan "Selamat Tahun Baru" tidak bertumpuk di IG Feed
-    drawGoldHeadline(ctx,'2027',cw*.21,ch*.31,cw*.34,Math.min(u*.115,ch*.105),accent,true,'center');
-    drawGoldHeadline(ctx,'Selamat Tahun Baru',cw*.68,ch*.29,cw*.56,Math.min(u*.060,ch*.052),accent,true,'center');
+    drawGoldHeadline(ctx,'2027',cw*.20,ch*.30,cw*.33,Math.min(u*.125,ch*.115),accent,true,'center');
 
-    const lines=wrap(ctx,msg,cw*.56);
+    const titleSize=Math.min(u*.072,ch*.062);
+    drawGoldHeadline(ctx,'Selamat Tahun Baru',blockX,ch*.255,blockW,titleSize,accent,true,'left');
+
+    const msgSize=Math.min(u*.044,ch*.037);
+    ctx.font=`italic 500 ${msgSize}px Arial`;
+    const lines=wrap(ctx,msg,blockW);
     ctx.fillStyle='#f1f5f9';
-    ctx.textAlign='center';
-    ctx.textBaseline='middle';
-    const mSize=Math.min(u*.035,ch*.029);
-    ctx.font=`italic 500 ${mSize}px Arial`;
-    lines.slice(0,3).forEach((ln,i)=>ctx.fillText(ln,cw*.68,ch*.40+i*mSize*1.35,cw*.56));
+    ctx.textAlign='left';
+    ctx.textBaseline='top';
+    lines.slice(0,3).forEach((ln,i)=>ctx.fillText(ln,blockX,ch*.325+i*msgSize*1.36,blockW));
    }
 
    const avatar=Math.min(u*.175,ch*.145,cw*.22);
@@ -1114,8 +1123,13 @@ if(templatesEl){
     });
    }else if(theme[4]==='festive'){
     festiveBackground(ctx,w,h,theme);
-    drawGoldHeadline(ctx,'2027',w*.24,h*.34,w*.38,34,accent,true,'center');
-    drawGoldHeadline(ctx,'Selamat Tahun Baru',w*.67,h*.48,w*.56,19,accent,true,'center');
+    drawGoldHeadline(ctx,'2027',w*.22,h*.34,w*.34,34,accent,true,'center');
+    drawGoldHeadline(ctx,'Selamat Tahun Baru',w*.43,h*.38,w*.52,21,accent,true,'left');
+    ctx.fillStyle='#f1f5f9';
+    ctx.textAlign='left';
+    ctx.textBaseline='top';
+    ctx.font='italic 13px Arial';
+    ctx.fillText('Semoga tahun baru membawa...',w*.43,h*.45,w*.52);
     drawSenderBadge(ctx,{
      cx:w*.5,
      cy:h*.84,
