@@ -5,6 +5,11 @@
   const feeEl = document.getElementById("fee");
   const outEl = document.getElementById("calc-out");
   const layananHost = document.getElementById("layanan-aktif");
+  const menuSlot = document.getElementById("menu-slot");
+  const toolsSection = document.getElementById("tools");
+
+  let activeFilter = "all";
+  let manifestItems = [];
 
   const fmtCurr = (n) =>
     new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(n);
@@ -26,11 +31,9 @@
     if (raw.startsWith("/") || raw.startsWith("./") || raw.startsWith("../")) return raw;
     try {
       const parsed = new URL(raw, window.location.origin);
-      if (parsed.protocol === "https:" || parsed.protocol === "http:") {
-        return parsed.href;
-      }
+      if (parsed.protocol === "https:" || parsed.protocol === "http:") return parsed.href;
     } catch {
-      // Fallback ke root jika URL tidak valid
+      // Fallback aman
     }
     return "/";
   }
@@ -83,8 +86,63 @@
     if (!periode) return "";
     return `<div style="display:flex; justify-content:space-between; align-items:center; gap:.75rem; flex-wrap:wrap; margin-bottom:1rem;">
       <span class="badge">Periode Aktif: ${escapeHtml(periode)}</span>
-      <span class="muted" style="margin:0; font-size:.88rem;">${jumlah} layanan ditampilkan</span>
+      <span class="muted" style="margin:0; font-size:.88rem;">${jumlah} layanan aktif</span>
     </div>`;
+  }
+
+  function setActiveTab(tabKey, shouldScroll) {
+    activeFilter = tabKey || "all";
+
+    document.querySelectorAll(".gh-tab").forEach((tab) => {
+      tab.classList.toggle("is-active", tab.getAttribute("data-tab") === activeFilter);
+    });
+
+    if (toolsSection) {
+      toolsSection.style.display = activeFilter === "tools" ? "" : "block";
+    }
+
+    const panels = layananHost?.querySelectorAll(".layanan-panel") || [];
+    panels.forEach((panel) => {
+      const slug = panel.getAttribute("data-slug");
+      const show = activeFilter === "all" || activeFilter === "tools" || slug === activeFilter;
+      panel.hidden = !show;
+    });
+
+    if (shouldScroll) {
+      const target = activeFilter === "tools" ? toolsSection : layananHost;
+      target?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
+  function syncMenuTabs() {
+    const countAll = document.getElementById("gh-count-all");
+    const dynamicWrap = document.getElementById("gh-dynamic-tabs");
+    if (countAll) countAll.textContent = String(manifestItems.length);
+    if (!dynamicWrap) return;
+
+    dynamicWrap.innerHTML = manifestItems
+      .map((item) => {
+        const slug = escapeHtml(item.slug || "");
+        const label = escapeHtml(item.tabLabel || item.fallbackTitle || item.slug || "Layanan");
+        return `<a class="gh-tab" href="#layanan-${slug}" data-tab="${slug}">${label}</a>`;
+      })
+      .join("");
+
+    setActiveTab(activeFilter, false);
+  }
+
+  async function muatMenu() {
+    if (!menuSlot) return;
+    const menuUrl = menuSlot.getAttribute("data-menu");
+    if (!menuUrl) return;
+    try {
+      const res = await fetch(menuUrl, { cache: "no-store" });
+      if (!res.ok) throw new Error("Gagal memuat menu");
+      menuSlot.innerHTML = await res.text();
+      syncMenuTabs();
+    } catch {
+      // Fallback menu di index.html tetap tampil
+    }
   }
 
   async function muatLayananAktif() {
@@ -100,6 +158,7 @@
       const items = Array.isArray(data) ? data : data.items || [];
       const periode = !Array.isArray(data) ? data.periode : "";
       const aktif = items.filter((item) => item && item.aktif === true && item.card);
+      manifestItems = aktif;
 
       if (!aktif.length) {
         layananHost.innerHTML = `<section class="card" style="margin-bottom:2.5rem;">
@@ -107,33 +166,47 @@
           <h2 style="margin:0 0 .35rem;">Daftar Layanan</h2>
           <p class="muted" style="margin:0;">Belum ada layanan yang diaktifkan untuk periode ini.</p>
         </section>`;
+        syncMenuTabs();
         return;
       }
 
-      const htmlCards = await Promise.all(
+      const panels = await Promise.all(
         aktif.map(async (item) => {
+          const slug = escapeHtml(item.slug || "");
+          let html = "";
           try {
             const r = await fetch(item.card, { cache: "no-store" });
             if (!r.ok) throw new Error("HTTP " + r.status);
-            return await r.text();
+            html = await r.text();
           } catch {
-            return renderFallbackCard(item);
+            html = renderFallbackCard(item);
           }
+          return `<div id="layanan-${slug}" class="layanan-panel" data-slug="${slug}">${html}</div>`;
         })
       );
 
-      layananHost.innerHTML = `${renderPeriodeHeader(periode, aktif.length)}${htmlCards.join("\n")}`;
+      layananHost.innerHTML = `${renderPeriodeHeader(periode, aktif.length)}${panels.join("\n")}`;
+      syncMenuTabs();
     } catch {
-      // Fallback bawaan di index.html tetap tampil jika manifest gagal dimuat
+      // Fallback bawaan tetap tampil
     }
   }
 
   document.addEventListener("click", (e) => {
+    const tabLink = e.target.closest("[data-tab]");
+    if (tabLink) {
+      e.preventDefault();
+      const tabKey = tabLink.getAttribute("data-tab") || "all";
+      setActiveTab(tabKey, true);
+      return;
+    }
+
     const pilihBtn = e.target.closest(".pilih-paket");
     if (pilihBtn) {
       const paketEl = document.getElementById("wa-paket");
       const nilai = pilihBtn.getAttribute("data-paket");
       if (paketEl && nilai) {
+        setActiveTab("all", false);
         paketEl.value = nilai;
         paketEl.scrollIntoView({ behavior: "smooth", block: "center" });
       }
@@ -146,9 +219,7 @@
       e.stopPropagation();
       const url = buildWaUrl();
       const opened = window.open(url, "_blank", "noopener,noreferrer");
-      if (!opened) {
-        window.location.assign(url);
-      }
+      if (!opened) window.location.assign(url);
     }
   });
 
@@ -158,5 +229,6 @@
   });
 
   hitung();
+  muatMenu();
   muatLayananAktif();
 })();
