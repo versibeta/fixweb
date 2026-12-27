@@ -1,1 +1,26 @@
-manifest.json
+{
+  "periode": "2026-12",
+  "items": [
+    {
+      "slug": "fix-bug",
+      "aktif": true,
+      "card": "/layanan/fix-bug/card.html",
+      "fallbackTitle": "Jasa Fix 1 Masalah Teknis",
+      "fallbackUrl": "/#jasa"
+    },
+    {
+      "slug": "iklan-properti",
+      "aktif": true,
+      "card": "/layanan/iklan-properti/card.html",
+      "fallbackTitle": "Jasa Pembuatan Iklan Properti",
+      "fallbackUrl": "/iklan/properti/"
+    },
+    {
+      "slug": "bot-wa-eksperimen",
+      "aktif": false,
+      "card": "/layanan/bot-wa-eksperimen/card.html",
+      "fallbackTitle": "Eksperimen Bot WA AI",
+      "fallbackUrl": "/layanan/bot-wa-eksperimen/"
+    }
+  ]
+}
