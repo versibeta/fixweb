@@ -55,7 +55,7 @@ function paintWallpaper(c,w,h,id,accent,thumb=false){
 function addWallpaperPicker(){
  const formatGrid=$('format').parentElement.parentElement;
  const wrap=document.createElement('div');wrap.className='wallpaper-control';wrap.innerHTML='<label>Background gambar (opsional)</label><details class="wallpaper-picker"><summary><canvas width="52" height="38" aria-hidden="true"></canvas><span class="wallpaper-current">Tanpa gambar</span><span class="wallpaper-chevron">▾</span></summary><div class="wallpaper-options" role="listbox" aria-label="Pilih background gambar"></div></details><p class="wallpaper-help">Pilih gambar dekorasi; warna dasar kartu tetap mengikuti tema di atas.</p>';
- const style=document.createElement('style');style.textContent='.wallpaper-control{margin-top:16px}.wallpaper-picker{position:relative}.wallpaper-picker summary{display:flex;align-items:center;gap:10px;list-style:none;cursor:pointer;border:1px solid #526176;border-radius:10px;padding:7px 10px;background:#111c2d;color:inherit}.wallpaper-picker summary::-webkit-details-marker{display:none}.wallpaper-picker summary canvas,.wallpaper-options canvas{width:52px;height:38px;object-fit:cover;border-radius:6px;flex:none;border:1px solid #64748b}.wallpaper-current{flex:1}.wallpaper-chevron{opacity:.75}.wallpaper-options{position:absolute;z-index:20;top:calc(100% + 5px);left:0;right:0;max-height:270px;overflow:auto;padding:6px;background:#111c2d;border:1px solid #526176;border-radius:10px;box-shadow:0 12px 30px #0008}.wallpaper-option{display:flex;align-items:center;gap:10px;width:100%;padding:6px;border:0;border-radius:7px;background:transparent;color:inherit;text-align:left;font:inherit;cursor:pointer}.wallpaper-option:hover,.wallpaper-option[aria-selected=true]{background:#26364d}.wallpaper-help{font-size:.82rem;opacity:.75;margin:6px 0 0}';document.head.append(style);
+ const style=document.createElement('style');style.textContent='.wallpaper-control{margin-top:16px}.wallpaper-picker{position:relative}.wallpaper-picker summary{display:flex;align-items:center;gap:10px;list-style:none;cursor:pointer;border:1px solid #526176;border-radius:10px;padding:7px 10px;background:#f8fafc;color:#172033}.wallpaper-picker summary::-webkit-details-marker{display:none}.wallpaper-picker summary canvas,.wallpaper-options canvas{width:60px;height:44px;object-fit:cover;border-radius:6px;flex:none;border:1px solid #64748b}.wallpaper-current{flex:1}.wallpaper-chevron{opacity:.75}.wallpaper-options{position:absolute;z-index:20;top:calc(100% + 5px);left:0;right:0;max-height:270px;overflow:auto;padding:6px;background:#ffffff;color:#172033;border:1px solid #94a3b8;border-radius:10px;box-shadow:0 12px 30px #0008}.wallpaper-option{display:flex;align-items:center;gap:10px;width:100%;padding:6px;border:0;border-radius:7px;background:transparent;color:#172033;text-align:left;font:inherit;cursor:pointer}.wallpaper-option:hover,.wallpaper-option[aria-selected=true]{background:#e2e8f0;color:#172033}.wallpaper-help{font-size:.82rem;opacity:.75;margin:6px 0 0}';document.head.append(style);
  const details=wrap.querySelector('details'),summary=wrap.querySelector('summary'),thumb=summary.querySelector('canvas'),current=wrap.querySelector('.wallpaper-current'),list=wrap.querySelector('.wallpaper-options');
  function preview(cv,id){const c=cv.getContext('2d');const grad=c.createLinearGradient(0,0,cv.width,cv.height);grad.addColorStop(0,'#17365b');grad.addColorStop(1,'#081629');c.fillStyle=grad;c.fillRect(0,0,cv.width,cv.height);paintWallpaper(c,cv.width,cv.height,id,'#e7c77b',true)}
  wallpapers.forEach(([id,name])=>{const b=document.createElement('button');b.type='button';b.className='wallpaper-option';b.setAttribute('role','option');b.setAttribute('aria-selected',String(id===wallpaper));const cv=document.createElement('canvas');cv.width=104;cv.height=76;preview(cv,id);const span=document.createElement('span');span.textContent=name;b.append(cv,span);b.addEventListener('click',()=>{wallpaper=id;current.textContent=name;preview(thumb,id);list.querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',String(x===b)));details.open=false;render()});list.append(b)});
@@ -75,6 +75,7 @@ function formalBackground(c,w,h,t){
  c.strokeStyle=accent;c.globalAlpha=.52;c.lineWidth=Math.min(w,h)*.075;c.beginPath();c.moveTo(-w*.08,h*1.04);c.bezierCurveTo(w*.25,h*.88,w*.69,h*.97,w*1.08,h*.73);c.stroke();
  c.restore();
 }
+function mixColor(a,b,k){const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const x=rgb(a),y=rgb(b);return '#'+x.map((v,i)=>Math.round(v+(y[i]-v)*k).toString(16).padStart(2,'0')).join('')}
 function render(){const f=formats.find(x=>x[0]===$('format').value)||formats[0];const [,,w,h]=f;canvas.width=w;canvas.height=h;const c=canvas.getContext('2d'),t=themes[selected],u=Math.min(w,h),accent=t[3];art(c,w,h,t);
 if(t[4]==='formal'){
  // One consistent formal layout for all 12 color palettes.
@@ -105,8 +106,14 @@ if(t[4]==='formal'){
  lines.forEach((ln,i)=>c.fillText(ln,w/2,bodyY+i*lineH,maxW));
  // Sender identity: circular social-profile avatar + high-contrast name capsule.
  c.strokeStyle=line;c.lineWidth=Math.max(2,u*.0025);c.beginPath();c.moveTo(padX,h*.785);c.lineTo(w-padX,h*.785);c.stroke();
- const avatar=Math.min(u*.145,h*.105,w*.19),ax=w*.5-avatar*.95,ay=h*.875;
+ const avatar=Math.min(u*.174,h*.126,w*.228),ay=h*.875;
+ const senderLabel=sender.toUpperCase() || 'NAMA PENGIRIM';
+ let senderSize=Math.min(u*.052,h*.043);c.font=`700 ${senderSize}px Arial`;
+ const labelPad=avatar*.20, gap=avatar*.10, maxLabelW=w*.72;
+ while(c.measureText(senderLabel).width+2*labelPad>maxLabelW&&senderSize>11){senderSize--;c.font=`700 ${senderSize}px Arial`}
+ const pillW=Math.min(maxLabelW,c.measureText(senderLabel).width+2*labelPad);
  const outerR=avatar*.53,innerR=avatar*.485;
+ const groupW=2*outerR+gap+pillW,ax=(w-groupW)/2+outerR;
  // Soft shadow behind the avatar ring.
  c.save();c.shadowColor='rgba(0,0,0,.38)';c.shadowBlur=u*.012;c.shadowOffsetY=u*.004;
  c.beginPath();c.arc(ax,ay,outerR,0,Math.PI*2);c.fillStyle='#f8fafc';c.fill();c.restore();
@@ -122,16 +129,13 @@ if(t[4]==='formal'){
    c.beginPath();c.arc(ax,ay+innerR*.55,innerR*.48,Math.PI,0);c.fill();
  }
  c.restore();
- // Label memakai warna gelap dari tema, dengan teks kontras dan sudut membulat moderat.
- const nameX=ax+avatar*.63,nameW=Math.min(w*.47,w-nameX-padX),pillH=avatar*.76,pillX=nameX-avatar*.10,pillW=nameW+avatar*.12,pillY=ay-pillH/2;
- c.save();c.shadowColor='rgba(0,0,0,.32)';c.shadowBlur=u*.012;c.shadowOffsetY=u*.004;
+ // Label mengikuti warna dasar, dengan latar lebih terang dan garis aksen.
+ const pillH=avatar*.76,pillX=ax+outerR+gap,pillY=ay-pillH/2;
+ const labelColor=mixColor(t[1],'#ffffff',.15), borderColor=mixColor(t[1],accent,.58);
+ c.save();c.shadowColor='rgba(0,0,0,.28)';c.shadowBlur=u*.009;c.shadowOffsetY=u*.003;
  const radius=pillH*.24;c.beginPath();c.moveTo(pillX+radius,pillY);c.lineTo(pillX+pillW-radius,pillY);c.quadraticCurveTo(pillX+pillW,pillY,pillX+pillW,pillY+radius);c.lineTo(pillX+pillW,pillY+pillH-radius);c.quadraticCurveTo(pillX+pillW,pillY+pillH,pillX+pillW-radius,pillY+pillH);c.lineTo(pillX+radius,pillY+pillH);c.quadraticCurveTo(pillX,pillY+pillH,pillX,pillY+pillH-radius);c.lineTo(pillX,pillY+radius);c.quadraticCurveTo(pillX,pillY,pillX+radius,pillY);c.closePath();
- // Latar label memakai warna gelap tema; garis tepi memakai aksen tema, bukan putih.
- c.fillStyle=t[2];c.fill();c.shadowColor='transparent';c.strokeStyle=accent;c.lineWidth=Math.max(2,u*.0025);c.stroke();
- let senderSize=Math.min(u*.052,h*.043);c.font=`700 ${senderSize}px Arial`;const label=$('sender').value.trim().toUpperCase();
- while(label&&c.measureText(label).width>pillW-avatar*.32&&senderSize>11){senderSize--;c.font=`700 ${senderSize}px Arial`}
- c.fillStyle='#ffffff';c.textAlign='center';c.textBaseline='middle';c.fillText(label,pillX+pillW/2,pillY+pillH/2,pillW-avatar*.30);
- c.restore();
+ c.fillStyle=labelColor;c.fill();c.shadowColor='transparent';c.strokeStyle=borderColor;c.lineWidth=Math.max(2,u*.0025);c.stroke();
+ c.font=`700 ${senderSize}px Arial`;c.fillStyle='#ffffff';c.textAlign='center';c.textBaseline='middle';c.fillText(senderLabel,pillX+pillW/2,ay,pillW-2*labelPad);c.restore();
 } else {
  text(c,'HAPPY NEW YEAR',w/2,h*.28,w*.83,u*.065,accent,'Georgia');text(c,'2027',w/2,h*.40,w*.8,u*.15,accent,'Georgia');let top=h*.49;
  if(photo){const s=Math.min(u*.17,h*.15);c.save();c.beginPath();c.arc(w/2,top+s/2,s/2,0,Math.PI*2);c.clip();const k=Math.max(s/photo.width,s/photo.height);c.drawImage(photo,w/2-photo.width*k/2,top+s/2-photo.height*k/2,photo.width*k,photo.height*k);c.restore();top+=s+h*.015}
