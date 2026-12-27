@@ -11,6 +11,30 @@
   const fmtNum = (n) =>
     new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 }).format(n);
 
+  function escapeHtml(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function sanitizeUrl(url) {
+    const raw = String(url ?? "").trim();
+    if (!raw) return "/";
+    if (raw.startsWith("/") || raw.startsWith("./") || raw.startsWith("../")) return raw;
+    try {
+      const parsed = new URL(raw, window.location.origin);
+      if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+        return parsed.href;
+      }
+    } catch {
+      // Fallback ke root jika URL tidak valid
+    }
+    return "/";
+  }
+
   function hitung() {
     const harga = Number(hargaEl?.value) || 0;
     const modal = Number(modalEl?.value) || 0;
@@ -45,6 +69,24 @@
     return `https://api.whatsapp.com/send?phone=${cleanNum}&text=${encodeURIComponent(lines.join("\n"))}`;
   }
 
+  function renderFallbackCard(item) {
+    const judul = escapeHtml(item.fallbackTitle || item.slug || "Layanan");
+    const url = escapeHtml(sanitizeUrl(item.fallbackUrl || "/"));
+    return `<section class="card" style="margin-bottom:2.5rem;">
+      <h2 style="margin:0 0 .35rem;">${judul}</h2>
+      <p class="muted" style="margin:0 0 .85rem;">Detail layanan sedang dimuat ulang.</p>
+      <a class="btn" href="${url}">Buka Halaman</a>
+    </section>`;
+  }
+
+  function renderPeriodeHeader(periode, jumlah) {
+    if (!periode) return "";
+    return `<div style="display:flex; justify-content:space-between; align-items:center; gap:.75rem; flex-wrap:wrap; margin-bottom:1rem;">
+      <span class="badge">Periode Aktif: ${escapeHtml(periode)}</span>
+      <span class="muted" style="margin:0; font-size:.88rem;">${jumlah} layanan ditampilkan</span>
+    </div>`;
+  }
+
   async function muatLayananAktif() {
     if (!layananHost) return;
     const manifestUrl = layananHost.getAttribute("data-manifest");
@@ -55,22 +97,34 @@
       if (!res.ok) throw new Error("Gagal memuat manifest");
       const data = await res.json();
 
-      const aktif = (Array.isArray(data) ? data : data.items || []).filter(
-        (item) => item && item.aktif === true && item.card
-      );
-      if (!aktif.length) return;
+      const items = Array.isArray(data) ? data : data.items || [];
+      const periode = !Array.isArray(data) ? data.periode : "";
+      const aktif = items.filter((item) => item && item.aktif === true && item.card);
 
-      const htmlList = await Promise.all(
+      if (!aktif.length) {
+        layananHost.innerHTML = `<section class="card" style="margin-bottom:2.5rem;">
+          ${renderPeriodeHeader(periode, 0)}
+          <h2 style="margin:0 0 .35rem;">Daftar Layanan</h2>
+          <p class="muted" style="margin:0;">Belum ada layanan yang diaktifkan untuk periode ini.</p>
+        </section>`;
+        return;
+      }
+
+      const htmlCards = await Promise.all(
         aktif.map(async (item) => {
-          const r = await fetch(item.card, { cache: "no-store" });
-          if (!r.ok) throw new Error("Gagal memuat card: " + item.card);
-          return r.text();
+          try {
+            const r = await fetch(item.card, { cache: "no-store" });
+            if (!r.ok) throw new Error("HTTP " + r.status);
+            return await r.text();
+          } catch {
+            return renderFallbackCard(item);
+          }
         })
       );
 
-      layananHost.innerHTML = htmlList.join("\n");
+      layananHost.innerHTML = `${renderPeriodeHeader(periode, aktif.length)}${htmlCards.join("\n")}`;
     } catch {
-      // Fallback bawaan di index.html tetap tampil
+      // Fallback bawaan di index.html tetap tampil jika manifest gagal dimuat
     }
   }
 
