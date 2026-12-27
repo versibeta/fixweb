@@ -37,6 +37,20 @@ const formats=[
 ['landscape','Landscape',1200,900]
 ];
 
+const PLATFORM_LABELS={
+ ig:'Instagram',
+ tt:'TikTok',
+ fb:'Facebook',
+ wa:'WhatsApp'
+};
+
+const PLATFORM_ICONS={
+ ig:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>',
+ tt:'<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>',
+ fb:'<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M13.5 22v-8.2h2.7l.4-3.2h-3.1V8.5c0-.9.3-1.6 1.6-1.6h1.7V4.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.1 1.5-4.1 4.2v2.4H8v3.2h2.8V22h2.7z"/></svg>',
+ wa:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20.5 11.9a8.5 8.5 0 0 1-12.6 7.4L3 20.7l1.5-4.7a8.5 8.5 0 1 1 16-4.1Z"/><path d="M8.7 8.8c.2-.4.4-.4.7-.4h.6c.2 0 .4.1.5.4l.7 1.7c.1.2.1.5 0 .7l-.4.5c-.1.2-.2.4 0 .6.3.5.9 1.2 1.6 1.7.7.5 1.3.7 1.6.8.2.1.4 0 .5-.2l.4-.5c.2-.2.4-.2.7-.1l1.6.8c.2.1.4.3.4.5 0 .4-.2 1-.6 1.3-.4.3-1 .5-1.7.3-.9-.2-2.1-.8-3.4-1.9-1.1-1-1.9-2.1-2.3-3.1-.3-.8-.1-1.5.2-1.9Z"/></svg>'
+};
+
 let selected=0,photo=null,version=0,wallpaper="none";
 const canvas=$('canvas');
 if(!canvas)return;
@@ -803,22 +817,23 @@ function drawSenderBadge(c,{cx,cy,avatarSize,labelText,theme,photoImg,isThumb=fa
  c.restore();
 }
 
-function syncShareIcons(fmtId){
- const box=document.querySelector('.fw-share-icons');
- if(!box)return;
- const isIg=fmtId.startsWith('ig-');
- const isTt=fmtId==='tiktok';
- const isFb=fmtId.startsWith('fb-');
- const isWa=fmtId.startsWith('wa-');
- let matched=0;
- box.querySelectorAll('button[data-net]').forEach(btn=>{
-  const net=btn.dataset.net;
-  const active=(net==='ig'&&isIg)||(net==='tt'&&isTt)||(net==='fb'&&isFb)||(net==='wa'&&isWa);
-  btn.dataset.active=active?'true':'false';
-  btn.style.display=active?'inline-flex':'none';
-  if(active)matched++;
- });
- box.style.display=matched?'inline-flex':'none';
+function getPlatformKey(fmtId){
+ if(fmtId.startsWith('ig-'))return 'ig';
+ if(fmtId==='tiktok')return 'tt';
+ if(fmtId.startsWith('fb-'))return 'fb';
+ if(fmtId.startsWith('wa-'))return 'wa';
+ return null;
+}
+
+function syncShareButton(fmt){
+ const shareEl=$('share');
+ if(!shareEl)return;
+ const [fmtId,fmtName]=fmt;
+ const key=getPlatformKey(fmtId);
+ const label=key?`Bagikan ke ${PLATFORM_LABELS[key]}`:`Bagikan ke ${fmtName}`;
+ const icon=key?PLATFORM_ICONS[key]:'';
+ shareEl.innerHTML=icon?`<span class="fw-share-btn-inner">${icon}<span>${label}</span></span>`:label;
+ shareEl.setAttribute('aria-label',label);
 }
 
 function render(){
@@ -1076,9 +1091,7 @@ function render(){
  const sizeEl=$('size');
  if(sizeEl)sizeEl.textContent=`${f[1]} · ${w} × ${h} px`;
 
- const shareEl=$('share');
- if(shareEl)shareEl.textContent='Bagikan ke '+f[1];
- syncShareIcons(f[0]);
+ syncShareButton(f);
 }
 
 const templatesEl=$('templates');
@@ -1304,72 +1317,9 @@ if(dlBtn)dlBtn.onclick=()=>{
  setStatus('Unduhan diproses.');
 };
 
-async function shareToSocial(net,label){
- const curFmt=formats.find(f=>f[0]===(formatEl?formatEl.value:'ig-feed'))||formats[0];
- const dataUrl=canvas.toDataURL('image/png');
- try{
-  const blob=await new Promise(r=>canvas.toBlob(r,'image/png'));
-  if(!blob)throw Error();
-  const file=new File([blob],`fixweb-2027-${curFmt[0]}.png`,{type:'image/png'});
-  if(navigator.canShare&&navigator.canShare({files:[file]})){
-   await navigator.share({files:[file],title:`Kartu Tahun Baru 2027 · ${label}`});
-   return;
-  }
- }catch(e){
-  if(e&&e.name==='AbortError')return;
- }
- const a=document.createElement('a');
- a.download=`fixweb-2027-${curFmt[0]}.png`;
- a.href=dataUrl;
- a.click();
- const urls={
-  ig:'https://www.instagram.com/',
-  tt:'https://www.tiktok.com/upload',
-  fb:'https://www.facebook.com/',
-  wa:'https://api.whatsapp.com/send'
- };
- if(urls[net])window.open(urls[net],'_blank','noopener,noreferrer');
- setStatus(`PNG diunduh. Unggah ke ${label}.`);
-}
-
-function addSocialShareIcons(){
- if(!dlBtn||document.querySelector('.fw-share-icons'))return;
-
- const style=document.createElement('style');
- style.textContent=`
-  .fw-share-icons{display:inline-flex;align-items:center;gap:6px;margin-left:8px;vertical-align:middle}
-  .fw-share-icon-btn{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0;border:1px solid rgba(148,163,184,.35);border-radius:10px;background:rgba(15,23,42,.82);color:#e2e8f0;cursor:pointer;transition:.16s ease}
-  .fw-share-icon-btn:hover{border-color:#fbbf24;color:#fde68a;transform:translateY(-1px)}
-  .fw-share-icon-btn[data-active="true"]{border-color:#f59e0b;box-shadow:0 0 0 2px rgba(245,158,11,.25)}
- `;
- document.head.append(style);
-
- const nets=[
-  {net:'ig',label:'Instagram',svg:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>'},
-  {net:'tt',label:'TikTok',svg:'<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>'},
-  {net:'fb',label:'Facebook',svg:'<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M13.5 22v-8.2h2.7l.4-3.2h-3.1V8.5c0-.9.3-1.6 1.6-1.6h1.7V4.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.1 1.5-4.1 4.2v2.4H8v3.2h2.8V22h2.7z"/></svg>'},
-  {net:'wa',label:'WhatsApp',svg:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20.5 11.9a8.5 8.5 0 0 1-12.6 7.4L3 20.7l1.5-4.7a8.5 8.5 0 1 1 16-4.1Z"/><path d="M8.7 8.8c.2-.4.4-.4.7-.4h.6c.2 0 .4.1.5.4l.7 1.7c.1.2.1.5 0 .7l-.4.5c-.1.2-.2.4 0 .6.3.5.9 1.2 1.6 1.7.7.5 1.3.7 1.6.8.2.1.4 0 .5-.2l.4-.5c.2-.2.4-.2.7-.1l1.6.8c.2.1.4.3.4.5 0 .4-.2 1-.6 1.3-.4.3-1 .5-1.7.3-.9-.2-2.1-.8-3.4-1.9-1.1-1-1.9-2.1-2.3-3.1-.3-.8-.1-1.5.2-1.9Z"/></svg>'}
- ];
-
- const wrap=document.createElement('span');
- wrap.className='fw-share-icons';
- wrap.setAttribute('role','group');
- wrap.setAttribute('aria-label','Bagikan ke media sosial');
-
- nets.forEach(item=>{
-  const b=document.createElement('button');
-  b.type='button';
-  b.className='fw-share-icon-btn';
-  b.dataset.net=item.net;
-  b.setAttribute('aria-label','Bagikan ke '+item.label);
-  b.setAttribute('title','Bagikan ke '+item.label);
-  b.innerHTML=item.svg;
-  b.addEventListener('click',()=>shareToSocial(item.net,item.label));
-  wrap.append(b);
- });
-
- dlBtn.insertAdjacentElement('afterend',wrap);
-}
+const shareStyle=document.createElement('style');
+shareStyle.textContent='.fw-share-btn-inner{display:inline-flex;align-items:center;gap:6px;vertical-align:middle}';
+document.head.append(shareStyle);
 
 const shareBtn=$('share');
 
@@ -1378,7 +1328,8 @@ if(shareBtn)shareBtn.onclick=async()=>{
   const blob=await new Promise(r=>canvas.toBlob(r,'image/png'));
   if(!blob)throw Error();
 
-  const file=new File([blob],'kartu-2027.png',{type:'image/png'});
+  const curFmt=formats.find(f=>f[0]===(formatEl?formatEl.value:'ig-feed'))||formats[0];
+  const file=new File([blob],`kartu-2027-${curFmt[0]}.png`,{type:'image/png'});
 
   if(navigator.canShare&&navigator.canShare({files:[file]})){
    await navigator.share({
@@ -1390,35 +1341,11 @@ if(shareBtn)shareBtn.onclick=async()=>{
   }
 
  }catch(e){
-  if(e.name!=='AbortError'){
+  if(e&&e.name!=='AbortError'){
    setStatus('Berbagi tidak tersedia. Unduh PNG lalu bagikan.');
   }
  }
 };
-
-function triggerSupportProcedure(){
- const selectors=[
-  '#dukung-pengembangan','#dukungan-pengembang','#dukungan','#support','#donate',
-  '[data-support]','[data-dukung]','[href*="qris" i]','[href*="saweria"]','[href*="trakteer"]'
- ];
- let el=document.querySelector(selectors.join(','));
- if(!el){
-  el=Array.from(document.querySelectorAll('button,a,[role="button"],section,article,.card,.panel'))
-   .find(n=>!n.closest('.fw-timeline-nav')&&/dukung\s*pengembangan|dukungan\s*(pengembang|developer)|qris/i.test(n.textContent||''));
- }
- if(el){
-  el.scrollIntoView({behavior:'smooth',block:'center'});
-  if(typeof el.click==='function'&&el.tagName!=='SECTION'&&el.tagName!=='ARTICLE'){
-   el.click();
-  }else{
-   const inner=el.querySelector('button,a,[role="button"]');
-   if(inner&&typeof inner.click==='function')inner.click();
-  }
-  return;
- }
- window.location.hash='support';
- setStatus('Prosedur Dukung Pengembangan tidak ditemukan di halaman.');
-}
 
 function addTimelineNav(){
  if(document.querySelector('.fw-timeline-nav'))return;
@@ -1436,8 +1363,7 @@ function addTimelineNav(){
  const icons={
   template:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
   personalize:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
-  preview:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>',
-  support:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg>'
+  preview:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>'
  };
 
  const steps=[
@@ -1450,12 +1376,10 @@ function addTimelineNav(){
 
  const style=document.createElement('style');
  style.textContent=`
-  .fw-timeline-nav{position:fixed;right:12px;top:50%;transform:translateY(-50%);z-index:50;display:inline-flex;flex-direction:column;gap:4px;align-items:center;padding:4px;background:rgba(15,23,42,.82);backdrop-filter:blur(10px);border:1px solid rgba(148,163,184,.28);border-radius:999px;box-shadow:0 8px 22px rgba(0,0,0,.28);white-space:nowrap}
-  .fw-timeline-btn{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border:0;border-radius:999px;background:transparent;color:#e2e8f0;cursor:pointer;transition:.16s ease;flex:none;text-decoration:none}
+  .fw-timeline-nav{position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:50;display:inline-flex;flex-direction:column;gap:4px;align-items:center;padding:6px 4px;background:rgba(15,23,42,.85);backdrop-filter:blur(10px);border:1px solid rgba(148,163,184,.28);border-left:0;border-radius:0 14px 14px 0;box-shadow:0 8px 22px rgba(0,0,0,.28);white-space:nowrap}
+  .fw-timeline-btn{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border:0;border-radius:999px;background:transparent;color:#e2e8f0;cursor:pointer;transition:.16s ease;flex:none}
   .fw-timeline-btn:hover{background:rgba(255,255,255,.12);color:#fde68a}
   .fw-timeline-btn[aria-current="step"]{background:linear-gradient(135deg,#f59e0b,#d97706);color:#0f172a}
-  .fw-timeline-divider{width:18px;height:1px;margin:2px 0;background:rgba(148,163,184,.3)}
-  .fw-timeline-support{color:#fde68a}
  `;
  document.head.append(style);
 
@@ -1484,20 +1408,6 @@ function addTimelineNav(){
   return btn;
  });
 
- const div=document.createElement('span');
- div.className='fw-timeline-divider';
- div.setAttribute('aria-hidden','true');
- nav.append(div);
-
- const supportBtn=document.createElement('button');
- supportBtn.type='button';
- supportBtn.className='fw-timeline-btn fw-timeline-support';
- supportBtn.setAttribute('aria-label','Dukung Pengembangan');
- supportBtn.setAttribute('title','Dukung Pengembangan');
- supportBtn.innerHTML=icons.support;
- supportBtn.addEventListener('click',triggerSupportProcedure);
- nav.append(supportBtn);
-
  document.body.append(nav);
 
  const updateActive=()=>{
@@ -1517,7 +1427,6 @@ function addTimelineNav(){
  window.addEventListener('scroll',updateActive,{passive:true});
 }
 
-addSocialShareIcons();
 addTimelineNav();
 render();
 
