@@ -1,7 +1,7 @@
 :root { --bg:#f8fafc; --card:#ffffff; --ink:#0f172a; --muted:#475569; --line:#e2e8f0; --accent:#0f172a; }
 * { box-sizing: border-box; }
 body { margin:0; font-family: system-ui, -apple-system, sans-serif; background:var(--bg); color:var(--ink); line-height:1.5; }
-.wrap { max-width: 980px; margin: 0 auto; padding: 1.25rem; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 1.25rem; }
 nav { display:flex; justify-content:space-between; align-items:center; gap:1rem; padding:.5rem 0 1.5rem; flex-wrap:wrap; }
 .brand { font-weight:700; text-decoration:none; color:var(--ink); font-size:1.15rem; }
 .nav-links { display:flex; gap:.65rem; align-items:center; flex-wrap:wrap; }
@@ -20,27 +20,86 @@ input, select { width:100%; padding:.65rem .75rem; border:1px solid var(--line);
 footer { border-top:1px solid var(--line); padding:1.5rem 0; color:var(--muted); font-size:.88rem; display:flex; justify-content:space-between; flex-wrap:wrap; gap:1rem; }
 @media (max-width: 780px) { .hero { grid-template-columns: 1fr; } }
 
-/* Menu Tab ala GitHub */
-.gh-nav { border-bottom: 1px solid var(--line); margin-bottom: 1.75rem; }
-.gh-nav-top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .5rem 0 .85rem; flex-wrap: wrap; }
-.gh-tabs { display: flex; align-items: center; gap: .25rem; overflow-x: auto; scrollbar-width: none; }
-.gh-tabs::-webkit-scrollbar { display: none; }
-.gh-tabs-dynamic { display: inline-flex; align-items: center; gap: .25rem; }
-.gh-tab {
-  position: relative;
-  display: inline-flex;
+/* Header & Sidebar Kiri + Toggle (Desktop 2 kolom, Mobile collapsible) */
+.site-header {
+  display: flex;
+  justify-content: space-between;
   align-items: center;
-  gap: .45rem;
-  padding: .65rem .9rem;
-  text-decoration: none;
-  color: var(--muted);
-  font-weight: 600;
-  font-size: .92rem;
-  white-space: nowrap;
-  border-bottom: 2px solid transparent;
+  gap: 1rem;
+  padding: .5rem 0 1.25rem;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
 }
-.gh-tab:hover { color: var(--ink); }
-.gh-tab.is-active { color: var(--ink); border-bottom-color: #f97316; }
+.sidebar-toggle { display: none; }
+
+.app-shell {
+  display: grid;
+  grid-template-columns: 245px minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+.app-main { min-width: 0; }
+
+.sidebar {
+  position: sticky;
+  top: 1rem;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: .9rem;
+}
+.sidebar-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: .65rem;
+  margin-bottom: .65rem;
+  border-bottom: 1px solid var(--line);
+  font-size: .92rem;
+}
+.sidebar-group + .sidebar-group { margin-top: .75rem; }
+.sidebar-group-btn {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .5rem;
+  background: transparent;
+  border: 0;
+  padding: .35rem .25rem;
+  font-size: .78rem;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--muted);
+  cursor: pointer;
+}
+.sidebar-group-meta { display: inline-flex; align-items: center; gap: .35rem; }
+.sidebar-group-btn[aria-expanded="false"] + .sidebar-list { display: none; }
+.sidebar-group-btn[aria-expanded="false"] .sidebar-chevron { transform: rotate(-90deg); }
+.sidebar-chevron { transition: transform .15s ease; }
+
+.sidebar-list { display: flex; flex-direction: column; gap: .2rem; margin-top: .2rem; }
+.sidebar-link {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .5rem;
+  padding: .5rem .65rem;
+  border-radius: 8px;
+  text-decoration: none;
+  color: var(--ink);
+  font-size: .9rem;
+  font-weight: 500;
+  border-left: 3px solid transparent;
+}
+.sidebar-link:hover { background: #f1f5f9; }
+.sidebar-link.is-active {
+  background: #f1f5f9;
+  font-weight: 700;
+  border-left-color: #f97316;
+}
 .gh-count {
   font-size: .75rem;
   padding: .08rem .45rem;
@@ -50,3 +109,10 @@ footer { border-top:1px solid var(--line); padding:1.5rem 0; color:var(--muted);
   color: var(--ink);
 }
 .layanan-panel[hidden] { display: none; }
+
+@media (max-width: 900px) {
+  .sidebar-toggle { display: inline-block; }
+  .app-shell { grid-template-columns: 1fr; gap: 1rem; }
+  .sidebar { position: static; display: none; }
+  .sidebar.is-open { display: block; }
+}
