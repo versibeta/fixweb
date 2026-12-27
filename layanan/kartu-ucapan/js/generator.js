@@ -803,6 +803,20 @@ function drawSenderBadge(c,{cx,cy,avatarSize,labelText,theme,photoImg,isThumb=fa
  c.restore();
 }
 
+function syncShareIcons(fmtId){
+ const box=document.querySelector('.fw-share-icons');
+ if(!box)return;
+ const isIg=fmtId.startsWith('ig-');
+ const isTt=fmtId==='tiktok';
+ const isFb=fmtId.startsWith('fb-');
+ const isWa=fmtId.startsWith('wa-');
+ box.querySelectorAll('button[data-net]').forEach(btn=>{
+  const net=btn.dataset.net;
+  const active=(net==='ig'&&isIg)||(net==='tt'&&isTt)||(net==='fb'&&isFb)||(net==='wa'&&isWa);
+  btn.dataset.active=active?'true':'false';
+ });
+}
+
 function render(){
  const fmtEl=$('format');
  const f=formats.find(x=>x[0]===(fmtEl?fmtEl.value:'ig-feed'))
@@ -862,7 +876,7 @@ function render(){
 
    let titleSize=Math.min(u*.070,ch*.055);
    ctx.font=`600 ${titleSize}px Arial`;
-   while(c.measureText('Selamat Tahun Baru').width>cw*.88&&titleSize>12){
+   while(ctx.measureText('Selamat Tahun Baru').width>cw*.88&&titleSize>12){
     titleSize--;
     ctx.font=`600 ${titleSize}px Arial`;
    }
@@ -1060,6 +1074,7 @@ function render(){
 
  const shareEl=$('share');
  if(shareEl)shareEl.textContent='Bagikan ke '+f[1];
+ syncShareIcons(f[0]);
 }
 
 const templatesEl=$('templates');
@@ -1285,6 +1300,73 @@ if(dlBtn)dlBtn.onclick=()=>{
  setStatus('Unduhan diproses.');
 };
 
+async function shareToSocial(net,label){
+ const curFmt=formats.find(f=>f[0]===(formatEl?formatEl.value:'ig-feed'))||formats[0];
+ const dataUrl=canvas.toDataURL('image/png');
+ try{
+  const blob=await new Promise(r=>canvas.toBlob(r,'image/png'));
+  if(!blob)throw Error();
+  const file=new File([blob],`fixweb-2027-${curFmt[0]}.png`,{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+   await navigator.share({files:[file],title:`Kartu Tahun Baru 2027 · ${label}`});
+   return;
+  }
+ }catch(e){
+  if(e&&e.name==='AbortError')return;
+ }
+ const a=document.createElement('a');
+ a.download=`fixweb-2027-${curFmt[0]}.png`;
+ a.href=dataUrl;
+ a.click();
+ const urls={
+  ig:'https://www.instagram.com/',
+  tt:'https://www.tiktok.com/upload',
+  fb:'https://www.facebook.com/',
+  wa:'https://api.whatsapp.com/send'
+ };
+ if(urls[net])window.open(urls[net],'_blank','noopener,noreferrer');
+ setStatus(`PNG diunduh. Unggah ke ${label}.`);
+}
+
+function addSocialShareIcons(){
+ if(!dlBtn||document.querySelector('.fw-share-icons'))return;
+
+ const style=document.createElement('style');
+ style.textContent=`
+  .fw-share-icons{display:inline-flex;align-items:center;gap:6px;margin-left:8px;vertical-align:middle}
+  .fw-share-icon-btn{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0;border:1px solid rgba(148,163,184,.35);border-radius:10px;background:rgba(15,23,42,.82);color:#e2e8f0;cursor:pointer;transition:.16s ease}
+  .fw-share-icon-btn:hover{border-color:#fbbf24;color:#fde68a;transform:translateY(-1px)}
+  .fw-share-icon-btn[data-active="true"]{border-color:#f59e0b;box-shadow:0 0 0 2px rgba(245,158,11,.25)}
+ `;
+ document.head.append(style);
+
+ const nets=[
+  {net:'ig',label:'Instagram',svg:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>'},
+  {net:'tt',label:'TikTok',svg:'<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>'},
+  {net:'fb',label:'Facebook',svg:'<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M13.5 22v-8.2h2.7l.4-3.2h-3.1V8.5c0-.9.3-1.6 1.6-1.6h1.7V4.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.1 1.5-4.1 4.2v2.4H8v3.2h2.8V22h2.7z"/></svg>'},
+  {net:'wa',label:'WhatsApp',svg:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20.5 11.9a8.5 8.5 0 0 1-12.6 7.4L3 20.7l1.5-4.7a8.5 8.5 0 1 1 16-4.1Z"/><path d="M8.7 8.8c.2-.4.4-.4.7-.4h.6c.2 0 .4.1.5.4l.7 1.7c.1.2.1.5 0 .7l-.4.5c-.1.2-.2.4 0 .6.3.5.9 1.2 1.6 1.7.7.5 1.3.7 1.6.8.2.1.4 0 .5-.2l.4-.5c.2-.2.4-.2.7-.1l1.6.8c.2.1.4.3.4.5 0 .4-.2 1-.6 1.3-.4.3-1 .5-1.7.3-.9-.2-2.1-.8-3.4-1.9-1.1-1-1.9-2.1-2.3-3.1-.3-.8-.1-1.5.2-1.9Z"/></svg>'}
+ ];
+
+ const wrap=document.createElement('span');
+ wrap.className='fw-share-icons';
+ wrap.setAttribute('role','group');
+ wrap.setAttribute('aria-label','Bagikan ke media sosial');
+
+ nets.forEach(item=>{
+  const b=document.createElement('button');
+  b.type='button';
+  b.className='fw-share-icon-btn';
+  b.dataset.net=item.net;
+  b.setAttribute('aria-label','Bagikan ke '+item.label);
+  b.setAttribute('title','Bagikan ke '+item.label);
+  b.innerHTML=item.svg;
+  b.addEventListener('click',()=>shareToSocial(item.net,item.label));
+  wrap.append(b);
+ });
+
+ dlBtn.insertAdjacentElement('afterend',wrap);
+}
+
 const shareBtn=$('share');
 
 if(shareBtn)shareBtn.onclick=async()=>{
@@ -1339,22 +1421,19 @@ function addTimelineNav(){
 
  const style=document.createElement('style');
  style.textContent=`
-  .fw-timeline-nav{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:50;display:inline-flex;gap:4px;align-items:center;height:38px;padding:3px;background:rgba(15,23,42,.82);backdrop-filter:blur(10px);border:1px solid rgba(148,163,184,.28);border-radius:999px;box-shadow:0 8px 22px rgba(0,0,0,.28);white-space:nowrap;flex-wrap:nowrap}
+  .fw-timeline-nav{position:fixed;right:12px;top:50%;transform:translateY(-50%);z-index:50;display:inline-flex;flex-direction:column;gap:4px;align-items:center;padding:4px;background:rgba(15,23,42,.82);backdrop-filter:blur(10px);border:1px solid rgba(148,163,184,.28);border-radius:999px;box-shadow:0 8px 22px rgba(0,0,0,.28);white-space:nowrap}
   .fw-timeline-btn{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border:0;border-radius:999px;background:transparent;color:#e2e8f0;cursor:pointer;transition:.16s ease;flex:none}
   .fw-timeline-btn:hover{background:rgba(255,255,255,.12);color:#fde68a}
   .fw-timeline-btn[aria-current="step"]{background:linear-gradient(135deg,#f59e0b,#d97706);color:#0f172a}
  `;
  document.head.append(style);
 
- const bodyPad=parseFloat(getComputedStyle(document.body).paddingTop)||0;
- if(bodyPad<54)document.body.style.paddingTop='54px';
-
  const nav=document.createElement('nav');
  nav.className='fw-timeline-nav';
  nav.setAttribute('aria-label','Alur pembuatan kartu');
 
  const buttons=steps.map((s,idx)=>{
-  s.el.style.scrollMarginTop='60px';
+  s.el.style.scrollMarginTop='24px';
 
   const btn=document.createElement('button');
   btn.type='button';
@@ -1377,7 +1456,7 @@ function addTimelineNav(){
  document.body.append(nav);
 
  const updateActive=()=>{
-  const offset=120;
+  const offset=140;
   let activeIdx=0;
   steps.forEach((s,idx)=>{
    const top=s.el.getBoundingClientRect().top;
@@ -1393,6 +1472,7 @@ function addTimelineNav(){
  window.addEventListener('scroll',updateActive,{passive:true});
 }
 
+addSocialShareIcons();
 addTimelineNav();
 render();
 
