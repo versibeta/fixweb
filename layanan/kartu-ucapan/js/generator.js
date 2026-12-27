@@ -613,7 +613,6 @@ function festiveBackground(c,w,h,t){
   }
  });
 
- // Siluet kota malam + Monas sederhana di bagian bawah
  const baseY=h*.80;
  const bld=[[0,.15,.11],[.11,.10,.08],[.20,.14,.14],[.33,.11,.09],[.44,.13,.12],[.57,.10,.08],[.67,.13,.13],[.79,.11,.09]];
  c.globalAlpha=.56;
@@ -631,7 +630,6 @@ function festiveBackground(c,w,h,t){
  c.arc(mx,baseY-mh-mw*.5,mw*.65,0,Math.PI*2);
  c.fill();
 
- // Pita cahaya emas melengkung di bawah
  const ribbon=c.createLinearGradient(0,h*.78,w,h);
  ribbon.addColorStop(0,'rgba(251,191,36,.08)');
  ribbon.addColorStop(.35,'rgba(254,240,138,.62)');
@@ -864,7 +862,7 @@ function render(){
 
    let titleSize=Math.min(u*.070,ch*.055);
    ctx.font=`600 ${titleSize}px Arial`;
-   while(ctx.measureText('Selamat Tahun Baru').width>cw*.88&&titleSize>12){
+   while(c.measureText('Selamat Tahun Baru').width>cw*.88&&titleSize>12){
     titleSize--;
     ctx.font=`600 ${titleSize}px Arial`;
    }
@@ -1312,6 +1310,82 @@ if(shareBtn)shareBtn.onclick=async()=>{
  }
 };
 
+function addTimelineNav(){
+ if(document.querySelector('.fw-timeline-nav'))return;
+
+ const tplTarget=document.querySelector('#step-template,#templates,[data-step="template"]')
+  ||($('templates')?$('templates').closest('section,article,.card,.panel,.box')||$('templates'):null);
+
+ const persInput=$('sender')||$('recipient')||$('message')||$('format');
+ const persTarget=document.querySelector('#step-personalize,[data-step="personalize"]')
+  ||(persInput?persInput.closest('section,article,.card,.panel,.box')||persInput.parentElement:null);
+
+ const prevTarget=document.querySelector('#step-preview,[data-step="preview"]')
+  ||(canvas?canvas.closest('section,article,.card,.panel,.box')||canvas:null);
+
+ const steps=[
+  {key:'template',label:'Pilih template',el:tplTarget},
+  {key:'personalize',label:'Personalisasi',el:persTarget},
+  {key:'preview',label:'Pratinjau',el:prevTarget}
+ ].filter(s=>s.el);
+
+ if(!steps.length)return;
+
+ const style=document.createElement('style');
+ style.textContent=`
+  .fw-timeline-nav{position:sticky;top:0;z-index:30;display:flex;gap:8px;align-items:center;overflow-x:auto;padding:10px 12px;margin:0 0 16px;background:rgba(15,23,42,.92);backdrop-filter:blur(8px);border:1px solid rgba(148,163,184,.28);border-radius:12px}
+  .fw-timeline-btn{flex:1 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:8px 12px;border:1px solid rgba(148,163,184,.35);border-radius:999px;background:rgba(30,41,59,.75);color:#e2e8f0;font:600 13px/1.2 Arial,sans-serif;cursor:pointer;white-space:nowrap;transition:.18s ease}
+  .fw-timeline-btn:hover{border-color:#fbbf24;color:#fff}
+  .fw-timeline-btn[aria-current="step"]{background:linear-gradient(135deg,#f59e0b,#d97706);border-color:#fde68a;color:#0f172a}
+  .fw-timeline-num{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.14);font-size:11px;font-weight:700}
+  .fw-timeline-btn[aria-current="step"] .fw-timeline-num{background:rgba(15,23,42,.18)}
+ `;
+ document.head.append(style);
+
+ const nav=document.createElement('nav');
+ nav.className='fw-timeline-nav';
+ nav.setAttribute('aria-label','Alur pembuatan kartu');
+
+ const buttons=steps.map((s,idx)=>{
+  s.el.style.scrollMarginTop='72px';
+
+  const btn=document.createElement('button');
+  btn.type='button';
+  btn.className='fw-timeline-btn';
+  btn.innerHTML=`<span class="fw-timeline-num">${idx+1}</span><span>${s.label}</span>`;
+  if(idx===0)btn.setAttribute('aria-current','step');
+
+  btn.addEventListener('click',()=>{
+   s.el.scrollIntoView({behavior:'smooth',block:'start'});
+   buttons.forEach(b=>b.setAttribute('aria-current','false'));
+   btn.setAttribute('aria-current','step');
+  });
+
+  nav.append(btn);
+  return btn;
+ });
+
+ const host=(tplTarget&&tplTarget.parentElement)||canvas.parentElement||document.body;
+ host.insertBefore(nav,host.firstChild);
+
+ const updateActive=()=>{
+  const offset=140;
+  let activeIdx=0;
+  steps.forEach((s,idx)=>{
+   const top=s.el.getBoundingClientRect().top;
+   if(top<=offset)activeIdx=idx;
+  });
+  buttons.forEach((b,idx)=>b.setAttribute('aria-current',idx===activeIdx?'step':'false'));
+ };
+
+ if('IntersectionObserver' in window){
+  const io=new IntersectionObserver(updateActive,{rootMargin:'-15% 0px -65% 0px',threshold:0});
+  steps.forEach(s=>io.observe(s.el));
+ }
+ window.addEventListener('scroll',updateActive,{passive:true});
+}
+
+addTimelineNav();
 render();
 
 })();
