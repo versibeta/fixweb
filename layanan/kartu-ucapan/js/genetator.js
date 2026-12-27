@@ -190,7 +190,7 @@ function addWallpaperPicker(){
  const wrap=document.createElement('div');wrap.className='wallpaper-control';wrap.innerHTML='<label>Background gambar (opsional)</label><details class="wallpaper-picker"><summary><canvas width="52" height="38" aria-hidden="true"></canvas><span class="wallpaper-current">Tanpa gambar</span><span class="wallpaper-chevron">▾</span></summary><div class="wallpaper-options" role="listbox" aria-label="Pilih background gambar"></div></details><p class="wallpaper-help">Pilih gambar dekorasi; warna dasar kartu tetap mengikuti tema di atas.</p>';
  const style=document.createElement('style');style.textContent='.wallpaper-control{margin-top:16px}.wallpaper-picker{position:relative}.wallpaper-picker summary{display:flex;align-items:center;gap:10px;list-style:none;cursor:pointer;border:1px solid #526176;border-radius:10px;padding:7px 10px;background:#f8fafc;color:#172033}.wallpaper-picker summary::-webkit-details-marker{display:none}.wallpaper-picker summary canvas,.wallpaper-options canvas{width:60px;height:44px;object-fit:cover;border-radius:6px;flex:none;border:1px solid #64748b}.wallpaper-current{flex:1}.wallpaper-chevron{opacity:.75}.wallpaper-options{position:absolute;z-index:20;top:calc(100% + 5px);left:0;right:0;max-height:270px;overflow:auto;padding:6px;background:#ffffff;color:#172033;border:1px solid #94a3b8;border-radius:10px;box-shadow:0 12px 30px #0008}.wallpaper-option{display:flex;align-items:center;gap:10px;width:100%;padding:6px;border:0;border-radius:7px;background:transparent;color:#172033;text-align:left;font:inherit;cursor:pointer}.wallpaper-option:hover,.wallpaper-option[aria-selected=true]{background:#e2e8f0;color:#172033}.wallpaper-help{font-size:.82rem;opacity:.75;margin:6px 0 0}';document.head.append(style);
  const details=wrap.querySelector('details'),summary=wrap.querySelector('summary'),thumb=summary.querySelector('canvas'),current=wrap.querySelector('.wallpaper-current'),list=wrap.querySelector('.wallpaper-options');
- function preview(cv,id){const c=cv.getContext('2d');const grad=c.createLinearGradient(0,0,cv.width,cv.height);grad.addColorStop(0,'#17365b');grad.addColorStop(1,'#081629');c.fillStyle=grad;c.fillRect(0,0,cv.width,cv.height);paintWallpaper(c,cv.width,cv.height,id,'#e7c77b',true)}
+ function preview(cv,id){const c=cv.getContext('2d');const grad=c.createLinearGradient(0,0,cv.width,cv.height);grad.addColorStop(0,'#17365b');grad.addColorStop(1,'#081629');c.fillStyle=grad;c.fillRect(0,0,cv.width,cv.height);try{paintWallpaper(c,cv.width,cv.height,id,'#e7c77b',true)}catch(_){}}
  wallpapers.forEach(([id,name])=>{const b=document.createElement('button');b.type='button';b.className='wallpaper-option';b.setAttribute('role','option');b.setAttribute('aria-selected',String(id===wallpaper));const cv=document.createElement('canvas');cv.width=104;cv.height=76;preview(cv,id);const span=document.createElement('span');span.textContent=name;b.append(cv,span);b.addEventListener('click',()=>{wallpaper=id;current.textContent=name;preview(thumb,id);list.querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',String(x===b)));details.open=false;render()});list.append(b)});
  preview(thumb,'none');formatGrid.insertAdjacentElement('afterend',wrap);
 }
@@ -329,7 +329,7 @@ function render(){
  const f=formats.find(x=>x[0]===(fmtEl?fmtEl.value:'ig-story'))||formats.find(x=>x[0]==='ig-story')||formats[0];
  const [,,w,h]=f;
  canvas.width=w;canvas.height=h;
- const c=canvas.getContext('2d'),t=themes[selected],u=Math.min(w,h),accent=t[3];
+ const c=canvas.getContext('2d'),t=themes[selected]||themes[0],u=Math.min(w,h),accent=t[3];
  art(c,w,h,t);
  if(t[4]==='formal'){
   const white='#f7f9fc',soft='#d5deea',line='#8190a6';
@@ -352,7 +352,6 @@ function render(){
   let titleSize=Math.min(u*.070,h*.055);c.font=`600 ${titleSize}px Arial`;
   while(c.measureText('Selamat Tahun Baru').width>w*.88&&titleSize>12){titleSize--;c.font=`600 ${titleSize}px Arial`}
   drawGoldHeadline(c,'Selamat Tahun Baru',w/2,h*.288,w*.89,titleSize,accent,true);
-  // 2027 naik sedikit mendekati "Selamat Tahun Baru"
   const yearSize=Math.min(u*.112,h*.088);
   drawGoldHeadline(c,'2027',w/2,h*.352,w*.82,yearSize,accent,true);
   c.save();
@@ -363,14 +362,12 @@ function render(){
   c.strokeStyle=streakGrad;c.lineWidth=Math.max(1.5,u*.0032);
   c.beginPath();c.moveTo(w*.22,h*.395);c.quadraticCurveTo(w*.5,h*.385,w*.78,h*.395);c.stroke();
   c.restore();
-  // Kalimat "Semoga..." naik sedikit mendekati garis di bawah 2027
   const msgTop=h*.425,msgBottom=h*.715,maxW=w*.80;let msgSize=Math.min(u*.050,h*.040),lines=[];
   do{c.font=`400 ${msgSize}px Arial`;lines=wrap(c,msg,maxW);if(lines.length*msgSize*1.48<=msgBottom-msgTop)break;msgSize-=1}while(msgSize>12);
   c.font=`400 ${msgSize}px Arial`;c.fillStyle=soft;c.textAlign='center';c.textBaseline='middle';
   const lineH=msgSize*1.48,totalH=lines.length*lineH,bodyY=msgTop+Math.max(0,(msgBottom-msgTop-totalH)/2)+lineH/2;
   lines.forEach((ln,i)=>c.fillText(ln,w/2,bodyY+i*lineH,maxW));
   c.strokeStyle=line;c.lineWidth=Math.max(2,u*.0025);c.beginPath();c.moveTo(padX,h*.778);c.lineTo(w-padX,h*.778);c.stroke();
-  // Badge pengirim di tengah & dinaikkan sedikit agar tidak mepet bottom
   const avatar=Math.min(u*.195,h*.142,w*.245),ay=h*.858;
   const senderLabel=(sender||'NAMA PENGIRIM').toUpperCase();
   drawSenderBadge(c,{cx:w/2,cy:ay,avatarSize:avatar,labelText:senderLabel,theme:t,photoImg:photo,isThumb:false});
@@ -388,9 +385,12 @@ const templatesEl=$('templates');
 if(templatesEl){
  themes.forEach((t,i)=>{
   const b=document.createElement('button');b.type='button';b.className='template';b.setAttribute('aria-pressed',String(i===0));
-  const c=document.createElement('canvas');c.width=360;c.height=360;const ctx=c.getContext('2d');art(ctx,360,360,t);
-  if(t[4]==='formal'){formalBackground(ctx,360,360,t);ctx.fillStyle='#d5deea';ctx.textAlign='center';ctx.font='12px Arial';ctx.fillText('Kepada:',180,43);ctx.fillStyle='#f7f9fc';ctx.font='bold 17px Arial';ctx.fillText('NAMA PENERIMA',180,67);ctx.strokeStyle='#8190a6';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(18,91);ctx.lineTo(342,91);ctx.stroke();drawGoldHeadline(ctx,'Selamat Tahun Baru',180,122,320,22,t[3],true);drawGoldHeadline(ctx,'2027',180,154,300,34,t[3],true);ctx.fillStyle='#d5deea';ctx.font='13px Arial';ctx.fillText('Isi ucapan yang mudah dibaca',180,214);ctx.beginPath();ctx.moveTo(18,275);ctx.lineTo(342,275);ctx.stroke();drawSenderBadge(ctx,{cx:180,cy:314,avatarSize:52,labelText:'NAMA PENGIRIM',theme:t,photoImg:null,isThumb:true})}
-  else{text(ctx,'HAPPY NEW YEAR',180,130,300,22,t[3],'Georgia');text(ctx,'2027',180,192,300,64,t[3],'Georgia')}
+  const c=document.createElement('canvas');c.width=360;c.height=360;const ctx=c.getContext('2d');
+  try{
+   art(ctx,360,360,t);
+   if(t[4]==='formal'){formalBackground(ctx,360,360,t);ctx.fillStyle='#d5deea';ctx.textAlign='center';ctx.font='12px Arial';ctx.fillText('Kepada:',180,43);ctx.fillStyle='#f7f9fc';ctx.font='bold 17px Arial';ctx.fillText('NAMA PENERIMA',180,67);ctx.strokeStyle='#8190a6';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(18,91);ctx.lineTo(342,91);ctx.stroke();drawGoldHeadline(ctx,'Selamat Tahun Baru',180,122,320,22,t[3],true);drawGoldHeadline(ctx,'2027',180,154,300,34,t[3],true);ctx.fillStyle='#d5deea';ctx.font='13px Arial';ctx.fillText('Isi ucapan yang mudah dibaca',180,214);ctx.beginPath();ctx.moveTo(18,275);ctx.lineTo(342,275);ctx.stroke();drawSenderBadge(ctx,{cx:180,cy:314,avatarSize:52,labelText:'NAMA PENGIRIM',theme:t,photoImg:null,isThumb:true})}
+   else{text(ctx,'HAPPY NEW YEAR',180,130,300,22,t[3],'Georgia');text(ctx,'2027',180,192,300,64,t[3],'Georgia')}
+  }catch(_){}
   b.append(c,document.createTextNode(t[0]));
   b.onclick=()=>{selected=i;document.querySelectorAll('.template').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));render()};
   templatesEl.append(b);
@@ -427,7 +427,7 @@ function bindSenderDefault(el,defaultVal){
 const formatEl=$('format');
 if(formatEl){
  formats.forEach(f=>{const o=document.createElement('option');o.value=f[0];o.textContent=`${f[1]} (${f[2]} × ${f[3]})`;formatEl.append(o)});
- formatEl.value='ig-story';
+ if(formats.some(f=>f[0]==='ig-story'))formatEl.value='ig-story';
 }
 const senderEl=$('sender');
 bindSenderDefault(senderEl,(senderEl&&senderEl.value.trim())||'Keluarga Besar');
@@ -439,7 +439,7 @@ const clearBtn=$('clear');if(clearBtn)clearBtn.onclick=clear;
 const photoInput=$('photo');
 if(photoInput)photoInput.onchange=()=>{const f=photoInput.files[0];if(!f)return;const v=++version;const url=URL.createObjectURL(f),img=new Image();img.onload=()=>{if(v===version){photo=img;render()}URL.revokeObjectURL(url)};img.onerror=()=>{URL.revokeObjectURL(url);setStatus('Foto tidak dapat dibaca.')};img.src=url};
 const resetBtn=$('reset');
-if(resetBtn)resetBtn.onclick=()=>{if($('sender')){$('sender').value='Keluarga Besar';$('sender').style.color='#94a3b8';}if($('recipient'))$('recipient').value='';if($('message'))$('message').value='Semoga tahun 2027 membawa kesehatan, kebahagiaan, dan kesuksesan untuk kita semua.';if(formatEl)formatEl.value='ig-story';clear();const firstTpl=document.querySelector('.template');if(firstTpl)firstTpl.click();setStatus('Form direset.')};
+if(resetBtn)resetBtn.onclick=()=>{if($('sender')){$('sender').value='Keluarga Besar';$('sender').style.color='#94a3b8';}if($('recipient'))$('recipient').value='';if($('message'))$('message').value='Semoga tahun 2027 membawa kesehatan, kebahagiaan, dan kesuksesan untuk kita semua.';if(formatEl&&formats.some(f=>f[0]==='ig-story'))formatEl.value='ig-story';clear();const firstTpl=document.querySelector('.template');if(firstTpl)firstTpl.click();setStatus('Form direset.')};
 const dlBtn=$('download');
 if(dlBtn)dlBtn.onclick=()=>{const a=document.createElement('a');const curFmt=formats.find(f=>f[0]===(formatEl?formatEl.value:'ig-story'))||formats[0];a.download=`fixweb-2027-${curFmt[0]}.png`;a.href=canvas.toDataURL('image/png');a.click();setStatus('Unduhan diproses.')};
 const shareBtn=$('share');
