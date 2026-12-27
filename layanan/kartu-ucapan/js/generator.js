@@ -126,6 +126,28 @@ function mixColor(a,b,k){
  return '#'+x.map((v,i)=>Math.round(v+(y[i]-v)*k).toString(16).padStart(2,'0')).join('');
 }
 
+function drawGoldHeadline(c,label,x,y,maxW,fontSize,accent,italic=false){
+ c.save();
+ c.textAlign='center';
+ c.textBaseline='middle';
+ const stylePrefix=italic?'italic ':'';
+ c.font=`${stylePrefix}700 ${fontSize}px Arial`;
+ const grad=c.createLinearGradient(0,y-fontSize*.58,0,y+fontSize*.58);
+ grad.addColorStop(0,'#fff3b0');
+ grad.addColorStop(.32,'#f6c959');
+ grad.addColorStop(.68,mixColor('#d99b26',accent,.28));
+ grad.addColorStop(1,'#fff0a8');
+ c.shadowColor='rgba(0,0,0,.55)';
+ c.shadowBlur=Math.max(4,fontSize*.16);
+ c.shadowOffsetY=Math.max(2,fontSize*.06);
+ c.strokeStyle='rgba(28,16,6,.68)';
+ c.lineWidth=Math.max(1.5,fontSize*.042);
+ c.strokeText(label,x,y,maxW);
+ c.fillStyle=grad;
+ c.fillText(label,x,y,maxW);
+ c.restore();
+}
+
 function roundRectPath(c,x,y,w,h,r){
  const rad=Math.max(0,Math.min(r,w/2,h/2));
  c.beginPath();
@@ -226,10 +248,19 @@ function render(){
   while(rec&&c.measureText(rec.toUpperCase()).width>w*.86&&recSize>12){recSize--;c.font=`700 ${recSize}px Arial`}
   c.fillStyle=white;if(rec)c.fillText(rec.toUpperCase(),w/2,h*.158,w*.88);
   c.strokeStyle=line;c.lineWidth=Math.max(2,u*.0025);c.beginPath();c.moveTo(padX,h*.215);c.lineTo(w-padX,h*.215);c.stroke();
-  let titleSize=Math.min(u*.070,h*.055);c.fillStyle=white;c.font=`600 ${titleSize}px Arial`;
+  let titleSize=Math.min(u*.070,h*.055);c.font=`600 ${titleSize}px Arial`;
   while(c.measureText('Selamat Tahun Baru').width>w*.88&&titleSize>12){titleSize--;c.font=`600 ${titleSize}px Arial`}
-  c.fillText('Selamat Tahun Baru',w/2,h*.305,w*.89);
-  const yearSize=Math.min(u*.112,h*.088);c.font=`700 ${yearSize}px Arial`;c.fillText('2027',w/2,h*.405,w*.82);
+  drawGoldHeadline(c,'Selamat Tahun Baru',w/2,h*.305,w*.89,titleSize,accent,true);
+  const yearSize=Math.min(u*.112,h*.088);
+  drawGoldHeadline(c,'2027',w/2,h*.405,w*.82,yearSize,accent,true);
+  c.save();
+  const streakGrad=c.createLinearGradient(w*.22,h*.452,w*.78,h*.452);
+  streakGrad.addColorStop(0,'rgba(255,243,176,0)');
+  streakGrad.addColorStop(.5,'rgba(255,243,176,.85)');
+  streakGrad.addColorStop(1,'rgba(255,243,176,0)');
+  c.strokeStyle=streakGrad;c.lineWidth=Math.max(1.5,u*.0032);
+  c.beginPath();c.moveTo(w*.22,h*.452);c.quadraticCurveTo(w*.5,h*.442,w*.78,h*.452);c.stroke();
+  c.restore();
   const msgTop=h*.485,msgBottom=h*.715,maxW=w*.80;let msgSize=Math.min(u*.050,h*.040),lines=[];
   do{c.font=`400 ${msgSize}px Arial`;lines=wrap(c,msg,maxW);if(lines.length*msgSize*1.48<=msgBottom-msgTop)break;msgSize-=1}while(msgSize>12);
   c.font=`400 ${msgSize}px Arial`;c.fillStyle=soft;c.textAlign='center';c.textBaseline='middle';
@@ -254,7 +285,7 @@ if(templatesEl){
  themes.forEach((t,i)=>{
   const b=document.createElement('button');b.type='button';b.className='template';b.setAttribute('aria-pressed',String(i===0));
   const c=document.createElement('canvas');c.width=360;c.height=360;const ctx=c.getContext('2d');art(ctx,360,360,t);
-  if(t[4]==='formal'){formalBackground(ctx,360,360,t);ctx.fillStyle='#d5deea';ctx.textAlign='center';ctx.font='12px Arial';ctx.fillText('Kepada:',180,43);ctx.fillStyle='#f7f9fc';ctx.font='bold 17px Arial';ctx.fillText('NAMA PENERIMA',180,67);ctx.strokeStyle='#8190a6';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(18,91);ctx.lineTo(342,91);ctx.stroke();ctx.font='600 22px Arial';ctx.fillText('Selamat Tahun Baru',180,130);ctx.font='bold 34px Arial';ctx.fillText('2027',180,170);ctx.fillStyle='#d5deea';ctx.font='13px Arial';ctx.fillText('Isi ucapan yang mudah dibaca',180,220);ctx.beginPath();ctx.moveTo(18,275);ctx.lineTo(342,275);ctx.stroke();drawSenderBadge(ctx,{cx:180,cy:316,avatarSize:52,labelText:'NAMA PENGIRIM',theme:t,photoImg:null,isThumb:true})}
+  if(t[4]==='formal'){formalBackground(ctx,360,360,t);ctx.fillStyle='#d5deea';ctx.textAlign='center';ctx.font='12px Arial';ctx.fillText('Kepada:',180,43);ctx.fillStyle='#f7f9fc';ctx.font='bold 17px Arial';ctx.fillText('NAMA PENERIMA',180,67);ctx.strokeStyle='#8190a6';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(18,91);ctx.lineTo(342,91);ctx.stroke();drawGoldHeadline(ctx,'Selamat Tahun Baru',180,130,320,22,t[3],true);drawGoldHeadline(ctx,'2027',180,170,300,34,t[3],true);ctx.fillStyle='#d5deea';ctx.font='13px Arial';ctx.fillText('Isi ucapan yang mudah dibaca',180,220);ctx.beginPath();ctx.moveTo(18,275);ctx.lineTo(342,275);ctx.stroke();drawSenderBadge(ctx,{cx:180,cy:316,avatarSize:52,labelText:'NAMA PENGIRIM',theme:t,photoImg:null,isThumb:true})}
   else{text(ctx,'HAPPY NEW YEAR',180,130,300,22,t[3],'Georgia');text(ctx,'2027',180,200,300,64,t[3],'Georgia')}
   b.append(c,document.createTextNode(t[0]));
   b.onclick=()=>{selected=i;document.querySelectorAll('.template').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));render()};
