@@ -60,8 +60,13 @@
     const calc = hitung();
     const lines = [
       "Halo fixweb.id, saya mau order paket perbaikan 1 masalah.",
-      `Nama/Toko: ${(namaEl?.value \vert{}\vert{} "-").trim()}`, `Paket: ${paketEl?.value || "-"}`,
-      `Hasil Kalkulator: Harga Rp ${fmtNum(calc.harga)} | Modal Rp ${fmtNum(calc.modal)} \vert{} Fee${calc.feePct}% (Rp ${fmtNum(calc.feeRp)}) \vert{} Laba Rp${fmtNum(calc.laba)} (${calc.margin}\%)`, ];  const catatan = (catatanEl?.value \vert{}\vert{} "").trim(); if (catatan) lines.push(`URL & Masalah: ${catatan}`);
+      `Nama/Toko: ${(namaEl?.value || "-").trim()}`,
+      `Paket: ${paketEl?.value || "-"}`,
+      `Hasil Kalkulator: Harga Rp ${fmtNum(calc.harga)} | Modal Rp ${fmtNum(calc.modal)} | Fee ${calc.feePct}% (Rp ${fmtNum(calc.feeRp)}) | Laba Rp ${fmtNum(calc.laba)} (${calc.margin}%)`,
+    ];
+
+    const catatan = (catatanEl?.value || "").trim();
+    if (catatan) lines.push(`URL & Masalah: ${catatan}`);
     lines.push("Konfirmasi: Saya setuju scope 1 masalah & aturan DP/revisi fixweb.id.");
 
     const cleanNum = String(WA_NUMBER).replace(/\D/g, "");
@@ -100,41 +105,283 @@
     return el;
   }
 
-  function applySearchFilter() {
-    const q = searchQuery.trim().toLowerCase();
+  function ensureSearchCountEl() {
+    if (!layananHost) return null;
+    let el = document.getElementById("search-result-count");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "search-result-count";
+      el.style.display = "flex";
+      el.style.justifyContent = "space-between";
+      el.style.alignItems = "center";
+      el.style.gap = ".75rem";
+      el.style.flexWrap = "wrap";
+      el.style.marginBottom = "1rem";
+      el.hidden = true;
+      layananHost.prepend(el);
+    }
+    return el;
+  }
 
+  function syncSidebarSearchCounts(matchedLinksTotal, hasQuery) {
+    const total = manifestItems.length;
+    const label = hasQuery ? `${matchedLinksTotal}/${total}` : String(total);
+    const countAll = document.getElementById("gh-count-all");
+    const countSidebarAll = document.getElementById("gh-count-sidebar-all");
+    if (countAll) countAll.textContent = label;
+    if (countSidebarAll) countSidebarAll.textContent = label;
+  }
+
+  function applySearchFilter() {
+    const trimmedQuery = searchQuery.trim();
+    const q = trimmedQuery.toLowerCase();
+    const hasQuery = Boolean(q);
+
+    let matchedLinksTotal = 0;
     document.querySelectorAll("#sidebar-dynamic-groups .sidebar-link").forEach((link) => {
       const text = (link.textContent || "").toLowerCase();
       const tab = (link.getAttribute("data-tab") || "").toLowerCase();
-      const match = !q || text.includes(q) || tab.includes(q);
+      const match = !hasQuery || text.includes(q) || tab.includes(q);
       link.hidden = !match;
+      if (match) matchedLinksTotal += 1;
     });
 
     let visibleGroups = 0;
     document.querySelectorAll("#sidebar-dynamic-groups .sidebar-group").forEach((groupEl) => {
       const visibleLinks = groupEl.querySelectorAll(".sidebar-link:not([hidden])").length;
-      const hide = q ? visibleLinks === 0 : false;
+      const hide = hasQuery ? visibleLinks === 0 : false;
       groupEl.hidden = hide;
       if (!hide) visibleGroups += 1;
     });
 
     const panels = layananHost?.querySelectorAll(".layanan-panel") || [];
     let visiblePanels = 0;
+    let totalMatchedPanels = 0;
     panels.forEach((panel) => {
-      if (panel.hidden && activeFilter !== "all" && activeFilter !== "tools") return;
       const slug = (panel.getAttribute("data-slug") || "").toLowerCase();
       const group = (panel.getAttribute("data-group") || "").toLowerCase();
       const text = (panel.textContent || "").toLowerCase();
-      const match = !q || slug.includes(q) || group.includes(q) || text.includes(q);
+      const match = !hasQuery || slug.includes(q) || group.includes(q) || text.includes(q);
+      if (match) totalMatchedPanels += 1;
+
+      if (panel.hidden && activeFilter !== "all" && activeFilter !== "tools") return;
       panel.style.display = match ? "" : "none";
       if (match && !panel.hidden) visiblePanels += 1;
     });
 
+    syncSidebarSearchCounts(hasQuery ? matchedLinksTotal : manifestItems.length, hasQuery);
+
+    const countEl = ensureSearchCountEl();
+    if (countEl) {
+      countEl.hidden = !hasQuery;
+      if (hasQuery) {
+        countEl.innerHTML = `
+          <span class="badge">Hasil pencarian: <strong>${totalMatchedPanels}</strong> dari ${manifestItems.length} layanan</span>
+          <span class="muted" style="margin:0; font-size:.86rem;">Kata kunci: "${escapeHtml(trimmedQuery)}"</span>
+        `;
+      }
+    }
+
     const emptyEl = ensureSearchEmptyEl();
     if (emptyEl) {
-      const noMatch = Boolean(q) && visiblePanels === 0 && visibleGroups === 0;
+      const noMatch = hasQuery && visiblePanels === 0 && visibleGroups === 0;
       emptyEl.hidden = !noMatch;
       if (noMatch) {
         emptyEl.innerHTML = `
           <h2 style="margin:0 0 .35rem;">Tidak ada layanan yang cocok</h2>
-          <p class="muted" style="margin:0 0 .8
+          <p class="muted" style="margin:0 0 .85rem;">
+            Pencarian untuk <strong>${escapeHtml(trimmedQuery)}</strong> tidak menemukan layanan aktif.
+          </p>
+          <button type="button" class="btn btn-sm" id="search-empty-reset">Reset Pencarian</button>
+        `;
+      }
+    }
+  }
+
+  function setActiveTab(tabKey, shouldScroll) {
+    activeFilter = tabKey || "all";
+
+    document.querySelectorAll(".sidebar-link").forEach((link) => {
+      link.classList.toggle("is-active", link.getAttribute("data-tab") === activeFilter);
+    });
+
+    if (toolsSection) {
+      toolsSection.style.display = "block";
+    }
+
+    const panels = layananHost?.querySelectorAll(".layanan-panel") || [];
+    panels.forEach((panel) => {
+      const slug = panel.getAttribute("data-slug");
+      const group = panel.getAttribute("data-group");
+      const show =
+        activeFilter === "all" ||
+        activeFilter === "tools" ||
+        slug === activeFilter ||
+        group === activeFilter;
+      panel.hidden = !show;
+      if (show) panel.style.display = "";
+    });
+
+    applySearchFilter();
+
+    const sidebar = document.getElementById("sidebar-layanan");
+    const toggleBtn = document.querySelector(".sidebar-toggle");
+    if (sidebar && window.innerWidth <= 900) {
+      sidebar.classList.remove("is-open");
+      toggleBtn?.setAttribute("aria-expanded", "false");
+    }
+
+    if (shouldScroll) {
+      const target = activeFilter === "tools" ? toolsSection : layananHost;
+      target?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
+  function groupManifestItems(items) {
+    const map = new Map();
+    items.forEach((item) => {
+      const groupName = String(item.group || "Lainnya").trim() || "Lainnya";
+      if (!map.has(groupName)) map.set(groupName, []);
+      map.get(groupName).push(item);
+    });
+    return map;
+  }
+
+  function syncSidebarGroups() {
+    const total = manifestItems.length;
+    const countAll = document.getElementById("gh-count-all");
+    const countSidebarAll = document.getElementById("gh-count-sidebar-all");
+    const dynamicGroupsEl = document.getElementById("sidebar-dynamic-groups");
+
+    if (countAll) countAll.textContent = String(total);
+    if (countSidebarAll) countSidebarAll.textContent = String(total);
+    if (!dynamicGroupsEl) return;
+
+    const grouped = groupManifestItems(manifestItems);
+    const html = [];
+
+    grouped.forEach((items, groupName) => {
+      const safeGroup = escapeHtml(groupName);
+      const linksHtml = items
+        .map((item) => {
+          const slug = escapeHtml(item.slug || "");
+          const label = escapeHtml(item.tabLabel || item.fallbackTitle || item.slug || "Layanan");
+          return `<a class="sidebar-link" href="#layanan-${slug}" data-tab="${slug}">
+            <span>${label}</span>
+          </a>`;
+        })
+        .join("");
+
+      html.push(`<div class="sidebar-group">
+        <button type="button" class="sidebar-group-btn" aria-expanded="true" data-group-toggle>
+          <span>${safeGroup}</span>
+          <span class="sidebar-group-meta">
+            <span class="gh-count">${items.length}</span>
+            <span class="sidebar-chevron" aria-hidden="true">▾</span>
+          </span>
+        </button>
+        <div class="sidebar-list">${linksHtml}</div>
+      </div>`);
+    });
+
+    dynamicGroupsEl.innerHTML = html.join("\n");
+    setActiveTab(activeFilter, false);
+  }
+
+  async function muatMenu() {
+    if (!menuSlot) return;
+    const menuUrl = menuSlot.getAttribute("data-menu") || "/partials/menu.html";
+    try {
+      const res = await fetch(menuUrl, { cache: "no-store" });
+      if (!res.ok) throw new Error("Menu HTTP " + res.status);
+      const html = await res.text();
+
+      const temp = document.createElement("div");
+      temp.innerHTML = html;
+
+      const headerEl = temp.querySelector("header.site-header");
+      const sidebarMount = document.getElementById("sidebar-mount");
+
+      if (headerEl) {
+        menuSlot.replaceChildren(headerEl);
+        headerEl.remove();
+      } else {
+        menuSlot.innerHTML = html;
+      }
+
+      const restNodes = [...temp.childNodes].filter(
+        (n) => !(n.nodeType === Node.TEXT_NODE && !n.textContent.trim())
+      );
+      if (restNodes.length && sidebarMount) {
+        sidebarMount.replaceChildren(...restNodes);
+      }
+
+      syncSidebarGroups();
+    } catch (err) {
+      console.warn("[fixweb] Gagal memuat menu:", err);
+      syncSidebarGroups();
+    }
+  }
+
+  async function muatLayananAktif() {
+    if (!layananHost) return;
+    const manifestUrl = layananHost.getAttribute("data-manifest") || "/layanan/manifest.json";
+
+    try {
+      const res = await fetch(manifestUrl, { cache: "no-store" });
+      if (!res.ok) throw new Error("Manifest HTTP " + res.status);
+      const data = await res.json();
+
+      const items = Array.isArray(data) ? data : data.items || [];
+      const periode = !Array.isArray(data) ? data.periode : "";
+      const aktif = items.filter((item) => item && item.aktif === true && item.card);
+      manifestItems = aktif;
+
+      if (!aktif.length) {
+        layananHost.innerHTML = `<section class="card" style="margin-bottom:2.5rem;">
+          ${renderPeriodeHeader(periode, 0)}
+          <h2 style="margin:0 0 .35rem;">Daftar Layanan</h2>
+          <p class="muted" style="margin:0;">Belum ada layanan yang diaktifkan untuk periode ini.</p>
+        </section>`;
+        ensureSearchCountEl();
+        ensureSearchEmptyEl();
+        syncSidebarGroups();
+        return;
+      }
+
+      const panels = await Promise.all(
+        aktif.map(async (item) => {
+          const slug = escapeHtml(item.slug || "");
+          const group = escapeHtml(String(item.group || "Lainnya").trim() || "Lainnya");
+          let html = "";
+          try {
+            const r = await fetch(item.card, { cache: "no-store" });
+            if (!r.ok) throw new Error("Card HTTP " + r.status);
+            html = await r.text();
+          } catch {
+            html = renderFallbackCard(item);
+          }
+          return `<div id="layanan-${slug}" class="layanan-panel" data-slug="${slug}" data-group="${group}">${html}</div>`;
+        })
+      );
+
+      layananHost.innerHTML = `${renderPeriodeHeader(periode, aktif.length)}${panels.join("\n")}`;
+      ensureSearchCountEl();
+      ensureSearchEmptyEl();
+      syncSidebarGroups();
+    } catch (err) {
+      console.warn("[fixweb] Gagal memuat manifest:", err);
+      syncSidebarGroups();
+    }
+  }
+
+  document.addEventListener("input", (e) => {
+    const input = e.target.closest("#menu-search-input");
+    if (!input) return;
+    searchQuery = input.value || "";
+    applySearchFilter();
+  });
+
+  document.addEventListener("click", (e) => {
+    const clearBtn = e.target.closest("#menu-search-clear, #search-empty-reset");
+    if (clearBtn) {
