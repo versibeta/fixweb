@@ -26,6 +26,27 @@
       .replace(/'/g, "&#39;");
   }
 
+  function escapeRegExp(str) {
+    return String(str ?? "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  function buildHighlightedHtml(rawText, query) {
+    const trimmed = String(query ?? "").trim();
+    if (!trimmed) return escapeHtml(rawText);
+
+    const regex = new RegExp(`(${escapeRegExp(trimmed)})`, "gi");
+    const parts = String(rawText ?? "").split(regex);
+    return parts
+      .map((part) => {
+        if (!part) return "";
+        if (part.toLowerCase() === trimmed.toLowerCase()) {
+          return `<mark style="background:#fef08a; color:inherit; padding:0 .15em; border-radius:3px;">${escapeHtml(part)}</mark>`;
+        }
+        return escapeHtml(part);
+      })
+      .join("");
+  }
+
   function sanitizeUrl(url) {
     const raw = String(url ?? "").trim();
     if (!raw) return "/";
@@ -91,6 +112,26 @@
     </div>`;
   }
 
+  function highlightCardTitle(panel, query) {
+    const heading = panel.querySelector("h2, h3");
+    if (!heading) return;
+
+    if (!heading.hasAttribute("data-raw-title")) {
+      heading.setAttribute("data-raw-title", heading.textContent || "");
+    }
+    const rawTitle = heading.getAttribute("data-raw-title") || "";
+    heading.innerHTML = buildHighlightedHtml(rawTitle, query);
+  }
+
+  function highlightSidebarLink(link, query) {
+    const labelSpan = link.querySelector("span") || link;
+    if (!labelSpan.hasAttribute("data-raw-label")) {
+      labelSpan.setAttribute("data-raw-label", labelSpan.textContent || "");
+    }
+    const rawLabel = labelSpan.getAttribute("data-raw-label") || "";
+    labelSpan.innerHTML = buildHighlightedHtml(rawLabel, query);
+  }
+
   function ensureSearchEmptyEl() {
     if (!layananHost) return null;
     let el = document.getElementById("search-empty-state");
@@ -139,16 +180,30 @@
 
     let matchedLinksTotal = 0;
     document.querySelectorAll("#sidebar-dynamic-groups .sidebar-link").forEach((link) => {
-      const text = (link.textContent || "").toLowerCase();
+      const labelSpan = link.querySelector("span") || link;
+      const rawLabel = labelSpan.hasAttribute("data-raw-label")
+        ? labelSpan.getAttribute("data-raw-label") || ""
+        : link.textContent || "";
+      const text = rawLabel.toLowerCase();
       const tab = (link.getAttribute("data-tab") || "").toLowerCase();
       const match = !hasQuery || text.includes(q) || tab.includes(q);
       link.hidden = !match;
       if (match) matchedLinksTotal += 1;
+
+      highlightSidebarLink(link, hasQuery ? trimmedQuery : "");
     });
 
     let visibleGroups = 0;
     document.querySelectorAll("#sidebar-dynamic-groups .sidebar-group").forEach((groupEl) => {
+      const allLinks = groupEl.querySelectorAll(".sidebar-link");
       const visibleLinks = groupEl.querySelectorAll(".sidebar-link:not([hidden])").length;
+      const groupTotal = Number(groupEl.getAttribute("data-group-total")) || allLinks.length;
+
+      const badgeEl = groupEl.querySelector(".sidebar-group-count");
+      if (badgeEl) {
+        badgeEl.textContent = hasQuery ? `${visibleLinks}/${groupTotal}` : String(groupTotal);
+      }
+
       const hide = hasQuery ? visibleLinks === 0 : false;
       groupEl.hidden = hide;
       if (!hide) visibleGroups += 1;
@@ -163,6 +218,8 @@
       const text = (panel.textContent || "").toLowerCase();
       const match = !hasQuery || slug.includes(q) || group.includes(q) || text.includes(q);
       if (match) totalMatchedPanels += 1;
+
+      highlightCardTitle(panel, hasQuery ? trimmedQuery : "");
 
       if (panel.hidden && activeFilter !== "all" && activeFilter !== "tools") return;
       panel.style.display = match ? "" : "none";
@@ -196,6 +253,51 @@
         `;
       }
     }
+  }
+
+  function openFirstSearchMatch() {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return;
+
+    const firstLink = document.querySelector("#sidebar-dynamic-groups .sidebar-link:not([hidden])");
+    const firstPanel = Array.from(layananHost?.querySelectorAll(".layanan-panel") || []).find((panel) => {
+      const slug = (panel.getAttribute("data-slug") || "").toLowerCase();
+      const group = (panel.getAttribute("data-group") || "").toLowerCase();
+      const text = (panel.textContent || "").toLowerCase();
+      return slug.includes(q) || group.includes(q) || text.includes(q);
+    });
+
+    const targetTab = firstLink?.getAttribute("data-tab") || firstPanel?.getAttribute("data-slug");
+    if (!targetTab) return;
+
+    setActiveTab(targetTab, false);
+    const targetEl =
+      document.getElementById(`layanan-${targetTab}`) ||
+      firstPanel ||
+      layananHost;
+    targetEl?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function clearSearch({ blur = false, resetTab = true } = {}) {
+    const input = document.getElementById("menu-search-input");
+    if (input) {
+      input.value = "";
+      if (blur) input.blur();
+    }
+    searchQuery = "";
+    if (resetTab) {
+      setActiveTab("all", false);
+    } else {
+      applySearchFilter();
+    }
+  }
+
+  function isEditableTarget(el) {
+    if (!el || !(el instanceof Element)) return false;
+    if (el.closest("input, textarea, select, [contenteditable='true'], [contenteditable='']")) {
+      return true;
+    }
+    return false;
   }
 
   function setActiveTab(tabKey, shouldScroll) {
@@ -272,11 +374,11 @@
         })
         .join("");
 
-      html.push(`<div class="sidebar-group">
+      html.push(`<div class="sidebar-group" data-group-total="${items.length}">
         <button type="button" class="sidebar-group-btn" aria-expanded="true" data-group-toggle>
           <span>${safeGroup}</span>
           <span class="sidebar-group-meta">
-            <span class="gh-count">${items.length}</span>
+            <span class="gh-count sidebar-group-count">${items.length}</span>
             <span class="sidebar-chevron" aria-hidden="true">▾</span>
           </span>
         </button>
@@ -382,6 +484,102 @@
     applySearchFilter();
   });
 
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey && !isEditableTarget(e.target)) {
+      const searchInput = document.getElementById("menu-search-input");
+      if (!searchInput) return;
+      e.preventDefault();
+      searchInput.focus();
+      searchInput.select();
+      return;
+    }
+
+    const searchInput = e.target.closest("#menu-search-input");
+    if (searchInput && e.key === "Escape") {
+      e.preventDefault();
+      clearSearch({ blur: true, resetTab: true });
+      return;
+    }
+
+    if (searchInput && e.key === "Enter") {
+      e.preventDefault();
+      searchQuery = searchInput.value || "";
+      applySearchFilter();
+      openFirstSearchMatch();
+      return;
+    }
+
+    if (e.key === "Escape") {
+      const sidebar = document.getElementById("sidebar-layanan");
+      const toggleBtn = document.querySelector(".sidebar-toggle");
+      if (sidebar?.classList.contains("is-open")) {
+        sidebar.classList.remove("is-open");
+        toggleBtn?.setAttribute("aria-expanded", "false");
+      }
+    }
+  });
+
   document.addEventListener("click", (e) => {
     const clearBtn = e.target.closest("#menu-search-clear, #search-empty-reset");
     if (clearBtn) {
+      clearSearch({ blur: false, resetTab: true });
+      return;
+    }
+
+    const toggleBtn = e.target.closest(".sidebar-toggle");
+    if (toggleBtn) {
+      const sidebar = document.getElementById("sidebar-layanan");
+      if (sidebar) {
+        const isOpen = sidebar.classList.toggle("is-open");
+        toggleBtn.setAttribute("aria-expanded", String(isOpen));
+      }
+      return;
+    }
+
+    const groupBtn = e.target.closest("[data-group-toggle]");
+    if (groupBtn) {
+      const expanded = groupBtn.getAttribute("aria-expanded") === "true";
+      groupBtn.setAttribute("aria-expanded", String(!expanded));
+      return;
+    }
+
+    const tabLink = e.target.closest("[data-tab]");
+    if (tabLink) {
+      e.preventDefault();
+      const tabKey = tabLink.getAttribute("data-tab") || "all";
+      setActiveTab(tabKey, true);
+      return;
+    }
+
+    const pilihBtn = e.target.closest(".pilih-paket");
+    if (pilihBtn) {
+      const paketEl = document.getElementById("wa-paket");
+      const nilai = pilihBtn.getAttribute("data-paket");
+      if (paketEl && nilai) {
+        setActiveTab("all", false);
+        paketEl.value = nilai;
+        paketEl.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+      return;
+    }
+
+    const waBtn = e.target.closest("#wa-btn");
+    if (waBtn) {
+      e.preventDefault();
+      e.stopPropagation();
+      const url = buildWaUrl();
+      const opened = window.open(url, "_blank", "noopener,noreferrer");
+      if (!opened) window.location.assign(url);
+    }
+  });
+
+  [hargaEl, modalEl, feeEl].forEach((el) => {
+    el?.addEventListener("input", hitung);
+    el?.addEventListener("change", hitung);
+  });
+
+  hitung();
+  Promise.all([muatMenu(), muatLayananAktif()]).then(() => {
+    syncSidebarGroups();
+  });
+})();
