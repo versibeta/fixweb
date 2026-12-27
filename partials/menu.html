@@ -15,19 +15,21 @@
   </div>
 
   <div class="sidebar-group">
-    <button type="button" class="sidebar-group-btn" aria-expanded="true">
-      Utama
+    <button type="button" class="sidebar-group-btn" aria-expanded="true" data-group-toggle>
+      <span>Utama</span>
+      <span class="sidebar-chevron" aria-hidden="true">▾</span>
     </button>
     <div class="sidebar-list">
-      <a class="sidebar-link is-active" href="#tools" data-tab="tools">Micro-Tools</a>
-      <a class="sidebar-link" href="#layanan-aktif" data-tab="all">Semua Layanan Aktif</a>
+      <a class="sidebar-link is-active" href="#tools" data-tab="tools">
+        <span>Micro-Tools</span>
+        <span class="gh-count">3</span>
+      </a>
+      <a class="sidebar-link" href="#layanan-aktif" data-tab="all">
+        <span>Semua Layanan Aktif</span>
+        <span class="gh-count" id="gh-count-sidebar-all">0</span>
+      </a>
     </div>
   </div>
 
-  <div class="sidebar-group">
-    <button type="button" class="sidebar-group-btn" aria-expanded="true">
-      Layanan Bulan Ini
-    </button>
-    <div id="sidebar-dynamic-list" class="sidebar-list"></div>
-  </div>
+  <div id="sidebar-dynamic-groups" class="sidebar-dynamic-groups"></div>
 </aside>
