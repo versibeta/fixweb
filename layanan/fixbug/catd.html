@@ -1,0 +1,99 @@
+<section id="jasa" class="card" style="margin-bottom:2.5rem;">
+  <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:1rem; flex-wrap:wrap; margin-bottom:1rem;">
+    <div>
+      <h2 style="margin:0 0 .35rem;">Jasa Fix 1 Masalah Teknis (Harga Jelas)</h2>
+      <p class="muted" style="margin:0;">
+        Fokus eksekusi bug nyata—bukan audit SEO generik. Pilih 1 masalah spesifik, kirim ke WhatsApp, beres 24–48 jam.
+      </p>
+    </div>
+    <span class="badge">DP 50% / Tiket Kecil Bayar Penuh</span>
+  </div>
+
+  <div class="grid-3" style="margin-bottom:1.25rem;">
+    <div class="card" style="padding:1rem; border-radius:12px;">
+      <div style="font-size:.78rem; color:var(--muted); font-weight:700;">PAKET 1 · BUG UI / LINK</div>
+      <h3 style="margin:.25rem 0 .25rem;">Tambal Cepat</h3>
+      <div style="font-size:1.35rem; font-weight:700; margin-bottom:.4rem;">Rp150.000</div>
+      <p class="muted" style="font-size:.88rem; margin-bottom:.75rem;">
+        Perbaiki 1 tombol WA mati, layout HP berantakan, form gagal kirim, atau redirect rusak.
+      </p>
+      <button type="button" class="btn pilih-paket" data-paket="Tambal Cepat (Rp150rb) — 1 Bug UI/Link">
+        Pilih Tambal Cepat
+      </button>
+    </div>
+
+    <div class="card" style="padding:1rem; border-radius:12px; border-color:var(--accent);">
+      <div style="font-size:.78rem; color:var(--muted); font-weight:700;">PAKET 2 · LOGIN &amp; HASH</div>
+      <h3 style="margin:.25rem 0 .25rem;">Auth Kilat</h3>
+      <div style="font-size:1.35rem; font-weight:700; margin-bottom:.4rem;">Rp350.000</div>
+      <p class="muted" style="font-size:.88rem; margin-bottom:.75rem;">
+        Bereskan Google OAuth / Supabase redirect loop, callback URL, atau halaman profil user.
+      </p>
+      <button type="button" class="btn btn-primary pilih-paket" data-paket="Auth Kilat (Rp350rb) — Supabase/OAuth">
+        Pilih Auth Kilat
+      </button>
+    </div>
+
+    <div class="card" style="padding:1rem; border-radius:12px;">
+      <div style="font-size:.78rem; color:var(--muted); font-weight:700;">PAKET 3 · HALAMAN JUALAN</div>
+      <h3 style="margin:.25rem 0 .25rem;">Launch Ready</h3>
+      <div style="font-size:1.35rem; font-weight:700; margin-bottom:.4rem;">Rp500.000</div>
+      <p class="muted" style="font-size:.88rem; margin-bottom:.75rem;">
+        Rapikan 1 landing page statis, pasang kalkulator/CTA WA terisi otomatis, lalu deploy ke Netlify.
+      </p>
+      <button type="button" class="btn pilih-paket" data-paket="Launch Ready (Rp500rb) — 1 Halaman + Deploy">
+        Pilih Launch Ready
+      </button>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card" style="padding:1rem; border-radius:12px; background:#f8fafc;">
+      <div style="font-size:.78rem; font-weight:700; color:var(--muted); margin-bottom:.4rem;">BUKTI BEFORE / AFTER (CASE INTERNAL)</div>
+      <p style="margin:.2rem 0; font-size:.9rem;">
+        <strong>Before:</strong> Callback OAuth Supabase nyasar ke root (<code>#access_token=</code>), sesi gagal terbaca &amp; memicu loop.
+      </p>
+      <p style="margin:.35rem 0 0; font-size:.9rem;">
+        <strong>After:</strong> Fallback hash di root meneruskan token ke <code>/home/</code>, profil tampil bersih tanpa loop.
+      </p>
+      <p style="margin:.45rem 0 0; font-size:.78rem; color:var(--muted);">
+        *Implementasi internal fixweb.id; lampirkan URL &amp; screenshot saat order.
+      </p>
+    </div>
+
+    <div class="card" style="padding:1rem; border-radius:12px; background:#f8fafc;">
+      <div style="font-size:.78rem; font-weight:700; color:var(--muted); margin-bottom:.4rem;">ATURAN DP, SCOPE &amp; BATAS REVISI</div>
+      <ul style="margin:.25rem 0 0; padding-left:1.1rem; font-size:.88rem; line-height:1.55;">
+        <li><strong>Pembayaran:</strong> <code>Tambal Cepat</code> bayar penuh di awal; <code>Auth Kilat</code> &amp; <code>Launch Ready</code> DP 50%.</li>
+        <li><strong>Scope 1 masalah:</strong> 1 bug/fitur spesifik di 1 halaman atau 1 alur auth.</li>
+        <li><strong>Revisi:</strong> Maksimal 1x revisi minor sesuai scope awal.</li>
+        <li><strong>Keamanan:</strong> Jangan kirim password utama atau <code>service_role</code> key.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:.75rem;">
+    <div>
+      <label for="wa-nama">Nama / Toko</label>
+      <input id="wa-nama" type="text" placeholder="Contoh: Toko Berkah" />
+    </div>
+    <div>
+      <label for="wa-paket">Paket Terpilih</label>
+      <select id="wa-paket">
+        <option value="Tambal Cepat (Rp150rb) — 1 Bug UI/Link">Tambal Cepat (Rp150rb) — 1 Bug UI/Link</option>
+        <option value="Auth Kilat (Rp350rb) — Supabase/OAuth" selected>Auth Kilat (Rp350rb) — Supabase/OAuth</option>
+        <option value="Launch Ready (Rp500rb) — 1 Halaman + Deploy">Launch Ready (Rp500rb) — 1 Halaman + Deploy</option>
+      </select>
+    </div>
+  </div>
+
+  <label for="wa-catatan">URL Halaman &amp; 1 Masalah yang Ingin Dibereskan</label>
+  <input id="wa-catatan" type="text" placeholder="Contoh: https://toko.id — klik beli tidak membuka WhatsApp" />
+
+  <div style="display:flex; gap:.65rem; flex-wrap:wrap; margin-top:1rem;">
+    <button id="wa-btn" type="button" class="btn btn-primary">
+      Order Paket via WhatsApp
+    </button>
+    <a class="btn" href="/home/">Masuk / Hubungkan Akun</a>
+  </div>
+</section>
