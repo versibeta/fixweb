@@ -1,174 +1,495 @@
-:root {
-  --bg: #f8fafc;
-  --card: #ffffff;
-  --ink: #0f172a;
-  --muted: #475569;
-  --line: #e2e8f0;
-  --accent: #0f172a;
-}
+(function () {
+  const WA_NUMBER = "6285882827510";
 
-* { box-sizing: border-box; }
-[hidden] { display: none !important; }
+  const hargaEl = document.getElementById("harga");
+  const modalEl = document.getElementById("modal");
+  const feeEl = document.getElementById("fee");
+  const outEl = document.getElementById("calc-out");
+  const layananHost = document.getElementById("layanan-aktif");
+  const menuSlot = document.getElementById("menu-slot");
+  const toolsSection = document.getElementById("tools");
 
-body {
-  margin: 0;
-  font-family: system-ui, -apple-system, sans-serif;
-  background: var(--bg);
-  color: var(--ink);
-  line-height: 1.5;
-}
+  let activeFilter = "all";
+  let searchQuery = "";
+  let manifestItems = [];
 
-.wrap { max-width: 1160px; margin: 0 auto; padding: 1.25rem; }
-.brand { font-weight: 700; text-decoration: none; color: var(--ink); font-size: 1.15rem; }
+  const fmtCurr = (n) =>
+    new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(n);
+  const fmtNum = (n) =>
+    new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 }).format(n);
 
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: .65rem .95rem;
-  border-radius: 10px;
-  text-decoration: none;
-  font-weight: 600;
-  border: 1px solid var(--line);
-  background: var(--card);
-  color: var(--ink);
-  cursor: pointer;
-  font-size: .92rem;
-}
-.btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
-.btn-sm { padding: .5rem .7rem; font-size: .85rem; }
+  function escapeHtml(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
 
-.site-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-  padding: .5rem 0 1.15rem;
-  border-bottom: 1px solid var(--line);
-  margin-bottom: 1.35rem;
-  flex-wrap: wrap;
-}
-.header-left { display: flex; align-items: center; gap: .65rem; }
-.header-right { display: flex; align-items: center; gap: .6rem; margin-left: auto; flex-wrap: wrap; }
-.menu-search { display: flex; align-items: center; gap: .35rem; }
-.menu-search input[type="search"] { width: 220px; padding: .5rem .7rem; margin: 0; font-size: .9rem; }
-.sidebar-toggle { display: none; }
+  function escapeRegExp(str) {
+    return String(str ?? "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
 
-.app-shell {
-  display: grid;
-  grid-template-columns: 250px minmax(0, 1fr);
-  gap: 1.5rem;
-  align-items: start;
-}
-.app-main { min-width: 0; }
+  function sanitizeUrl(url) {
+    const raw = String(url ?? "").trim();
+    if (!raw) return "/";
+    if (raw.startsWith("/") || raw.startsWith("./") || raw.startsWith("../")) return raw;
+    try {
+      const parsed = new URL(raw, window.location.origin);
+      if (parsed.protocol === "https:" || parsed.protocol === "http:") return parsed.href;
+    } catch {
+      // Fallback aman
+    }
+    return "/";
+  }
 
-#sidebar-mount { display: block; min-width: 0; }
-.sidebar {
-  position: sticky;
-  top: 1rem;
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  padding: .9rem;
-}
-.sidebar-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding-bottom: .65rem;
-  margin-bottom: .65rem;
-  border-bottom: 1px solid var(--line);
-  font-size: .92rem;
-}
-.sidebar-group + .sidebar-group { margin-top: .75rem; }
-.sidebar-group-btn {
-  width: 100%;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: .5rem;
-  background: transparent;
-  border: 0;
-  padding: .35rem .25rem;
-  font-size: .78rem;
-  font-weight: 700;
-  letter-spacing: .04em;
-  text-transform: uppercase;
-  color: var(--muted);
-  cursor: pointer;
-}
-.sidebar-group-meta { display: inline-flex; align-items: center; gap: .35rem; }
-.sidebar-group-btn[aria-expanded="false"] + .sidebar-list { display: none; }
-.sidebar-group-btn[aria-expanded="false"] .sidebar-chevron { transform: rotate(-90deg); }
-.sidebar-chevron { transition: transform .15s ease; }
+  function buildHighlightedHtml(rawText, query) {
+    const trimmed = String(query ?? "").trim();
+    if (!trimmed) return escapeHtml(rawText);
+    const regex = new RegExp(`(${escapeRegExp(trimmed)})`, "gi");
+    return String(rawText ?? "")
+      .split(regex)
+      .map((part) =>
+        part && part.toLowerCase() === trimmed.toLowerCase()
+          ? `<mark style="background:#fef08a;color:inherit;padding:0 .15em;border-radius:3px;">${escapeHtml(part)}</mark>`
+          : escapeHtml(part)
+      )
+      .join("");
+  }
 
-.sidebar-list { display: flex; flex-direction: column; gap: .2rem; margin-top: .2rem; }
-.sidebar-link {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: .5rem;
-  padding: .5rem .65rem;
-  border-radius: 8px;
-  text-decoration: none;
-  color: var(--ink);
-  font-size: .9rem;
-  font-weight: 500;
-  border-left: 3px solid transparent;
-}
-.sidebar-link:hover { background: #f1f5f9; }
-.sidebar-link.is-active { background: #f1f5f9; font-weight: 700; border-left-color: #f97316; }
+  function hitung() {
+    const harga = Number(hargaEl?.value) || 0;
+    const modal = Number(modalEl?.value) || 0;
+    const feePct = Number(feeEl?.value) || 0;
+    const feeRp = harga * (feePct / 100);
+    const laba = harga - modal - feeRp;
+    const margin = harga > 0 ? ((laba / harga) * 100).toFixed(1) : "0.0";
+    if (outEl) {
+      outEl.innerHTML = `Fee: <b>${fmtCurr(feeRp)}</b> · Laba: <b>${fmtCurr(laba)}</b> (${margin}%)`;
+    }
+    return { harga, modal, feePct, feeRp, laba, margin };
+  }
 
-.gh-count {
-  font-size: .75rem;
-  padding: .08rem .45rem;
-  border-radius: 999px;
-  background: #f1f5f9;
-  border: 1px solid var(--line);
-  color: var(--ink);
-}
+  function buildWaUrl() {
+    const nama = (document.getElementById("wa-nama")?.value || "-").trim();
+    const paket = document.getElementById("wa-paket")?.value || "-";
+    const catatan = (document.getElementById("wa-catatan")?.value || "").trim();
+    const calc = hitung();
 
-.hero { display: grid; grid-template-columns: 1.15fr .85fr; gap: 1.5rem; align-items: start; margin-bottom: 2.2rem; }
-.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 1.25rem; }
-h1 { margin: 0 0 .65rem; font-size: clamp(1.6rem, 3vw, 2.25rem); line-height: 1.15; }
-.muted { color: var(--muted); margin: 0 0 .85rem; }
-label { display: block; font-size: .82rem; color: var(--muted); margin: .6rem 0 .25rem; }
-input, select { width: 100%; padding: .6rem .75rem; border: 1px solid var(--line); border-radius: 8px; font-size: .95rem; background: #fff; color: var(--ink); }
-.result { margin-top: .85rem; padding: .8rem; border-radius: 10px; background: #f1f5f9; font-size: .9rem; }
-.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
-.badge { font-size: .8rem; font-weight: 600; padding: .35rem .7rem; border-radius: 999px; background: #f1f5f9; border: 1px solid var(--line); }
+    const lines = [
+      "Halo fixweb.id, saya mau order paket perbaikan 1 masalah.",
+      `Nama/Toko: ${nama}`,
+      `Paket: ${paket}`,
+      `Hasil Kalkulator: Harga Rp ${fmtNum(calc.harga)} | Modal Rp ${fmtNum(calc.modal)} | Fee ${calc.feePct}% (Rp ${fmtNum(calc.feeRp)}) | Laba Rp ${fmtNum(calc.laba)} (${calc.margin}%)`,
+    ];
+    if (catatan) lines.push(`URL & Masalah: ${catatan}`);
+    lines.push("Konfirmasi: Saya setuju scope 1 masalah & aturan DP/revisi fixweb.id.");
 
-.search-banner {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: .75rem;
-  flex-wrap: wrap;
-  margin-bottom: 1rem;
-  padding: .65rem .9rem;
-  border-radius: 12px;
-  background: #fff;
-  border: 1px solid var(--line);
-}
+    return `https://api.whatsapp.com/send?phone=${WA_NUMBER}&text=${encodeURIComponent(lines.join("\n"))}`;
+  }
 
-footer {
-  border-top: 1px solid var(--line);
-  padding: 1.4rem 0;
-  color: var(--muted);
-  font-size: .88rem;
-  display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 1rem;
-}
+  function renderFallbackCard(item) {
+    const judul = escapeHtml(item.fallbackTitle || item.slug || "Layanan");
+    const url = escapeHtml(sanitizeUrl(item.fallbackUrl || "/"));
+    return `<section class="card" style="margin-bottom:1.5rem;">
+      <h2 style="margin:0 0 .35rem;">${judul}</h2>
+      <p class="muted" style="margin:0 0 .85rem;">Detail layanan sedang dimuat ulang.</p>
+      <a class="btn" href="${url}">Buka Halaman</a>
+    </section>`;
+  }
 
-@media (max-width: 900px) {
-  .header-right { width: 100%; margin-left: 0; }
-  .menu-search { flex: 1; }
-  .menu-search input[type="search"] { width: 100%; }
-  .sidebar-toggle { display: inline-flex; }
-  .app-shell { grid-template-columns: 1fr; gap: 1rem; }
-  .sidebar { position: static; display: none; }
-  .sidebar.is-open { display: block; }
-  .hero { grid-template-columns: 1fr; }
-}
+  function ensureSearchUi() {
+    if (!layananHost) return { banner: null, empty: null };
+
+    let banner = document.getElementById("search-result-count");
+    if (!banner) {
+      banner = document.createElement("div");
+      banner.id = "search-result-count";
+      banner.className = "search-banner";
+      banner.hidden = true;
+      layananHost.prepend(banner);
+    }
+
+    let empty = document.getElementById("search-empty-state");
+    if (!empty) {
+      empty = document.createElement("section");
+      empty.id = "search-empty-state";
+      empty.className = "card";
+      empty.style.marginBottom = "1.5rem";
+      empty.hidden = true;
+      layananHost.appendChild(empty);
+    }
+
+    return { banner, empty };
+  }
+
+  function highlightCardTitle(panel, query) {
+    const heading = panel.querySelector("h2, h3");
+    if (!heading) return;
+    if (!heading.hasAttribute("data-raw-title")) {
+      heading.setAttribute("data-raw-title", heading.textContent || "");
+    }
+    heading.innerHTML = buildHighlightedHtml(heading.getAttribute("data-raw-title") || "", query);
+  }
+
+  function highlightSidebarLink(link, query) {
+    const span = link.querySelector("span") || link;
+    if (!span.hasAttribute("data-raw-label")) {
+      span.setAttribute("data-raw-label", span.textContent || "");
+    }
+    span.innerHTML = buildHighlightedHtml(span.getAttribute("data-raw-label") || "", query);
+  }
+
+  function applySearchFilter() {
+    const trimmed = searchQuery.trim();
+    const q = trimmed.toLowerCase();
+    const hasQuery = Boolean(q);
+
+    let matchedLinks = 0;
+    document.querySelectorAll("#sidebar-dynamic-groups .sidebar-link").forEach((link) => {
+      const span = link.querySelector("span") || link;
+      const raw = span.getAttribute("data-raw-label") || link.textContent || "";
+      const tab = link.getAttribute("data-tab") || "";
+      const match = !hasQuery || raw.toLowerCase().includes(q) || tab.toLowerCase().includes(q);
+      link.hidden = !match;
+      if (match) matchedLinks += 1;
+      highlightSidebarLink(link, hasQuery ? trimmed : "");
+    });
+
+    let visibleGroups = 0;
+    document.querySelectorAll("#sidebar-dynamic-groups .sidebar-group").forEach((groupEl) => {
+      const totalInGroup = Number(groupEl.getAttribute("data-group-total")) || 0;
+      const visibleInGroup = groupEl.querySelectorAll(".sidebar-link:not([hidden])").length;
+      const countBadge = groupEl.querySelector(".sidebar-group-count");
+      if (countBadge) {
+        countBadge.textContent = hasQuery ? `${visibleInGroup}/${totalInGroup}` : String(totalInGroup);
+      }
+      groupEl.hidden = hasQuery && visibleInGroup === 0;
+      if (!groupEl.hidden) visibleGroups += 1;
+    });
+
+    const totalManifest = manifestItems.length;
+    const countAll = document.getElementById("gh-count-all");
+    const countSidebarAll = document.getElementById("gh-count-sidebar-all");
+    const countText = hasQuery ? `${matchedLinks}/${totalManifest}` : String(totalManifest);
+    if (countAll) countAll.textContent = countText;
+    if (countSidebarAll) countSidebarAll.textContent = countText;
+
+    const panels = Array.from(layananHost?.querySelectorAll(".layanan-panel") || []);
+    let matchedPanels = 0;
+    let visiblePanels = 0;
+
+    panels.forEach((panel) => {
+      const slug = (panel.getAttribute("data-slug") || "").toLowerCase();
+      const group = (panel.getAttribute("data-group") || "").toLowerCase();
+      const text = (panel.textContent || "").toLowerCase();
+      const match = !hasQuery || slug.includes(q) || group.includes(q) || text.includes(q);
+      if (match) matchedPanels += 1;
+
+      highlightCardTitle(panel, hasQuery ? trimmed : "");
+
+      const inActiveTab =
+        activeFilter === "all" ||
+        activeFilter === "tools" ||
+        panel.getAttribute("data-slug") === activeFilter ||
+        panel.getAttribute("data-group") === activeFilter;
+
+      panel.hidden = !inActiveTab || !match;
+      if (!panel.hidden) visiblePanels += 1;
+    });
+
+    const { banner, empty } = ensureSearchUi();
+    if (banner) {
+      banner.hidden = !hasQuery;
+      if (hasQuery) {
+        banner.innerHTML = `
+          <span class="badge">Hasil: <strong>${matchedPanels}</strong> / ${totalManifest} layanan</span>
+          <span class="muted" style="margin:0;font-size:.86rem;">Kata kunci: "${escapeHtml(trimmed)}" · Enter: buka pertama · Esc: reset</span>
+        `;
+      }
+    }
+
+    if (empty) {
+      const noMatch = hasQuery && visiblePanels === 0 && visibleGroups === 0;
+      empty.hidden = !noMatch;
+      if (noMatch) {
+        empty.innerHTML = `
+          <h2 style="margin:0 0 .35rem;">Tidak ada layanan yang cocok</h2>
+          <p class="muted" style="margin:0 0 .85rem;">Pencarian <strong>${escapeHtml(trimmed)}</strong> tidak menemukan hasil.</p>
+          <button type="button" class="btn btn-sm" id="search-empty-reset">Reset Pencarian</button>
+        `;
+      }
+    }
+  }
+
+  function setActiveTab(tabKey, shouldScroll) {
+    activeFilter = tabKey || "all";
+
+    document.querySelectorAll(".sidebar-link").forEach((link) => {
+      link.classList.toggle("is-active", link.getAttribute("data-tab") === activeFilter);
+    });
+
+    applySearchFilter();
+
+    const sidebar = document.getElementById("sidebar-layanan");
+    const toggleBtn = document.querySelector(".sidebar-toggle");
+    if (sidebar && window.innerWidth <= 900) {
+      sidebar.classList.remove("is-open");
+      toggleBtn?.setAttribute("aria-expanded", "false");
+    }
+
+    if (shouldScroll) {
+      const target = activeFilter === "tools" ? toolsSection : layananHost;
+      target?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
+  function syncSidebarGroups() {
+    const dynamicGroupsEl = document.getElementById("sidebar-dynamic-groups");
+    if (!dynamicGroupsEl) return;
+
+    const grouped = new Map();
+    manifestItems.forEach((item) => {
+      const g = String(item.group || "Lainnya").trim() || "Lainnya";
+      if (!grouped.has(g)) grouped.set(g, []);
+      grouped.get(g).push(item);
+    });
+
+    const blocks = [];
+    grouped.forEach((items, groupName) => {
+      const links = items
+        .map((item) => {
+          const slug = escapeHtml(item.slug || "");
+          const label = escapeHtml(item.tabLabel || item.fallbackTitle || item.slug || "Layanan");
+          return `<a class="sidebar-link" href="#layanan-${slug}" data-tab="${slug}"><span>${label}</span></a>`;
+        })
+        .join("");
+
+      blocks.push(`
+        <div class="sidebar-group" data-group-total="${items.length}">
+          <button type="button" class="sidebar-group-btn" aria-expanded="true" data-group-toggle>
+            <span>${escapeHtml(groupName)}</span>
+            <span class="sidebar-group-meta">
+              <span class="gh-count sidebar-group-count">${items.length}</span>
+              <span class="sidebar-chevron" aria-hidden="true">▾</span>
+            </span>
+          </button>
+          <div class="sidebar-list">${links}</div>
+        </div>
+      `);
+    });
+
+    dynamicGroupsEl.innerHTML = blocks.join("\n");
+    setActiveTab(activeFilter, false);
+  }
+
+  async function muatMenu() {
+    if (!menuSlot) return;
+    const menuUrl = menuSlot.getAttribute("data-menu") || "/partials/menu.html";
+    try {
+      const res = await fetch(menuUrl, { cache: "no-store" });
+      if (!res.ok) throw new Error("Menu HTTP " + res.status);
+      const html = await res.text();
+
+      const temp = document.createElement("div");
+      temp.innerHTML = html;
+
+      const headerEl = temp.querySelector("header.site-header");
+      const sidebarMount = document.getElementById("sidebar-mount");
+
+      if (headerEl) {
+        menuSlot.replaceChildren(headerEl);
+      } else {
+        menuSlot.innerHTML = html;
+      }
+
+      const asideNodes = Array.from(temp.children).filter((el) => el !== headerEl);
+      if (asideNodes.length && sidebarMount) {
+        sidebarMount.replaceChildren(...asideNodes);
+      }
+
+      syncSidebarGroups();
+    } catch (err) {
+      console.warn("[fixweb] Fallback menu aktif:", err);
+      syncSidebarGroups();
+    }
+  }
+
+  async function muatLayananAktif() {
+    if (!layananHost) return;
+    const manifestUrl = layananHost.getAttribute("data-manifest") || "/layanan/manifest.json";
+    try {
+      const res = await fetch(manifestUrl, { cache: "no-store" });
+      if (!res.ok) throw new Error("Manifest HTTP " + res.status);
+      const data = await res.json();
+
+      const items = Array.isArray(data) ? data : data.items || [];
+      const periode = !Array.isArray(data) ? data.periode : "";
+      const aktif = items.filter((item) => item && item.aktif === true && item.card);
+      manifestItems = aktif;
+
+      const panels = await Promise.all(
+        aktif.map(async (item) => {
+          const slug = escapeHtml(item.slug || "");
+          const group = escapeHtml(String(item.group || "Lainnya").trim() || "Lainnya");
+          let cardHtml = "";
+          try {
+            const r = await fetch(item.card, { cache: "no-store" });
+            if (!r.ok) throw new Error("Card HTTP " + r.status);
+            cardHtml = await r.text();
+          } catch {
+            cardHtml = renderFallbackCard(item);
+          }
+          return `<div id="layanan-${slug}" class="layanan-panel" data-slug="${slug}" data-group="${group}" style="margin-bottom:1.5rem;">${cardHtml}</div>`;
+        })
+      );
+
+      const header = periode
+        ? `<div style="display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap;margin-bottom:1rem;">
+            <span class="badge">Periode Aktif: ${escapeHtml(periode)}</span>
+            <span class="muted" style="margin:0;font-size:.88rem;">${aktif.length} layanan aktif</span>
+          </div>`
+        : "";
+
+      layananHost.innerHTML = `${header}${panels.join("\n")}`;
+      ensureSearchUi();
+      syncSidebarGroups();
+    } catch (err) {
+      console.warn("[fixweb] Fallback manifest aktif:", err);
+      ensureSearchUi();
+      syncSidebarGroups();
+    }
+  }
+
+  function clearSearch(blur = false) {
+    const input = document.getElementById("menu-search-input");
+    if (input) {
+      input.value = "";
+      if (blur) input.blur();
+    }
+    searchQuery = "";
+    setActiveTab("all", false);
+  }
+
+  function openFirstMatch() {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return;
+    const firstPanel = Array.from(layananHost?.querySelectorAll(".layanan-panel") || []).find((panel) => {
+      const slug = (panel.getAttribute("data-slug") || "").toLowerCase();
+      const group = (panel.getAttribute("data-group") || "").toLowerCase();
+      const text = (panel.textContent || "").toLowerCase();
+      return slug.includes(q) || group.includes(q) || text.includes(q);
+    });
+    if (!firstPanel) return;
+    const slug = firstPanel.getAttribute("data-slug") || "all";
+    setActiveTab(slug, false);
+    firstPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function isEditable(target) {
+    return Boolean(target && target.closest && target.closest("input, textarea, select, [contenteditable='true']"));
+  }
+
+  document.addEventListener("input", (e) => {
+    const input = e.target.closest("#menu-search-input");
+    if (!input) return;
+    searchQuery = input.value || "";
+    applySearchFilter();
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey && !isEditable(e.target)) {
+      const input = document.getElementById("menu-search-input");
+      if (!input) return;
+      e.preventDefault();
+      input.focus();
+      input.select();
+      return;
+    }
+
+    const searchInput = e.target.closest("#menu-search-input");
+    if (searchInput && e.key === "Escape") {
+      e.preventDefault();
+      clearSearch(true);
+      return;
+    }
+    if (searchInput && e.key === "Enter") {
+      e.preventDefault();
+      searchQuery = searchInput.value || "";
+      applySearchFilter();
+      openFirstMatch();
+      return;
+    }
+
+    if (e.key === "Escape") {
+      const sidebar = document.getElementById("sidebar-layanan");
+      const toggleBtn = document.querySelector(".sidebar-toggle");
+      if (sidebar?.classList.contains("is-open")) {
+        sidebar.classList.remove("is-open");
+        toggleBtn?.setAttribute("aria-expanded", "false");
+      }
+    }
+  });
+
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("#menu-search-clear, #search-empty-reset")) {
+      clearSearch(false);
+      return;
+    }
+
+    const toggleBtn = e.target.closest(".sidebar-toggle");
+    if (toggleBtn) {
+      const sidebar = document.getElementById("sidebar-layanan");
+      if (sidebar) {
+        const isOpen = sidebar.classList.toggle("is-open");
+        toggleBtn.setAttribute("aria-expanded", String(isOpen));
+      }
+      return;
+    }
+
+    const groupBtn = e.target.closest("[data-group-toggle]");
+    if (groupBtn) {
+      const expanded = groupBtn.getAttribute("aria-expanded") === "true";
+      groupBtn.setAttribute("aria-expanded", String(!expanded));
+      return;
+    }
+
+    const tabLink = e.target.closest("[data-tab]");
+    if (tabLink) {
+      e.preventDefault();
+      setActiveTab(tabLink.getAttribute("data-tab") || "all", true);
+      return;
+    }
+
+    const pilihBtn = e.target.closest(".pilih-paket");
+    if (pilihBtn) {
+      const paketEl = document.getElementById("wa-paket");
+      const nilai = pilihBtn.getAttribute("data-paket");
+      if (paketEl && nilai) {
+        setActiveTab("all", false);
+        paketEl.value = nilai;
+        paketEl.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+      return;
+    }
+
+    const waBtn = e.target.closest("#wa-btn");
+    if (waBtn) {
+      e.preventDefault();
+      const url = buildWaUrl();
+      const opened = window.open(url, "_blank", "noopener,noreferrer");
+      if (!opened) window.location.assign(url);
+    }
+  });
+
+  [hargaEl, modalEl, feeEl].forEach((el) => {
+    el?.addEventListener("input", hitung);
+    el?.addEventListener("change", hitung);
+  });
+
+  hitung();
+  Promise.all([muatMenu(), muatLayananAktif()]).then(() => {
+    syncSidebarGroups();
+  });
+})();
