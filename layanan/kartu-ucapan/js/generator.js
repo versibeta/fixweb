@@ -1243,7 +1243,10 @@ const senderEl=$('sender');
 bindSenderDefault(senderEl,(senderEl&&senderEl.value.trim())||'Keluarga Besar');
 
 const msgEl=$('message');
-if(msgEl&&!msgEl.value.trim())msgEl.value=DEFAULT_MESSAGE;
+if(msgEl){
+ msgEl.defaultValue=DEFAULT_MESSAGE;
+ msgEl.value=DEFAULT_MESSAGE;
+}
 
 ['recipient','message','format'].forEach(id=>{
  const el=$(id);
