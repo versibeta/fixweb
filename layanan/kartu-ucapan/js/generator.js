@@ -37,6 +37,37 @@ const formats=[
 ['landscape','Landscape',1200,900]
 ];
 
+const SOCIAL_META={
+ ig:{
+  label:'Instagram',
+  url:'https://www.instagram.com/',
+  svg:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>'
+ },
+ tt:{
+  label:'TikTok',
+  url:'https://www.tiktok.com/upload',
+  svg:'<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>'
+ },
+ fb:{
+  label:'Facebook',
+  url:'https://www.facebook.com/',
+  svg:'<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M13.5 22v-8.2h2.7l.4-3.2h-3.1V8.5c0-.9.3-1.6 1.6-1.6h1.7V4.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.1 1.5-4.1 4.2v2.4H8v3.2h2.8V22h2.7z"/></svg>'
+ },
+ wa:{
+  label:'WhatsApp',
+  url:'https://api.whatsapp.com/send',
+  svg:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20.5 11.9a8.5 8.5 0 0 1-12.6 7.4L3 20.7l1.5-4.7a8.5 8.5 0 1 1 16-4.1Z"/><path d="M8.7 8.8c.2-.4.4-.4.7-.4h.6c.2 0 .4.1.5.4l.7 1.7c.1.2.1.5 0 .7l-.4.5c-.1.2-.2.4 0 .6.3.5.9 1.2 1.6 1.7.7.5 1.3.7 1.6.8.2.1.4 0 .5-.2l.4-.5c.2-.2.4-.2.7-.1l1.6.8c.2.1.4.3.4.5 0 .4-.2 1-.6 1.3-.4.3-1 .5-1.7.3-.9-.2-2.1-.8-3.4-1.9-1.1-1-1.9-2.1-2.3-3.1-.3-.8-.1-1.5.2-1.9Z"/></svg>'
+ },
+ share:{
+  label:'Bagikan',
+  url:'',
+  svg:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>'
+ }
+};
+
+// Ganti dengan URL/path gambar QRIS dukungan developer Anda bila tersedia
+const QRIS_FALLBACK_SRC='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="280" height="320" viewBox="0 0 280 320"><rect width="280" height="320" rx="18" fill="#ffffff"/><rect x="18" y="18" width="244" height="44" rx="10" fill="#0f172a"/><text x="140" y="46" text-anchor="middle" fill="#fde68a" font-family="Arial,sans-serif" font-size="18" font-weight="700">QRIS DUKUNGAN</text><rect x="52" y="84" width="176" height="176" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/><path fill="#0f172a" d="M68 100h48v48H68zm8 8v32h32v-32zm96-8h48v48h-48zm8 8v32h32v-32zM68 196h48v48H68zm8 8v32h32v-32zm56-104h16v16h-16zm24 0h16v32h-16zm-24 32h32v16h-32zm-8 32h24v16h-24zm40 0h48v16h-48zm-16 24h16v40h-16zm32 16h32v24h-32z"/><text x="140" y="286" text-anchor="middle" fill="#334155" font-family="Arial,sans-serif" font-size="13" font-weight="600">Pasang gambar QRIS asli di halaman</text><text x="140" y="304" text-anchor="middle" fill="#64748b" font-family="Arial,sans-serif" font-size="11">atau QRIS_FALLBACK_SRC</text></svg>');
+
 let selected=0,photo=null,version=0,wallpaper="none";
 const canvas=$('canvas');
 if(!canvas)return;
@@ -803,18 +834,23 @@ function drawSenderBadge(c,{cx,cy,avatarSize,labelText,theme,photoImg,isThumb=fa
  c.restore();
 }
 
-function syncShareIcons(fmtId){
- const box=document.querySelector('.fw-share-icons');
- if(!box)return;
- const isIg=fmtId.startsWith('ig-');
- const isTt=fmtId==='tiktok';
- const isFb=fmtId.startsWith('fb-');
- const isWa=fmtId.startsWith('wa-');
- box.querySelectorAll('button[data-net]').forEach(btn=>{
-  const net=btn.dataset.net;
-  const active=(net==='ig'&&isIg)||(net==='tt'&&isTt)||(net==='fb'&&isFb)||(net==='wa'&&isWa);
-  btn.dataset.active=active?'true':'false';
- });
+function getNetForFormat(fmtId){
+ if(fmtId.startsWith('ig-'))return 'ig';
+ if(fmtId==='tiktok')return 'tt';
+ if(fmtId.startsWith('fb-'))return 'fb';
+ if(fmtId.startsWith('wa-'))return 'wa';
+ return 'share';
+}
+
+function syncFormatShareIcon(fmtId){
+ const btn=document.querySelector('.fw-format-share-btn');
+ if(!btn)return;
+ const net=getNetForFormat(fmtId);
+ const meta=SOCIAL_META[net]||SOCIAL_META.share;
+ btn.dataset.net=net;
+ btn.setAttribute('aria-label','Bagikan ke '+meta.label);
+ btn.setAttribute('title','Bagikan ke '+meta.label);
+ btn.innerHTML=meta.svg;
 }
 
 function render(){
@@ -876,7 +912,7 @@ function render(){
 
    let titleSize=Math.min(u*.070,ch*.055);
    ctx.font=`600 ${titleSize}px Arial`;
-   while(c.measureText('Selamat Tahun Baru').width>cw*.88&&titleSize>12){
+   while(ctx.measureText('Selamat Tahun Baru').width>cw*.88&&titleSize>12){
     titleSize--;
     ctx.font=`600 ${titleSize}px Arial`;
    }
@@ -1074,7 +1110,7 @@ function render(){
 
  const shareEl=$('share');
  if(shareEl)shareEl.textContent='Bagikan ke '+f[1];
- syncShareIcons(f[0]);
+ syncFormatShareIcon(f[0]);
 }
 
 const templatesEl=$('templates');
@@ -1300,91 +1336,103 @@ if(dlBtn)dlBtn.onclick=()=>{
  setStatus('Unduhan diproses.');
 };
 
-function shareToSocial(net,label){
+async function shareCurrentFormat(){
  const curFmt=formats.find(f=>f[0]===(formatEl?formatEl.value:'ig-feed'))||formats[0];
- const dataUrl=canvas.toDataURL('image/png');
- const a=document.createElement('a');
- a.download=`fixweb-2027-${curFmt[0]}.png`;
- a.href=dataUrl;
- a.click();
+ const net=getNetForFormat(curFmt[0]);
+ const meta=SOCIAL_META[net]||SOCIAL_META.share;
+ const fileName=`fixweb-2027-${curFmt[0]}.png`;
 
- const msg=encodeURIComponent('Kartu Tahun Baru 2027');
- const urls={
-  wa:`https://wa.me/?text=${msg}`,
-  ig:'https://www.instagram.com/',
-  tt:'https://www.tiktok.com/upload',
-  fb:'https://www.facebook.com/'
- };
- if(urls[net])window.open(urls[net],'_blank','noopener,noreferrer');
- setStatus(`PNG diunduh. Membuka ${label}...`);
-}
-
-function addSocialShareIcons(){
- if(!dlBtn||document.querySelector('.fw-share-icons'))return;
-
- const style=document.createElement('style');
- style.textContent=`
-  .fw-share-icons{display:inline-flex;align-items:center;gap:6px;margin-left:8px;vertical-align:middle}
-  .fw-share-icon-btn{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0;border:1px solid rgba(148,163,184,.35);border-radius:10px;background:rgba(15,23,42,.82);color:#e2e8f0;cursor:pointer;transition:.16s ease}
-  .fw-share-icon-btn:hover{border-color:#fbbf24;color:#fde68a;transform:translateY(-1px)}
-  .fw-share-icon-btn[data-active="true"]{border-color:#f59e0b;box-shadow:0 0 0 2px rgba(245,158,11,.25)}
- `;
- document.head.append(style);
-
- const nets=[
-  {net:'wa',label:'WhatsApp',svg:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20.5 11.9a8.5 8.5 0 0 1-12.6 7.4L3 20.7l1.5-4.7a8.5 8.5 0 1 1 16-4.1Z"/><path d="M8.7 8.8c.2-.4.4-.4.7-.4h.6c.2 0 .4.1.5.4l.7 1.7c.1.2.1.5 0 .7l-.4.5c-.1.2-.2.4 0 .6.3.5.9 1.2 1.6 1.7.7.5 1.3.7 1.6.8.2.1.4 0 .5-.2l.4-.5c.2-.2.4-.2.7-.1l1.6.8c.2.1.4.3.4.5 0 .4-.2 1-.6 1.3-.4.3-1 .5-1.7.3-.9-.2-2.1-.8-3.4-1.9-1.1-1-1.9-2.1-2.3-3.1-.3-.8-.1-1.5.2-1.9Z"/></svg>'},
-  {net:'ig',label:'Instagram',svg:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>'},
-  {net:'tt',label:'TikTok',svg:'<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>'},
-  {net:'fb',label:'Facebook',svg:'<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M13.5 22v-8.2h2.7l.4-3.2h-3.1V8.5c0-.9.3-1.6 1.6-1.6h1.7V4.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.1 1.5-4.1 4.2v2.4H8v3.2h2.8V22h2.7z"/></svg>'}
- ];
-
- const wrap=document.createElement('span');
- wrap.className='fw-share-icons';
- wrap.setAttribute('role','group');
- wrap.setAttribute('aria-label','Bagikan ke media sosial');
-
- nets.forEach(item=>{
-  const b=document.createElement('button');
-  b.type='button';
-  b.className='fw-share-icon-btn';
-  b.dataset.net=item.net;
-  b.setAttribute('aria-label','Bagikan ke '+item.label);
-  b.setAttribute('title','Bagikan ke '+item.label);
-  b.innerHTML=item.svg;
-  b.addEventListener('click',()=>shareToSocial(item.net,item.label));
-  wrap.append(b);
- });
-
- dlBtn.insertAdjacentElement('afterend',wrap);
-}
-
-const shareBtn=$('share');
-
-if(shareBtn)shareBtn.onclick=async()=>{
  try{
   const blob=await new Promise(r=>canvas.toBlob(r,'image/png'));
   if(!blob)throw Error();
-
-  const file=new File([blob],'kartu-2027.png',{type:'image/png'});
-
+  const file=new File([blob],fileName,{type:'image/png'});
   if(navigator.canShare&&navigator.canShare({files:[file]})){
    await navigator.share({
     files:[file],
-    title:'Kartu Tahun Baru 2027'
+    title:`Kartu Tahun Baru 2027 · ${curFmt[1]}`
    });
-  }else{
-   setStatus('Unduh PNG lalu bagikan melalui aplikasi tujuan.');
+   return;
   }
-
  }catch(e){
-  if(e.name!=='AbortError'){
-   setStatus('Berbagi tidak tersedia. Unduh PNG lalu bagikan.');
-  }
+  if(e&&e.name==='AbortError')return;
  }
-};
 
-function findSupportTarget(){
- return document.querySelector('#donate,#support,[data-support],[href*="saweria"],[href*="trakteer"],[href*="ko-fi"],[href*="sociabuzz"]');
+ const a=document.createElement('a');
+ a.download=fileName;
+ a.href=canvas.toDataURL('image/png');
+ a.click();
+ if(meta.url)window.open(meta.url,'_blank','noopener,noreferrer');
+ setStatus(`PNG diunduh. Bagikan ke ${meta.label}.`);
+}
+
+function addFormatShareIcon(){
+ if(!dlBtn||document.querySelector('.fw-format-share-btn'))return;
+
+ const style=document.createElement('style');
+ style.textContent=`
+  .fw-format-share-btn{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;margin-left:8px;padding:0;border:1px solid rgba(148,163,184,.38);border-radius:10px;background:rgba(15,23,42,.88);color:#fde68a;cursor:pointer;vertical-align:middle;transition:.16s ease}
+  .fw-format-share-btn:hover{border-color:#f59e0b;background:rgba(30,41,59,.96);transform:translateY(-1px)}
+ `;
+ document.head.append(style);
+
+ const btn=document.createElement('button');
+ btn.type='button';
+ btn.className='fw-format-share-btn';
+ btn.addEventListener('click',shareCurrentFormat);
+ dlBtn.insertAdjacentElement('afterend',btn);
+}
+
+const shareBtn=$('share');
+if(shareBtn)shareBtn.onclick=shareCurrentFormat;
+
+function findQrisSrc(){
+ const direct=document.querySelector('#qris-img,[data-qris]');
+ if(direct){
+  if(direct.tagName==='IMG'&&direct.currentSrc)return direct.currentSrc;
+  const ds=direct.getAttribute('data-qris');
+  if(ds)return ds;
+ }
+ const host=document.querySelector('#donate,#support,[data-support]');
+ if(host){
+  const img=host.querySelector('img[src*="qris" i],img[alt*="qris" i],img');
+  if(img&&(img.currentSrc||img.src))return img.currentSrc||img.src;
+ }
+ return QRIS_FALLBACK_SRC;
+}
+
+function openQrisModal(){
+ let modal=document.querySelector('.fw-qris-modal');
+ if(!modal){
+  const style=document.createElement('style');
+  style.textContent=`
+   .fw-qris-modal{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(2,6,23,.72);backdrop-filter:blur(6px)}
+   .fw-qris-modal[data-open="true"]{display:flex}
+   .fw-qris-card{position:relative;width:min(340px,100%);padding:18px;border-radius:16px;background:#0f172a;border:1px solid rgba(148,163,184,.32);color:#f8fafc;text-align:center;box-shadow:0 20px 45px rgba(0,0,0,.45)}
+   .fw-qris-title{margin:0 0 12px;font:700 16px/1.3 Arial,sans-serif;color:#fde68a}
+   .fw-qris-img{display:block;width:100%;max-width:260px;height:auto;margin:0 auto;border-radius:12px;background:#fff}
+   .fw-qris-close{position:absolute;top:10px;right:10px;width:30px;height:30px;border:0;border-radius:999px;background:rgba(255,255,255,.12);color:#f8fafc;font:700 16px/1 Arial,sans-serif;cursor:pointer}
+   .fw-qris-close:hover{background:rgba(255,255,255,.22)}
+  `;
+  document.head.append(style);
+
+  modal=document.createElement('div');
+  modal.className='fw-qris-modal';
+  modal.setAttribute('role','dialog');
+  modal.setAttribute('aria-modal','true');
+  modal.setAttribute('aria-label','QRIS Dukungan Pengembang');
+  modal.innerHTML='<div class="fw-qris-card"><button type="button" class="fw-qris-close" aria-label="Tutup QRIS">×</button><h3 class="fw-qris-title">Dukungan Pengembang (QRIS)</h3><img class="fw-qris-img" alt="QRIS Dukungan Pengembang"></div>';
+  modal.addEventListener('click',e=>{
+   if(e.target===modal||e.target.closest('.fw-qris-close'))modal.dataset.open='false';
+  });
+  document.addEventListener('keydown',e=>{
+   if(e.key==='Escape')modal.dataset.open='false';
+  });
+  document.body.append(modal);
+ }
+
+ const img=modal.querySelector('.fw-qris-img');
+ if(img)img.src=findQrisSrc();
+ modal.dataset.open='true';
 }
 
 function addTimelineNav(){
@@ -1456,29 +1504,13 @@ function addTimelineNav(){
  div.setAttribute('aria-hidden','true');
  nav.append(div);
 
- const supportEl=findSupportTarget();
- const supportBtn=document.createElement(supportEl&&supportEl.tagName==='A'&&supportEl.href?'a':'button');
+ const supportBtn=document.createElement('button');
+ supportBtn.type='button';
  supportBtn.className='fw-timeline-btn fw-timeline-support';
- supportBtn.setAttribute('aria-label','Dukungan pengembang');
- supportBtn.setAttribute('title','Dukungan pengembang');
+ supportBtn.setAttribute('aria-label','QRIS Dukungan Pengembang');
+ supportBtn.setAttribute('title','QRIS Dukungan Pengembang');
  supportBtn.innerHTML=icons.support;
-
- if(supportBtn.tagName==='A'){
-  supportBtn.href=supportEl.href;
-  supportBtn.target=supportEl.target||'_blank';
-  supportBtn.rel='noopener noreferrer';
- }else{
-  supportBtn.type='button';
-  supportBtn.addEventListener('click',()=>{
-   if(supportEl){
-    supportEl.scrollIntoView({behavior:'smooth',block:'center'});
-    if(typeof supportEl.click==='function')supportEl.click();
-   }else{
-    window.location.hash='support';
-    setStatus('Bagian dukungan pengembang belum terpasang di halaman.');
-   }
-  });
- }
+ supportBtn.addEventListener('click',openQrisModal);
  nav.append(supportBtn);
 
  document.body.append(nav);
@@ -1500,7 +1532,7 @@ function addTimelineNav(){
  window.addEventListener('scroll',updateActive,{passive:true});
 }
 
-addSocialShareIcons();
+addFormatShareIcon();
 addTimelineNav();
 render();
 
