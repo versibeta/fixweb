@@ -161,10 +161,16 @@ function roundRectPath(c,x,y,w,h,r){
 
 function drawSenderBadge(c,{cx,cy,avatarSize,labelText,theme,photoImg,isThumb=false}){
  const [,base,deep,accent]=theme;
- const outerR=avatarSize*.56,ringW=Math.max(2,outerR*.11),innerR=outerR-ringW;
- const labelPad=Math.max(10,avatarSize*.24),pillH=avatarSize*.78,overlap=outerR*.22;
- const maxPillW=isThumb?196:Math.max(avatarSize*2.1,avatarSize*3.8);
- let fontSize=isThumb?Math.max(11,avatarSize*.27):Math.max(14,avatarSize*.34);
+ const outerR=avatarSize*.58;
+ const ringGoldW=Math.max(2.5,outerR*.115);
+ const innerGapW=Math.max(1.2,outerR*.045);
+ const photoR=outerR-ringGoldW-innerGapW;
+ const pillH=avatarSize*.72;
+ const overlap=outerR*.42;
+ const labelPad=Math.max(12,avatarSize*.26);
+ const maxPillW=isThumb?196:Math.max(avatarSize*2.3,avatarSize*4.1);
+ let fontSize=isThumb?Math.max(11,avatarSize*.26):Math.max(14,avatarSize*.33);
+
  c.save();
  c.font=`700 ${fontSize}px Arial`;
  while(c.measureText(labelText).width+labelPad*2+overlap>maxPillW&&fontSize>(isThumb?9:12)){
@@ -172,55 +178,77 @@ function drawSenderBadge(c,{cx,cy,avatarSize,labelText,theme,photoImg,isThumb=fa
   c.font=`700 ${fontSize}px Arial`;
  }
  const textW=Math.min(maxPillW-labelPad*2-overlap,c.measureText(labelText).width);
- const pillW=Math.max(avatarSize*1.2,textW+labelPad*2+overlap);
+ const pillW=Math.max(avatarSize*1.35,textW+labelPad*2+overlap);
  const totalW=outerR+pillW;
  const ax=cx-totalW/2+outerR;
  const px=ax+outerR-overlap;
  const pillY=cy-pillH/2;
 
- const pillFill=mixColor(base,'#ffffff',.16);
- const pillBorder=mixColor(base,accent,.55);
+ const goldGrad=c.createLinearGradient(ax-outerR,cy-outerR,px+pillW,cy+outerR);
+ goldGrad.addColorStop(0,'#fff0a6');
+ goldGrad.addColorStop(.35,'#f1c453');
+ goldGrad.addColorStop(.72,mixColor('#d39624',accent,.22));
+ goldGrad.addColorStop(1,'#ffe999');
+
+ const pillFill=mixColor(deep,'#000000',.18);
+ const pillTint=mixColor(base,'#ffffff',.10);
+
+ // 1. Kapsul nama menyatu di belakang sisi kanan cincin avatar (dengan border emas).
  c.save();
- c.shadowColor='rgba(0,0,0,.38)';
- c.shadowBlur=Math.max(4,avatarSize*.16);
- c.shadowOffsetY=Math.max(2,avatarSize*.05);
+ c.shadowColor='rgba(0,0,0,.48)';
+ c.shadowBlur=Math.max(6,avatarSize*.20);
+ c.shadowOffsetY=Math.max(2,avatarSize*.07);
  roundRectPath(c,px,pillY,pillW,pillH,pillH/2);
- c.fillStyle=pillFill;
+ const pGrad=c.createLinearGradient(px,pillY,px,pillY+pillH);
+ pGrad.addColorStop(0,pillTint);
+ pGrad.addColorStop(1,pillFill);
+ c.fillStyle=pGrad;
  c.fill();
  c.shadowColor='transparent';
- c.strokeStyle=pillBorder;
- c.lineWidth=Math.max(1.5,avatarSize*.025);
+ c.lineWidth=Math.max(2,ringGoldW*.62);
+ c.strokeStyle=goldGrad;
  c.stroke();
+ c.restore();
+
+ // Teks nama pengirim.
+ c.save();
  c.fillStyle='#ffffff';
  c.textAlign='center';
  c.textBaseline='middle';
  c.font=`700 ${fontSize}px Arial`;
- c.fillText(labelText,px+overlap+(pillW-overlap)/2,cy+Math.max(0.5,fontSize*.04),pillW-overlap-labelPad*1.2);
- c.restore();
-
- c.save();
  c.shadowColor='rgba(0,0,0,.45)';
- c.shadowBlur=Math.max(6,avatarSize*.18);
- c.shadowOffsetY=Math.max(2,avatarSize*.06);
- c.beginPath();c.arc(ax,cy,outerR+ringW*.45,0,Math.PI*2);
- c.fillStyle='#f8fafc';c.fill();
+ c.shadowBlur=Math.max(2,fontSize*.14);
+ c.shadowOffsetY=1;
+ const textLeft=ax+outerR*.72;
+ const textRight=px+pillW-labelPad*.55;
+ c.fillText(labelText,(textLeft+textRight)/2,cy+Math.max(0.5,fontSize*.04),Math.max(20,textRight-textLeft));
+ c.restore();
+
+ // 2. Cincin emas ganda di sekeliling foto avatar.
+ c.save();
+ c.shadowColor='rgba(0,0,0,.55)';
+ c.shadowBlur=Math.max(8,avatarSize*.22);
+ c.shadowOffsetY=Math.max(2,avatarSize*.08);
+ c.beginPath();c.arc(ax,cy,outerR,0,Math.PI*2);
+ c.fillStyle=goldGrad;c.fill();
  c.restore();
 
  c.save();
- c.beginPath();c.arc(ax,cy,outerR,0,Math.PI*2);
- c.fillStyle=accent;c.fill();
- c.beginPath();c.arc(ax,cy,innerR,0,Math.PI*2);
+ c.beginPath();c.arc(ax,cy,outerR-ringGoldW*.45,0,Math.PI*2);
+ c.strokeStyle=mixColor(deep,'#000000',.35);
+ c.lineWidth=Math.max(1.2,ringGoldW*.28);
+ c.stroke();
+ c.beginPath();c.arc(ax,cy,photoR,0,Math.PI*2);
  c.fillStyle=deep;c.fill();
- c.beginPath();c.arc(ax,cy,innerR*.95,0,Math.PI*2);
  c.clip();
  if(photoImg){
-  const k=Math.max((innerR*2)/photoImg.width,(innerR*2)/photoImg.height);
+  const k=Math.max((photoR*2)/photoImg.width,(photoR*2)/photoImg.height);
   const dw=photoImg.width*k,dh=photoImg.height*k;
   c.drawImage(photoImg,ax-dw/2,cy-dh/2,dw,dh);
  }else{
-  c.fillStyle='#e8edf4';c.fillRect(ax-innerR,cy-innerR,innerR*2,innerR*2);
-  c.fillStyle='#7d8999';c.beginPath();c.arc(ax,cy-innerR*.20,innerR*.27,0,Math.PI*2);c.fill();
-  c.beginPath();c.arc(ax,cy+innerR*.55,innerR*.48,Math.PI,0);c.fill();
+  c.fillStyle='#e8edf4';c.fillRect(ax-photoR,cy-photoR,photoR*2,photoR*2);
+  c.fillStyle='#7d8999';c.beginPath();c.arc(ax,cy-photoR*.20,photoR*.27,0,Math.PI*2);c.fill();
+  c.beginPath();c.arc(ax,cy+photoR*.55,photoR*.48,Math.PI,0);c.fill();
  }
  c.restore();
  c.restore();
