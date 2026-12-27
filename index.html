@@ -15,67 +15,98 @@
 <body>
   <div class="wrap">
     <div id="menu-slot" data-menu="/partials/menu.html">
-      <nav>
+      <header class="site-header">
         <a class="brand" href="/">fixweb.id</a>
         <div class="nav-links">
-          <a class="btn" href="#tools">Tools</a>
-          <a class="btn" href="#layanan-aktif">Daftar Layanan</a>
+          <button type="button" class="btn sidebar-toggle" aria-expanded="false" aria-controls="sidebar-layanan">
+            Menu Layanan
+          </button>
           <a class="btn btn-primary" href="/home/">Masuk / Akun</a>
         </div>
-      </nav>
+      </header>
     </div>
 
-    <section class="hero">
-      <div>
-        <h1>Hitung margin jualan &amp; bereskan 1 bug web tanpa drama.</h1>
-        <p class="muted">
-          Gunakan kalkulator margin di samping gratis tanpa daftar. Butuh simpan riwayat atau kelola sesi? Masuk lewat <code>/home/</code>.
-        </p>
-        <div style="display:flex; gap:.65rem; flex-wrap:wrap;">
-          <a class="btn btn-primary" href="#layanan-aktif" data-tab="all">Lihat Daftar Layanan</a>
-          <a class="btn" href="#tools" data-tab="tools">Micro-Tools</a>
-        </div>
+    <div class="app-shell">
+      <div id="sidebar-mount">
+        <aside id="sidebar-layanan" class="sidebar" aria-label="Daftar layanan">
+          <div class="sidebar-head">
+            <strong>Navigasi</strong>
+            <span class="gh-count" id="gh-count-all">0</span>
+          </div>
+          <div class="sidebar-group">
+            <button type="button" class="sidebar-group-btn" aria-expanded="true" data-group-toggle>
+              <span>Utama</span>
+              <span class="sidebar-chevron" aria-hidden="true">▾</span>
+            </button>
+            <div class="sidebar-list">
+              <a class="sidebar-link is-active" href="#tools" data-tab="tools">
+                <span>Micro-Tools</span>
+                <span class="gh-count">3</span>
+              </a>
+              <a class="sidebar-link" href="#layanan-aktif" data-tab="all">
+                <span>Semua Layanan Aktif</span>
+                <span class="gh-count" id="gh-count-sidebar-all">0</span>
+              </a>
+            </div>
+          </div>
+          <div id="sidebar-dynamic-groups" class="sidebar-dynamic-groups"></div>
+        </aside>
       </div>
 
-      <div class="card">
-        <strong>Kalkulator Margin Bersih Instan</strong>
-        <label for="harga">Harga Jual (Rp)</label>
-        <input id="harga" type="number" value="150000" min="0" />
-        <label for="modal">Modal / HPP (Rp)</label>
-        <input id="modal" type="number" value="85000" min="0" />
-        <label for="fee">Potongan / Fee (%)</label>
-        <input id="fee" type="number" value="8" min="0" max="100" step="0.5" />
-        <div class="result" id="calc-out">Memuat hasil...</div>
-      </div>
-    </section>
+      <main class="app-main">
+        <section class="hero">
+          <div>
+            <h1>Hitung margin jualan &amp; bereskan 1 bug web tanpa drama.</h1>
+            <p class="muted">
+              Gunakan kalkulator margin di samping gratis tanpa daftar. Butuh simpan riwayat atau kelola sesi? Masuk lewat <code>/home/</code>.
+            </p>
+            <div style="display:flex; gap:.65rem; flex-wrap:wrap;">
+              <a class="btn btn-primary" href="#layanan-aktif" data-tab="all">Lihat Daftar Layanan</a>
+              <a class="btn" href="#tools" data-tab="tools">Micro-Tools</a>
+            </div>
+          </div>
 
-    <section id="tools" style="margin-bottom:2.5rem;">
-      <h2 style="margin:0 0 .8rem;">Micro-Tools Gratis</h2>
-      <div class="grid-3">
-        <div class="card">
-          <h3>Kalkulator Fee &amp; Margin</h3>
-          <p class="muted">Hitung laba bersih setelah potongan marketplace dan biaya kemasan.</p>
-          <a class="btn" href="/home/">Simpan Riwayat (Login)</a>
-        </div>
-        <div class="card">
-          <h3>Generator Terbilang &amp; Invoice</h3>
-          <p class="muted">Ubah nominal Rupiah ke teks rapi untuk kwitansi dan penawaran.</p>
-          <a class="btn" href="/home/">Buka Akun</a>
-        </div>
-        <div class="card">
-          <h3>Profil &amp; Sesi User</h3>
-          <p class="muted">Cek status login Google, ID Supabase, dan waktu kedaluwarsa sesi.</p>
-          <a class="btn" href="/home/users/index.html">Buka Profil</a>
-        </div>
-      </div>
-    </section>
+          <div class="card">
+            <strong>Kalkulator Margin Bersih Instan</strong>
+            <label for="harga">Harga Jual (Rp)</label>
+            <input id="harga" type="number" value="150000" min="0" />
+            <label for="modal">Modal / HPP (Rp)</label>
+            <input id="modal" type="number" value="85000" min="0" />
+            <label for="fee">Potongan / Fee (%)</label>
+            <input id="fee" type="number" value="8" min="0" max="100" step="0.5" />
+            <div class="result" id="calc-out">Memuat hasil...</div>
+          </div>
+        </section>
 
-    <div id="layanan-aktif" data-manifest="/layanan/manifest.json">
-      <section id="jasa" class="card" style="margin-bottom:2.5rem;">
-        <h2 style="margin:0 0 .35rem;">Jasa Fix 1 Masalah Teknis (Harga Jelas)</h2>
-        <p class="muted" style="margin:0 0 .85rem;">Memuat daftar layanan aktif...</p>
-        <a class="btn" href="/layanan/fix-bug/card.html">Buka Paket Fix</a>
-      </section>
+        <section id="tools" style="margin-bottom:2.5rem;">
+          <h2 style="margin:0 0 .8rem;">Micro-Tools Gratis</h2>
+          <div class="grid-3">
+            <div class="card">
+              <h3>Kalkulator Fee &amp; Margin</h3>
+              <p class="muted">Hitung laba bersih setelah potongan marketplace dan biaya kemasan.</p>
+              <a class="btn" href="/home/">Simpan Riwayat (Login)</a>
+            </div>
+            <div class="card">
+              <h3>Generator Terbilang &amp; Invoice</h3>
+              <p class="muted">Ubah nominal Rupiah ke teks rapi untuk kwitansi dan penawaran.</p>
+              <a class="btn" href="/home/">Buka Akun</a>
+            </div>
+            <div class="card">
+              <h3>Profil &amp; Sesi User</h3>
+              <p class="muted">Cek status login Google, ID Supabase, dan waktu kedaluwarsa sesi.</p>
+              <a class="btn" href="/home/users/index.html">Buka Profil</a>
+            </div>
+          </div>
+        </section>
+
+        <div id="layanan-aktif" data-manifest="/layanan/manifest.json">
+          <section id="jasa" class="card" style="margin-bottom:2.5rem;">
+            <h2 style="margin:0 0 .35rem;">Jasa Fix 1 Masalah Teknis (Harga Jelas)</h2>
+            <p class="muted" style="margin:0 0 .85rem;">Memuat daftar layanan aktif...</p>
+            <a class="btn" href="/layanan/fix-bug/card.html">Buka Paket Fix</a>
+          </section>
+        </div>
+      </main>
     </div>
 
     <footer>
