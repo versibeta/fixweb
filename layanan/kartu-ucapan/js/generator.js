@@ -310,11 +310,11 @@ function render(){
   c.strokeStyle=streakGrad;c.lineWidth=Math.max(1.5,u*.0032);
   c.beginPath();c.moveTo(w*.22,h*.412);c.quadraticCurveTo(w*.5,h*.402,w*.78,h*.412);c.stroke();
   c.restore();
-  const msgTop=h*.445,msgBottom=h*.715,maxW=w*.80;let msgSize=Math.min(u*.050,h*.040),lines=[];
+  const msgTop=h*.430,msgBottom=h*.715,maxW=w*.80;let msgSize=Math.min(u*.050,h*.040),lines=[];
   do{c.font=`400 ${msgSize}px Arial`;lines=wrap(c,msg,maxW);if(lines.length*msgSize*1.48<=msgBottom-msgTop)break;msgSize-=1}while(msgSize>12);
-  c.font=`400 ${msgSize}px Arial`;c.fillStyle=soft;c.textAlign='left';c.textBaseline='middle';
+  c.font=`400 ${msgSize}px Arial`;c.fillStyle=soft;c.textAlign='center';c.textBaseline='middle';
   const lineH=msgSize*1.48,totalH=lines.length*lineH,bodyY=msgTop+Math.max(0,(msgBottom-msgTop-totalH)/2)+lineH/2;
-  lines.forEach((ln,i)=>c.fillText(ln,(w-maxW)/2,bodyY+i*lineH,maxW));
+  lines.forEach((ln,i)=>c.fillText(ln,w/2,bodyY+i*lineH,maxW));
   c.strokeStyle=line;c.lineWidth=Math.max(2,u*.0025);c.beginPath();c.moveTo(padX,h*.778);c.lineTo(w-padX,h*.778);c.stroke();
   const avatar=Math.min(u*.195,h*.142,w*.245),ay=h*.858;
   const senderLabel=(sender||'NAMA PENGIRIM').toUpperCase();
@@ -326,9 +326,9 @@ function render(){
   const msg=($('message')?$('message').value:'').trim(),bottom=h*.79;
   const msgWidth=w*.80;let size=u*.035,lines=[];
   do{c.font=`${size}px Arial`;lines=wrap(c,msg,msgWidth);if(lines.length*size*1.3<=bottom-top)break;size-=1}while(size>10);
-  c.font=`${size}px Arial`;c.fillStyle=accent;c.textAlign='left';c.textBaseline='middle';
+  c.font=`${size}px Arial`;c.fillStyle=accent;c.textAlign='center';c.textBaseline='middle';
   const y=top+Math.max(0,(bottom-top-lines.length*size*1.3)/2);
-  lines.forEach((l,i)=>c.fillText(l,(w-msgWidth)/2,y+(i+.5)*size*1.3,msgWidth));
+  lines.forEach((l,i)=>c.fillText(l,w/2,y+(i+.5)*size*1.3,msgWidth));
   text(c,($('sender')?$('sender').value:'').trim(),w/2,h*.87,w*.8,u*.038,accent);text(c,'fixweb.id',w/2,h*.95,w*.5,u*.018,accent);
  }
  const sizeEl=$('size');if(sizeEl)sizeEl.textContent=`${f[1]} · ${w} × ${h} px`;
