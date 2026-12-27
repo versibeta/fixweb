@@ -93,20 +93,32 @@
   function setActiveTab(tabKey, shouldScroll) {
     activeFilter = tabKey || "all";
 
-    document.querySelectorAll(".gh-tab").forEach((tab) => {
-      tab.classList.toggle("is-active", tab.getAttribute("data-tab") === activeFilter);
+    document.querySelectorAll(".sidebar-link").forEach((link) => {
+      link.classList.toggle("is-active", link.getAttribute("data-tab") === activeFilter);
     });
 
     if (toolsSection) {
-      toolsSection.style.display = activeFilter === "tools" ? "" : "block";
+      toolsSection.style.display = "block";
     }
 
     const panels = layananHost?.querySelectorAll(".layanan-panel") || [];
     panels.forEach((panel) => {
       const slug = panel.getAttribute("data-slug");
-      const show = activeFilter === "all" || activeFilter === "tools" || slug === activeFilter;
+      const group = panel.getAttribute("data-group");
+      const show =
+        activeFilter === "all" ||
+        activeFilter === "tools" ||
+        slug === activeFilter ||
+        group === activeFilter;
       panel.hidden = !show;
     });
+
+    const sidebar = document.getElementById("sidebar-layanan");
+    const toggleBtn = document.querySelector(".sidebar-toggle");
+    if (sidebar && window.innerWidth <= 900) {
+      sidebar.classList.remove("is-open");
+      toggleBtn?.setAttribute("aria-expanded", "false");
+    }
 
     if (shouldScroll) {
       const target = activeFilter === "tools" ? toolsSection : layananHost;
@@ -114,20 +126,54 @@
     }
   }
 
-  function syncMenuTabs() {
+  function groupManifestItems(items) {
+    const map = new Map();
+    items.forEach((item) => {
+      const groupName = String(item.group || "Lainnya").trim() || "Lainnya";
+      if (!map.has(groupName)) map.set(groupName, []);
+      map.get(groupName).push(item);
+    });
+    return map;
+  }
+
+  function syncSidebarGroups() {
+    const total = manifestItems.length;
     const countAll = document.getElementById("gh-count-all");
-    const dynamicWrap = document.getElementById("gh-dynamic-tabs");
-    if (countAll) countAll.textContent = String(manifestItems.length);
-    if (!dynamicWrap) return;
+    const countSidebarAll = document.getElementById("gh-count-sidebar-all");
+    const dynamicGroupsEl = document.getElementById("sidebar-dynamic-groups");
 
-    dynamicWrap.innerHTML = manifestItems
-      .map((item) => {
-        const slug = escapeHtml(item.slug || "");
-        const label = escapeHtml(item.tabLabel || item.fallbackTitle || item.slug || "Layanan");
-        return `<a class="gh-tab" href="#layanan-${slug}" data-tab="${slug}">${label}</a>`;
-      })
-      .join("");
+    if (countAll) countAll.textContent = String(total);
+    if (countSidebarAll) countSidebarAll.textContent = String(total);
+    if (!dynamicGroupsEl) return;
 
+    const grouped = groupManifestItems(manifestItems);
+    const html = [];
+
+    grouped.forEach((items, groupName) => {
+      const safeGroup = escapeHtml(groupName);
+      const linksHtml = items
+        .map((item) => {
+          const slug = escapeHtml(item.slug || "");
+          const label = escapeHtml(item.tabLabel || item.fallbackTitle || item.slug || "Layanan");
+          return `<a class="sidebar-link" href="#layanan-${slug}" data-tab="${slug}">
+            <span>${label}</span>
+          </a>`;
+        })
+        .join("");
+
+      html.push(`<div class="sidebar-group">
+        <button type="button" class="sidebar-group-btn" aria-expanded="true" data-group-toggle>
+          <span>${safeGroup}</span>
+          <span class="sidebar-group-meta">
+            <span class="gh-count">${items.length}</span>
+            <span class="sidebar-chevron" aria-hidden="true">▾</span>
+          </span>
+        </button>
+        <div class="sidebar-list">${linksHtml}</div>
+      </div>`);
+    });
+
+    dynamicGroupsEl.innerHTML = html.join("\n");
     setActiveTab(activeFilter, false);
   }
 
@@ -139,9 +185,9 @@
       const res = await fetch(menuUrl, { cache: "no-store" });
       if (!res.ok) throw new Error("Gagal memuat menu");
       menuSlot.innerHTML = await res.text();
-      syncMenuTabs();
+      syncSidebarGroups();
     } catch {
-      // Fallback menu di index.html tetap tampil
+      // Fallback tetap tampil
     }
   }
 
@@ -166,13 +212,14 @@
           <h2 style="margin:0 0 .35rem;">Daftar Layanan</h2>
           <p class="muted" style="margin:0;">Belum ada layanan yang diaktifkan untuk periode ini.</p>
         </section>`;
-        syncMenuTabs();
+        syncSidebarGroups();
         return;
       }
 
       const panels = await Promise.all(
         aktif.map(async (item) => {
           const slug = escapeHtml(item.slug || "");
+          const group = escapeHtml(String(item.group || "Lainnya").trim() || "Lainnya");
           let html = "";
           try {
             const r = await fetch(item.card, { cache: "no-store" });
@@ -181,18 +228,35 @@
           } catch {
             html = renderFallbackCard(item);
           }
-          return `<div id="layanan-${slug}" class="layanan-panel" data-slug="${slug}">${html}</div>`;
+          return `<div id="layanan-${slug}" class="layanan-panel" data-slug="${slug}" data-group="${group}">${html}</div>`;
         })
       );
 
       layananHost.innerHTML = `${renderPeriodeHeader(periode, aktif.length)}${panels.join("\n")}`;
-      syncMenuTabs();
+      syncSidebarGroups();
     } catch {
       // Fallback bawaan tetap tampil
     }
   }
 
   document.addEventListener("click", (e) => {
+    const toggleBtn = e.target.closest(".sidebar-toggle");
+    if (toggleBtn) {
+      const sidebar = document.getElementById("sidebar-layanan");
+      if (sidebar) {
+        const isOpen = sidebar.classList.toggle("is-open");
+        toggleBtn.setAttribute("aria-expanded", String(isOpen));
+      }
+      return;
+    }
+
+    const groupBtn = e.target.closest("[data-group-toggle]");
+    if (groupBtn) {
+      const expanded = groupBtn.getAttribute("aria-expanded") === "true";
+      groupBtn.setAttribute("aria-expanded", String(!expanded));
+      return;
+    }
+
     const tabLink = e.target.closest("[data-tab]");
     if (tabLink) {
       e.preventDefault();
