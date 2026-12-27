@@ -1,0 +1,108 @@
+(function () {
+  const WA_NUMBER = "6285882827510";
+  const hargaEl = document.getElementById("harga");
+  const modalEl = document.getElementById("modal");
+  const feeEl = document.getElementById("fee");
+  const outEl = document.getElementById("calc-out");
+  const layananHost = document.getElementById("layanan-aktif");
+
+  const fmtCurr = (n) =>
+    new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(n);
+  const fmtNum = (n) =>
+    new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 }).format(n);
+
+  function hitung() {
+    const harga = Number(hargaEl?.value) || 0;
+    const modal = Number(modalEl?.value) || 0;
+    const feePct = Number(feeEl?.value) || 0;
+    const feeRp = harga * (feePct / 100);
+    const laba = harga - modal - feeRp;
+    const margin = harga > 0 ? ((laba / harga) * 100).toFixed(1) : "0.0";
+    if (outEl) {
+      outEl.innerHTML = `Fee: <b>${fmtCurr(feeRp)}</b> · Laba: <b>${fmtCurr(laba)}</b> (${margin}%)`;
+    }
+    return { harga, modal, feePct, feeRp, laba, margin };
+  }
+
+  function buildWaUrl() {
+    const namaEl = document.getElementById("wa-nama");
+    const paketEl = document.getElementById("wa-paket");
+    const catatanEl = document.getElementById("wa-catatan");
+
+    const calc = hitung();
+    const lines = [
+      "Halo fixweb.id, saya mau order paket perbaikan 1 masalah.",
+      `Nama/Toko: ${(namaEl?.value || "-").trim()}`,
+      `Paket: ${paketEl?.value || "-"}`,
+      `Hasil Kalkulator: Harga Rp ${fmtNum(calc.harga)} | Modal Rp ${fmtNum(calc.modal)} | Fee ${calc.feePct}% (Rp ${fmtNum(calc.feeRp)}) | Laba Rp ${fmtNum(calc.laba)} (${calc.margin}%)`,
+    ];
+
+    const catatan = (catatanEl?.value || "").trim();
+    if (catatan) lines.push(`URL & Masalah: ${catatan}`);
+    lines.push("Konfirmasi: Saya setuju scope 1 masalah & aturan DP/revisi fixweb.id.");
+
+    const cleanNum = String(WA_NUMBER).replace(/\D/g, "");
+    return `https://api.whatsapp.com/send?phone=${cleanNum}&text=${encodeURIComponent(lines.join("\n"))}`;
+  }
+
+  async function muatLayananAktif() {
+    if (!layananHost) return;
+    const manifestUrl = layananHost.getAttribute("data-manifest");
+    if (!manifestUrl) return;
+
+    try {
+      const res = await fetch(manifestUrl, { cache: "no-store" });
+      if (!res.ok) throw new Error("Gagal memuat manifest");
+      const data = await res.json();
+
+      const aktif = (Array.isArray(data) ? data : data.items || []).filter(
+        (item) => item && item.aktif === true && item.card
+      );
+      if (!aktif.length) return;
+
+      const htmlList = await Promise.all(
+        aktif.map(async (item) => {
+          const r = await fetch(item.card, { cache: "no-store" });
+          if (!r.ok) throw new Error("Gagal memuat card: " + item.card);
+          return r.text();
+        })
+      );
+
+      layananHost.innerHTML = htmlList.join("\n");
+    } catch {
+      // Fallback bawaan di index.html tetap tampil
+    }
+  }
+
+  document.addEventListener("click", (e) => {
+    const pilihBtn = e.target.closest(".pilih-paket");
+    if (pilihBtn) {
+      const paketEl = document.getElementById("wa-paket");
+      const nilai = pilihBtn.getAttribute("data-paket");
+      if (paketEl && nilai) {
+        paketEl.value = nilai;
+        paketEl.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+      return;
+    }
+
+    const waBtn = e.target.closest("#wa-btn");
+    if (waBtn) {
+      e.preventDefault();
+      e.stopPropagation();
+      const url = buildWaUrl();
+      const opened = window.open(url, "_blank", "noopener,noreferrer");
+      if (!opened) {
+        window.location.assign(url);
+      }
+    }
+  });
+
+  [hargaEl, modalEl, feeEl].forEach((el) => {
+    el?.addEventListener("input", hitung);
+    el?.addEventListener("change", hitung);
+  });
+
+  hitung();
+  muatLayananAktif();
+})();
