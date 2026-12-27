@@ -14,14 +14,16 @@
 </head>
 <body>
   <div class="wrap">
-    <nav>
-      <a class="brand" href="/">fixweb.id</a>
-      <div class="nav-links">
-        <a class="btn" href="#tools">Tools</a>
-        <a class="btn" href="#jasa">Jasa Fix</a>
-        <a class="btn btn-primary" href="/home/">Masuk / Akun</a>
-      </div>
-    </nav>
+    <div id="menu-slot" data-menu="/partials/menu.html">
+      <nav>
+        <a class="brand" href="/">fixweb.id</a>
+        <div class="nav-links">
+          <a class="btn" href="#tools">Tools</a>
+          <a class="btn" href="#layanan-aktif">Daftar Layanan</a>
+          <a class="btn btn-primary" href="/home/">Masuk / Akun</a>
+        </div>
+      </nav>
+    </div>
 
     <section class="hero">
       <div>
@@ -30,8 +32,8 @@
           Gunakan kalkulator margin di samping gratis tanpa daftar. Butuh simpan riwayat atau kelola sesi? Masuk lewat <code>/home/</code>.
         </p>
         <div style="display:flex; gap:.65rem; flex-wrap:wrap;">
-          <a class="btn btn-primary" href="#jasa">Lihat Paket Fix</a>
-          <a class="btn" href="#tools">Micro-Tools</a>
+          <a class="btn btn-primary" href="#layanan-aktif" data-tab="all">Lihat Daftar Layanan</a>
+          <a class="btn" href="#tools" data-tab="tools">Micro-Tools</a>
         </div>
       </div>
 
@@ -72,7 +74,7 @@
       <section id="jasa" class="card" style="margin-bottom:2.5rem;">
         <h2 style="margin:0 0 .35rem;">Jasa Fix 1 Masalah Teknis (Harga Jelas)</h2>
         <p class="muted" style="margin:0 0 .85rem;">Memuat daftar layanan aktif...</p>
-        <a class="btn" href="/layanan/fixbug/card.html">Buka Paket Fix</a>
+        <a class="btn" href="/layanan/fix-bug/card.html">Buka Paket Fix</a>
       </section>
     </div>
 
