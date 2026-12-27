@@ -1,6 +1,8 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
 
+const DEFAULT_MESSAGE='Selamat menyongsong 2027\nSemoga penuh berkah, kesehatan, dan pencapaian gemilang 🤍';
+
 const themes=[
 ['Formal Navy','#062b61','#00132f','#8fb9e8','formal'],
 ['Royal Blue','#123f83','#061b45','#a8cfff','formal'],
@@ -514,15 +516,19 @@ function addWallpaperPicker(){
 }
 
 function wrap(c,s,max){
- let lines=[],line='';
- for(const word of s.split(/\s+/)){
-  const n=line?line+' '+word:word;
-  if(line&&c.measureText(n).width>max){
-   lines.push(line);
-   line=word;
-  }else line=n;
+ const lines=[];
+ for(const para of String(s).split(/\r?\n/)){
+  let line='';
+  for(const word of para.trim().split(/\s+/)){
+   if(!word)continue;
+   const n=line?line+' '+word:word;
+   if(line&&c.measureText(n).width>max){
+    lines.push(line);
+    line=word;
+   }else line=n;
+  }
+  if(line)lines.push(line);
  }
- if(line)lines.push(line);
  return lines;
 }
 
@@ -1236,6 +1242,9 @@ if(formatEl){
 const senderEl=$('sender');
 bindSenderDefault(senderEl,(senderEl&&senderEl.value.trim())||'Keluarga Besar');
 
+const msgEl=$('message');
+if(msgEl&&!msgEl.value.trim())msgEl.value=DEFAULT_MESSAGE;
+
 ['recipient','message','format'].forEach(id=>{
  const el=$(id);
  if(el)el.addEventListener('input',render);
@@ -1291,7 +1300,7 @@ if(resetBtn)resetBtn.onclick=()=>{
  if($('recipient'))$('recipient').value='';
 
  if($('message')){
-  $('message').value='Semoga tahun 2027 membawa kesehatan, kebahagiaan, dan kesuksesan untuk kita semua.';
+  $('message').value=DEFAULT_MESSAGE;
  }
 
  if(formatEl)formatEl.value='ig-feed';
