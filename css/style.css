@@ -20,3 +20,33 @@ input, select { width:100%; padding:.65rem .75rem; border:1px solid var(--line);
 footer { border-top:1px solid var(--line); padding:1.5rem 0; color:var(--muted); font-size:.88rem; display:flex; justify-content:space-between; flex-wrap:wrap; gap:1rem; }
 @media (max-width: 780px) { .hero { grid-template-columns: 1fr; } }
 
+/* Menu Tab ala GitHub */
+.gh-nav { border-bottom: 1px solid var(--line); margin-bottom: 1.75rem; }
+.gh-nav-top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .5rem 0 .85rem; flex-wrap: wrap; }
+.gh-tabs { display: flex; align-items: center; gap: .25rem; overflow-x: auto; scrollbar-width: none; }
+.gh-tabs::-webkit-scrollbar { display: none; }
+.gh-tabs-dynamic { display: inline-flex; align-items: center; gap: .25rem; }
+.gh-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  padding: .65rem .9rem;
+  text-decoration: none;
+  color: var(--muted);
+  font-weight: 600;
+  font-size: .92rem;
+  white-space: nowrap;
+  border-bottom: 2px solid transparent;
+}
+.gh-tab:hover { color: var(--ink); }
+.gh-tab.is-active { color: var(--ink); border-bottom-color: #f97316; }
+.gh-count {
+  font-size: .75rem;
+  padding: .08rem .45rem;
+  border-radius: 999px;
+  background: #f1f5f9;
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+.layanan-panel[hidden] { display: none; }
