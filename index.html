@@ -4,14 +4,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>fixweb.id — Micro-Tools Web &amp; Jasa Fix 1 Masalah Teknis</title>
-  <meta name="description" content="Kalkulator margin instan dan paket perbaikan web harga jelas: Tambal Cepat (Rp150k), Auth Kilat (Rp350k), dan Launch Ready (Rp500k)." />
-  <link rel="canonical" href="https://fixweb.id/" />
-  <meta property="og:title" content="fixweb.id — Micro-Tools Web &amp; Jasa Fix 1 Masalah Teknis" />
-  <meta property="og:description" content="Hitung margin bersih lalu kirim scope langsung ke WhatsApp untuk Tambal Cepat, Auth Kilat Supabase/OAuth, atau Launch Ready." />
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://fixweb.id/" />
+  <meta name="description" content="Kalkulator margin instan dan paket perbaikan web harga jelas." />
   <link rel="stylesheet" href="/css/style.css" />
-  <link rel="stylesheet" href="/css/script.css" />
 </head>
 <body>
   <div class="wrap">
@@ -26,12 +20,15 @@
         <div class="header-right">
           <form class="menu-search" role="search" onsubmit="return false;">
             <input
+              id="menu-search-input"
               type="search"
-              placeholder="Cari layanan..."
+              placeholder="Cari layanan (/)..."
               aria-label="Cari layanan"
               autocomplete="off"
             />
-            <button type="button" class="btn btn-sm" aria-label="Reset pencarian">Reset</button>
+            <button type="button" id="menu-search-clear" class="btn btn-sm" aria-label="Reset pencarian">
+              Reset
+            </button>
           </form>
           <a class="btn btn-primary" href="/home/">Masuk / Akun</a>
         </div>
@@ -70,7 +67,7 @@
           <div>
             <h1>Hitung margin jualan &amp; bereskan 1 bug web tanpa drama.</h1>
             <p class="muted">
-              Gunakan kalkulator margin di samping gratis tanpa daftar. Butuh simpan riwayat atau kelola sesi? Masuk lewat <code>/home/</code>.
+              Gunakan kalkulator margin di samping gratis tanpa daftar. Tekan <code>/</code> untuk mencari layanan.
             </p>
             <div style="display:flex; gap:.65rem; flex-wrap:wrap;">
               <a class="btn btn-primary" href="#layanan-aktif" data-tab="all">Lihat Daftar Layanan</a>
@@ -90,20 +87,20 @@
           </div>
         </section>
 
-        <section id="tools" style="margin-bottom:2.5rem;">
+        <section id="tools" class="tool-section" style="margin-bottom:2.5rem;">
           <h2 style="margin:0 0 .8rem;">Micro-Tools Gratis</h2>
           <div class="grid-3">
-            <div class="card">
+            <div class="card" data-search-item="kalkulator fee margin">
               <h3>Kalkulator Fee &amp; Margin</h3>
               <p class="muted">Hitung laba bersih setelah potongan marketplace dan biaya kemasan.</p>
               <a class="btn" href="/home/">Simpan Riwayat (Login)</a>
             </div>
-            <div class="card">
+            <div class="card" data-search-item="generator terbilang invoice">
               <h3>Generator Terbilang &amp; Invoice</h3>
               <p class="muted">Ubah nominal Rupiah ke teks rapi untuk kwitansi dan penawaran.</p>
               <a class="btn" href="/home/">Buka Akun</a>
             </div>
-            <div class="card">
+            <div class="card" data-search-item="profil sesi user">
               <h3>Profil &amp; Sesi User</h3>
               <p class="muted">Cek status login Google, ID Supabase, dan waktu kedaluwarsa sesi.</p>
               <a class="btn" href="/home/users/index.html">Buka Profil</a>
@@ -131,14 +128,5 @@
   </div>
 
   <script src="/js/script.js" defer></script>
-  <script>
-    (function () {
-      const hasHashAuth = window.location.hash.includes("access_token=") || window.location.hash.includes("error=");
-      const hasCode = new URLSearchParams(window.location.search).has("code");
-      if (hasHashAuth || hasCode) {
-        window.location.replace("/home/" + window.location.search + window.location.hash);
-      }
-    })();
-  </script>
 </body>
 </html>
