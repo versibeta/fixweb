@@ -239,22 +239,53 @@
 
     function showToast(msg, type = 'info') {
       const wrap = document.getElementById('toastWrap');
+      if (!wrap) return;
+
       const colors = {
         info: 'border-brand-cyan/40 bg-navy-900/95 text-slate-100',
         success: 'border-brand-lime/40 bg-navy-900/95 text-brand-lime',
         error: 'border-rose-500/40 bg-navy-900/95 text-rose-300'
       };
       const icons = { info: 'info', success: 'check-circle-2', error: 'alert-circle' };
+      const isError = type === 'error';
       const el = document.createElement('div');
       el.className = `pointer-events-auto flex items-start gap-2.5 px-3.5 py-2.5 rounded-xl border shadow-xl text-xs font-medium backdrop-blur-md animate-fade-up ${colors[type] || colors.info}`;
-      el.innerHTML = `<i data-lucide="${icons[type] || 'info'}" class="w-4 h-4 shrink-0 mt-0.5"></i><span>${escHtml(msg)}</span>`;
+
+      const message = document.createElement('span');
+      message.className = 'min-w-0 flex-1 whitespace-pre-wrap break-words';
+      message.textContent = String(msg ?? '');
+
+      const icon = document.createElement('i');
+      icon.setAttribute('data-lucide', icons[type] || 'info');
+      icon.className = 'w-4 h-4 shrink-0 mt-0.5';
+      el.append(icon, message);
+
+      // Pesan error tetap terlihat sampai pengguna menutupnya sendiri.
+      if (isError) {
+        const close = document.createElement('button');
+        close.type = 'button';
+        close.className = 'shrink-0 ml-1 -mr-1 p-1 rounded-md text-rose-200/80 hover:text-white hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-rose-300/60';
+        close.setAttribute('aria-label', 'Tutup notifikasi');
+        close.title = 'Tutup';
+        close.innerHTML = '<i data-lucide="x" class="w-4 h-4"></i>';
+        close.addEventListener('click', () => el.remove());
+        el.appendChild(close);
+      }
+
       wrap.appendChild(el);
-      lucide.createIcons({ nodes: [el] });
-      setTimeout(() => {
-        el.style.opacity = '0';
-        el.style.transition = 'opacity 0.25s ease';
-        setTimeout(() => el.remove(), 260);
-      }, 3600);
+      if (window.lucide && typeof lucide.createIcons === 'function') {
+        lucide.createIcons({ nodes: [el] });
+      }
+
+      // Notifikasi informasi dan sukses tetap hilang otomatis setelah 3,6 detik.
+      if (!isError) {
+        setTimeout(() => {
+          if (!el.isConnected) return;
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.25s ease';
+          setTimeout(() => el.remove(), 260);
+        }, 3600);
+      }
     }
 
     function getVideoSrc(v) {
