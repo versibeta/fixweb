@@ -677,7 +677,7 @@
 
     // Optional: Hardcode your public GitHub username here before publishing to GitHub Pages
     // (leave empty '' to auto-detect from *.github.io URL or configure via UI)
-    const DEFAULT_GH_OWNER = '';
+    const DEFAULT_GH_OWNER = 'versibeta';
     const DEFAULT_GH_REPO = 'fixweb';
     const DEFAULT_GH_BRANCH = 'main';
     const DEFAULT_GH_PATH = 'video/upload';
@@ -881,17 +881,22 @@
       return s || 'video';
     }
 
+    const CUSTOM_SITE_ORIGIN = 'https://fixweb.id';
     function getSiteBaseUrl() {
+      const host = (window.location.hostname || '').toLowerCase();
+      if (host && host !== 'localhost' && host !== '127.0.0.1' && !host.endsWith('.github.io')) {
+        return window.location.origin;
+      }
+      if (CUSTOM_SITE_ORIGIN && (!host || host === 'localhost' || host === '127.0.0.1' || host.endsWith('.github.io'))) {
+        return CUSTOM_SITE_ORIGIN.replace(/\/+$/, '');
+      }
       if (ghConfig.owner && ghConfig.repo) {
         const isUserSite = ghConfig.repo.toLowerCase() === (ghConfig.owner.toLowerCase() + '.github.io');
         return isUserSite
           ? `https://${ghConfig.owner}.github.io`
           : `https://${ghConfig.owner}.github.io/${ghConfig.repo}`;
       }
-      const u = new URL(window.location.href);
-      u.search = '';
-      u.hash = '';
-      return u.toString().replace(/\/index\.html$/i, '').replace(/\/+$/, '');
+      return 'https://fixweb.id';
     }
 
     function showToast(msg, type = 'info') {
