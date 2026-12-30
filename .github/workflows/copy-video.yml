@@ -1,0 +1,40 @@
+
+name: Copy Video to FixWeb Media
+
+on:
+  workflow_dispatch:
+
+jobs:
+  copy-video:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source repository
+        uses: actions/checkout@v4
+        with:
+          path: source
+
+      - name: Checkout destination repository
+        uses: actions/checkout@v4
+        with:
+          repository: versibeta/fixweb-media
+          token: ${{ secrets.MEDIA_REPO_TOKEN }}
+          path: destination
+
+      - name: Copy video folder
+        run: |
+          mkdir -p destination
+          cp -a source/video/. destination/
+
+      - name: Commit and push
+        run: |
+          cd destination
+          git config user.name "GitHub Actions"
+          git config user.email "actions@github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Tidak ada perubahan."
+          else
+            git commit -m "Copy video files from fixweb"
+            git push
+          fi
