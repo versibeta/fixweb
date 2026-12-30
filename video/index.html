@@ -1,403 +1,475 @@
 
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FixWeb Video Vault — Library Video Premium</title>
+  <title>FixWeb Video Vault — GitHub Video Library</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            navy: {
+              950: '#020c1b',
+              900: '#04142c',
+              850: '#061c3a',
+              800: '#0a2549',
+              700: '#123363'
+            },
+            brand: {
+              cyan: '#00c8ff',
+              lime: '#c4f34d'
+            }
+          }
+        }
+      }
+    };
+  </script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-
-    :root {
-      --bg-base: #020c1b;
-      --bg-surface: #07172e;
-      --bg-card: #0a1f3d;
-      --border-soft: rgba(0, 200, 255, 0.14);
-      --border-strong: rgba(0, 200, 255, 0.35);
-      --accent-cyan: #00c8ff;
-      --accent-lime: #c4f34d;
-    }
-
-    * { box-sizing: border-box; }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: var(--bg-base);
-      color: #f1f5f9;
-      min-height: 100vh;
-      overflow-x: hidden;
-    }
-
     body {
-      background-image:
-        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(0, 180, 255, 0.14), transparent 60%),
-        radial-gradient(ellipse 50% 40% at 95% 20%, rgba(196, 243, 77, 0.06), transparent 55%),
-        radial-gradient(ellipse 60% 45% at 0% 85%, rgba(0, 140, 255, 0.08), transparent 60%);
-      background-attachment: fixed;
+      background:
+        radial-gradient(ellipse 80% 50% at 15% -10%, rgba(0, 200, 255, 0.14), transparent 60%),
+        radial-gradient(ellipse 60% 45% at 85% 0%, rgba(196, 243, 77, 0.08), transparent 55%),
+        #020c1b;
+      min-height: 100vh;
     }
-
     .glass {
-      background: rgba(10, 31, 61, 0.72);
+      background: rgba(6, 28, 58, 0.68);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      border: 1px solid var(--border-soft);
+      border: 1px solid rgba(255, 255, 255, 0.08);
     }
-
-    .glass-strong {
-      background: rgba(6, 21, 44, 0.92);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border: 1px solid var(--border-strong);
-    }
-
-    .video-card {
+    .glass-card {
+      background: linear-gradient(160deg, rgba(10, 37, 73, 0.72), rgba(4, 20, 44, 0.88));
+      border: 1px solid rgba(255, 255, 255, 0.08);
       transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
     }
-    .video-card:hover {
-      transform: translateY(-4px);
-      border-color: rgba(0, 200, 255, 0.42);
-      box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(0, 200, 255, 0.12);
+    .glass-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(0, 200, 255, 0.38);
+      box-shadow: 0 18px 40px -18px rgba(0, 200, 255, 0.32);
     }
-    .video-card.dragging {
+    .drag-over-zone {
+      border-color: #00c8ff !important;
+      background: rgba(0, 200, 255, 0.10) !important;
+      box-shadow: 0 0 0 3px rgba(0, 200, 255, 0.22), inset 0 0 30px rgba(0, 200, 255, 0.08);
+    }
+    .card-dragging {
       opacity: 0.45;
       transform: scale(0.97);
     }
-    .video-card.drag-over {
-      border-color: var(--accent-lime) !important;
-      box-shadow: 0 0 0 2px rgba(196, 243, 77, 0.35);
+    .card-drop-target {
+      border-color: #c4f34d !important;
+      box-shadow: 0 0 0 2px rgba(196, 243, 77, 0.55) !important;
     }
-
-    .dropzone-active {
-      border-color: var(--accent-cyan) !important;
-      background: rgba(0, 200, 255, 0.12) !important;
-      box-shadow: 0 0 36px rgba(0, 200, 255, 0.22) inset;
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
     }
-
-    /* Custom scrollbar */
     ::-webkit-scrollbar { width: 8px; height: 8px; }
-    ::-webkit-scrollbar-track { background: #030e20; }
-    ::-webkit-scrollbar-thumb { background: #193860; border-radius: 999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #265187; }
-
-    /* Toast slide-in */
-    @keyframes toastIn {
-      from { opacity: 0; transform: translateY(16px) scale(0.96); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
+    ::-webkit-scrollbar-track { background: #020c1b; }
+    ::-webkit-scrollbar-thumb { background: #163b6d; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #00c8ff; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
     }
-    .toast-anim { animation: toastIn 0.22s ease-out forwards; }
-
-    /* Modal fade */
-    @keyframes modalIn {
-      from { opacity: 0; transform: scale(0.96); }
-      to { opacity: 1; transform: scale(1); }
-    }
-    .modal-anim { animation: modalIn 0.18s ease-out forwards; }
+    .animate-fade-up { animation: fadeUp 0.25s ease-out both; }
   </style>
 </head>
-<body class="antialiased selection:bg-cyan-500/30 selection:text-white">
+<body class="text-slate-100 font-sans antialiased selection:bg-brand-cyan/30 selection:text-white">
 
   <!-- Hidden multi-file input -->
-  <input id="fileInput" type="file" accept="video/*" multiple class="hidden" />
+  <input id="fileInput" type="file" accept="video/*,.mp4,.webm,.mov,.m4v,.mkv,.ogg" multiple class="hidden" />
 
   <!-- Top Navbar -->
-  <header class="sticky top-0 z-40 border-b border-cyan-400/15 bg-[#020c1b]/85 backdrop-blur-xl">
-    <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+  <header class="sticky top-0 z-30 glass border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
       <!-- Brand -->
       <div class="flex items-center gap-3 min-w-0">
-        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-400/25 to-blue-600/25 border border-cyan-400/35 shadow-lg shadow-cyan-500/10">
-          <i data-lucide="play-circle" class="h-5 w-5 text-cyan-300"></i>
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-cyan to-blue-600 flex items-center justify-center shadow-lg shadow-brand-cyan/25 shrink-0">
+          <i data-lucide="play" class="w-4 h-4 text-navy-950 fill-navy-950 ml-0.5"></i>
         </div>
         <div class="min-w-0">
-          <div class="flex items-baseline gap-0.5 text-lg font-extrabold tracking-tight leading-none">
-            <span class="text-white">fixweb</span><span class="text-cyan-400">.id</span>
-            <span class="ml-2 hidden rounded-full bg-cyan-500/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-cyan-300 border border-cyan-400/25 sm:inline-block">Video Vault</span>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight truncate">
+              <span class="text-white">fixweb</span><span class="text-brand-cyan">.id</span>
+            </h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-brand-lime/15 text-brand-lime border border-brand-lime/30">Video Vault</span>
           </div>
-          <p class="mt-0.5 truncate text-[11px] text-slate-400">Library &amp; Studio Player Premium</p>
+          <p id="repoSubtitle" class="text-[11px] text-slate-400 truncate">Repo: fixweb/video/upload</p>
         </div>
       </div>
 
       <!-- Actions -->
-      <div class="flex items-center gap-2 shrink-0">
-        <button id="btnGithubGuide" type="button"
-          class="hidden items-center gap-1.5 rounded-xl border border-slate-700/80 bg-slate-900/70 px-3 py-2 text-xs font-medium text-slate-300 transition hover:border-cyan-400/40 hover:text-white sm:inline-flex">
-          <i data-lucide="github" class="h-3.5 w-3.5"></i>
-          <span>Panduan GitHub</span>
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="btnSyncGh" title="Sinkronisasi video dari folder GitHub"
+          class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 transition">
+          <i id="iconSyncGh" data-lucide="refresh-cw" class="w-4 h-4 text-brand-cyan"></i>
+          <span class="hidden md:inline">Sinkron</span>
         </button>
-        <button id="btnAddUrl" type="button"
-          class="inline-flex items-center gap-1.5 rounded-xl border border-cyan-400/30 bg-cyan-500/10 px-3 py-2 text-xs font-semibold text-cyan-200 transition hover:bg-cyan-500/20">
-          <i data-lucide="link" class="h-3.5 w-3.5"></i>
-          <span class="hidden sm:inline">Tambah URL</span>
+
+        <button id="btnOpenGithub" title="Pengaturan Repo GitHub & Panduan Hosting"
+          class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 transition">
+          <i data-lucide="github" class="w-4 h-4"></i>
+          <span id="ghBadgeText" class="hidden sm:inline">GitHub</span>
+          <span id="ghStatusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
         </button>
-        <button id="btnUploadTop" type="button"
-          class="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-cyan-400 to-sky-500 px-3.5 py-2 text-xs font-bold text-slate-950 shadow-lg shadow-cyan-500/25 transition hover:brightness-110 active:scale-[0.98]">
-          <i data-lucide="upload-cloud" class="h-4 w-4"></i>
-          <span>Upload Video</span>
+
+        <button id="btnOpenUrl" title="Tambah Video dari URL Eksternal"
+          class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 transition">
+          <i data-lucide="link" class="w-4 h-4 text-brand-cyan"></i>
+          <span class="hidden lg:inline">Tambah URL</span>
+        </button>
+
+        <button id="btnUploadTop"
+          class="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-gradient-to-r from-brand-cyan to-sky-400 hover:brightness-110 text-navy-950 shadow-lg shadow-brand-cyan/25 transition">
+          <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+          <span>Upload</span>
         </button>
       </div>
     </div>
   </header>
 
-  <main class="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Connection Banner (shown when GitHub owner not set yet) -->
+    <div id="setupBanner" class="hidden glass rounded-2xl p-4 border border-amber-400/30 bg-amber-500/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-start gap-3">
+        <i data-lucide="info" class="w-5 h-5 text-amber-300 shrink-0 mt-0.5"></i>
+        <div class="text-xs sm:text-sm text-amber-100/90 leading-relaxed">
+          <strong class="text-white">Atur Username GitHub Anda</strong> agar halaman otomatis membaca &amp; mem-publish video di folder
+          <code class="px-1.5 py-0.5 rounded bg-black/30 text-brand-lime text-[11px]">fixweb/video/upload</code>.
+          Saat sudah di-host di GitHub Pages, username akan terdeteksi otomatis.
+        </div>
+      </div>
+      <button id="btnBannerSetup" class="shrink-0 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-400 hover:bg-amber-300 text-navy-950 transition">
+        <i data-lucide="settings-2" class="w-3.5 h-3.5"></i> Atur Sekarang
+      </button>
+    </div>
 
     <!-- Stats Strip -->
-    <section class="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-      <div class="glass rounded-2xl p-4">
-        <div class="flex items-center justify-between text-slate-400">
-          <span class="text-xs font-medium">Total Video</span>
-          <i data-lucide="film" class="h-4 w-4 text-cyan-400"></i>
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div class="glass rounded-2xl p-4 flex items-center gap-3.5">
+        <div class="w-10 h-10 rounded-xl bg-brand-cyan/15 text-brand-cyan flex items-center justify-center shrink-0">
+          <i data-lucide="film" class="w-5 h-5"></i>
         </div>
-        <p id="statCount" class="mt-2 text-2xl font-extrabold text-white">0</p>
+        <div>
+          <p class="text-[11px] uppercase tracking-wider text-slate-400 font-medium">Total Video</p>
+          <p id="statCount" class="text-xl font-bold text-white leading-tight mt-0.5">0</p>
+        </div>
       </div>
-      <div class="glass rounded-2xl p-4">
-        <div class="flex items-center justify-between text-slate-400">
-          <span class="text-xs font-medium">Total Durasi</span>
-          <i data-lucide="clock" class="h-4 w-4 text-lime-300"></i>
+
+      <div class="glass rounded-2xl p-4 flex items-center gap-3.5">
+        <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-300 flex items-center justify-center shrink-0">
+          <i data-lucide="globe" class="w-5 h-5"></i>
         </div>
-        <p id="statDuration" class="mt-2 text-2xl font-extrabold text-white">00:00</p>
+        <div>
+          <p class="text-[11px] uppercase tracking-wider text-slate-400 font-medium">Tersimpan di GitHub</p>
+          <p id="statGithub" class="text-xl font-bold text-white leading-tight mt-0.5">0</p>
+        </div>
       </div>
-      <div class="glass rounded-2xl p-4">
-        <div class="flex items-center justify-between text-slate-400">
-          <span class="text-xs font-medium">Ukuran Tersimpan</span>
-          <i data-lucide="hard-drive" class="h-4 w-4 text-sky-400"></i>
+
+      <div class="glass rounded-2xl p-4 flex items-center gap-3.5">
+        <div class="w-10 h-10 rounded-xl bg-brand-lime/15 text-brand-lime flex items-center justify-center shrink-0">
+          <i data-lucide="hard-drive" class="w-5 h-5"></i>
         </div>
-        <p id="statSize" class="mt-2 text-2xl font-extrabold text-white">0 MB</p>
+        <div>
+          <p class="text-[11px] uppercase tracking-wider text-slate-400 font-medium">Total Ukuran</p>
+          <p id="statSize" class="text-xl font-bold text-white leading-tight mt-0.5">0 MB</p>
+        </div>
       </div>
-      <div class="glass rounded-2xl p-4">
-        <div class="flex items-center justify-between text-slate-400">
-          <span class="text-xs font-medium">Favorit</span>
-          <i data-lucide="star" class="h-4 w-4 text-amber-400"></i>
+
+      <div class="glass rounded-2xl p-4 flex items-center gap-3.5">
+        <div class="w-10 h-10 rounded-xl bg-amber-400/15 text-amber-300 flex items-center justify-center shrink-0">
+          <i data-lucide="star" class="w-5 h-5"></i>
         </div>
-        <p id="statFav" class="mt-2 text-2xl font-extrabold text-white">0</p>
+        <div>
+          <p class="text-[11px] uppercase tracking-wider text-slate-400 font-medium">Favorit</p>
+          <p id="statFav" class="text-xl font-bold text-white leading-tight mt-0.5">0</p>
+        </div>
       </div>
     </section>
 
     <!-- Drag & Drop Upload Zone -->
     <section id="dropZone"
-      class="group relative mb-6 flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-cyan-400/25 bg-[#06152c]/60 px-6 py-7 text-center transition hover:border-cyan-400/50 hover:bg-[#081c3a]/70">
-      <div class="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-cyan-500/15 text-cyan-300 border border-cyan-400/25 transition group-hover:scale-105">
-        <i data-lucide="clapperboard" class="h-6 w-6"></i>
-      </div>
-      <h2 class="text-sm font-bold text-white sm:text-base">
-        Tarik &amp; lepas file video di sini, atau <span class="text-cyan-400 underline decoration-cyan-400/50 underline-offset-4">pilih dari perangkat</span>
-      </h2>
-      <p class="mt-1.5 max-w-xl text-xs text-slate-400">
-        Mendukung MP4, WebM, MOV, M4V. Video disimpan aman secara lokal di browser (<span class="text-slate-300">IndexedDB</span>) sehingga tetap tersedia saat halaman dimuat ulang — cocok langsung dihosting di <span class="text-cyan-300">GitHub Pages</span>.
-      </p>
-      <div class="mt-3 flex flex-wrap items-center justify-center gap-2 text-[11px] text-slate-400">
-        <span class="inline-flex items-center gap-1 rounded-full bg-slate-800/80 px-2.5 py-1 border border-slate-700/70">
-          <i data-lucide="grip-vertical" class="h-3 w-3 text-lime-300"></i> Drag untuk urutkan
-        </span>
-        <span class="inline-flex items-center gap-1 rounded-full bg-slate-800/80 px-2.5 py-1 border border-slate-700/70">
-          <i data-lucide="image" class="h-3 w-3 text-cyan-300"></i> Auto thumbnail
-        </span>
-        <span class="inline-flex items-center gap-1 rounded-full bg-slate-800/80 px-2.5 py-1 border border-slate-700/70">
-          <i data-lucide="shield-check" class="h-3 w-3 text-emerald-300"></i> Tanpa batas server
-        </span>
+      class="relative rounded-2xl border-2 border-dashed border-white/15 bg-navy-900/50 hover:border-brand-cyan/50 hover:bg-navy-850/60 transition cursor-pointer p-5 sm:p-7 text-center group">
+      <div class="max-w-xl mx-auto flex flex-col sm:flex-row items-center justify-center gap-4">
+        <div class="w-12 h-12 rounded-2xl bg-brand-cyan/10 border border-brand-cyan/25 flex items-center justify-center text-brand-cyan group-hover:scale-105 transition shrink-0">
+          <i data-lucide="upload-cloud" class="w-6 h-6"></i>
+        </div>
+        <div class="text-center sm:text-left">
+          <p class="text-sm sm:text-base font-semibold text-white">
+            Tarik &amp; lepas file video ke sini, atau <span class="text-brand-cyan underline underline-offset-4">pilih file</span>
+          </p>
+          <p id="dropZoneHint" class="text-xs text-slate-400 mt-1">
+            Upload langsung ke <code class="text-brand-lime/90">fixweb/video/upload</code> (perlu Token Admin GitHub) agar bisa dilihat di semua perangkat.
+          </p>
+        </div>
       </div>
     </section>
 
+    <!-- Upload Progress Bar -->
+    <div id="uploadProgressWrap" class="hidden glass rounded-2xl p-4 space-y-2">
+      <div class="flex items-center justify-between text-xs font-medium">
+        <span id="uploadProgressLabel" class="text-slate-200 flex items-center gap-2">
+          <i data-lucide="loader-2" class="w-4 h-4 text-brand-cyan animate-spin"></i>
+          <span>Memproses video...</span>
+        </span>
+        <span id="uploadProgressPct" class="text-brand-cyan font-semibold">0%</span>
+      </div>
+      <div class="h-2 rounded-full bg-white/10 overflow-hidden">
+        <div id="uploadProgressBar" class="h-full bg-gradient-to-r from-brand-cyan to-brand-lime transition-all duration-200" style="width:0%"></div>
+      </div>
+    </div>
+
     <!-- Toolbar: Search, Filter Pills, Sort, View Toggle -->
-    <section class="mb-5 flex flex-col gap-3">
-      <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+    <section class="glass rounded-2xl p-3 sm:p-4 space-y-3">
+      <div class="flex flex-col md:flex-row md:items-center gap-3">
         <!-- Search -->
-        <div class="relative flex-1 lg:max-w-md">
-          <i data-lucide="search" class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"></i>
-          <input id="searchInput" type="text" placeholder="Cari judul, deskripsi, atau kategori..."
-            class="w-full rounded-xl border border-slate-700/80 bg-[#07172e] py-2.5 pl-10 pr-9 text-xs text-white placeholder-slate-400 outline-none transition focus:border-cyan-400/60 focus:ring-2 focus:ring-cyan-400/15 sm:text-sm" />
-          <button id="btnClearSearch" type="button" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white" title="Hapus pencarian">
-            <i data-lucide="x" class="h-4 w-4"></i>
+        <div class="relative flex-1">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input id="searchInput" type="text" placeholder="Cari judul, nama file, kategori, atau deskripsi..."
+            class="w-full pl-10 pr-9 py-2.5 rounded-xl bg-navy-950/70 border border-white/10 focus:border-brand-cyan focus:outline-none text-sm text-white placeholder:text-slate-500 transition" />
+          <button id="btnClearSearch" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-lg text-slate-400 hover:text-white">
+            <i data-lucide="x" class="w-3.5 h-3.5"></i>
           </button>
         </div>
 
         <!-- Right Controls -->
-        <div class="flex flex-wrap items-center gap-2">
+        <div class="flex items-center gap-2 flex-wrap sm:flex-nowrap">
           <select id="sortSelect"
-            class="rounded-xl border border-slate-700/80 bg-[#07172e] px-3 py-2 text-xs font-medium text-slate-200 outline-none transition focus:border-cyan-400/60">
-            <option value="custom">Urutan Kustom (Drag)</option>
-            <option value="newest">Terbaru</option>
+            class="px-3 py-2.5 rounded-xl bg-navy-950/70 border border-white/10 focus:border-brand-cyan focus:outline-none text-xs sm:text-sm text-slate-200 cursor-pointer">
+            <option value="manual">Urutan Manual</option>
+            <option value="newest">Terbaru Ditambahkan</option>
             <option value="oldest">Terlama</option>
-            <option value="title">Nama A–Z</option>
-            <option value="duration">Durasi Terpanjang</option>
+            <option value="title">Judul (A–Z)</option>
             <option value="size">Ukuran Terbesar</option>
+            <option value="duration">Durasi Terlama</option>
           </select>
 
-          <div class="inline-flex rounded-xl border border-slate-700/80 bg-[#07172e] p-1">
-            <button id="btnViewGrid" type="button" title="Tampilan Grid"
-              class="rounded-lg bg-cyan-500/20 p-1.5 text-cyan-300 transition">
-              <i data-lucide="layout-grid" class="h-4 w-4"></i>
+          <div class="inline-flex rounded-xl bg-navy-950/70 border border-white/10 p-1">
+            <button id="btnViewGrid" title="Tampilan Grid" class="p-1.5 rounded-lg bg-brand-cyan text-navy-950 transition">
+              <i data-lucide="layout-grid" class="w-4 h-4"></i>
             </button>
-            <button id="btnViewList" type="button" title="Tampilan Daftar"
-              class="rounded-lg p-1.5 text-slate-400 transition hover:text-white">
-              <i data-lucide="list" class="h-4 w-4"></i>
+            <button id="btnViewList" title="Tampilan Daftar" class="p-1.5 rounded-lg text-slate-400 hover:text-white transition">
+              <i data-lucide="list" class="w-4 h-4"></i>
             </button>
           </div>
 
-          <button id="btnClearAll" type="button" title="Hapus semua video"
-            class="hidden items-center gap-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs font-medium text-rose-300 transition hover:bg-rose-500/20">
-            <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
-            <span class="hidden sm:inline">Bersihkan</span>
+          <button id="btnClearLocal" title="Hapus semua video lokal sementara"
+            class="hidden items-center gap-1.5 px-3 py-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/25 text-xs font-medium text-rose-300 transition">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Bersihkan Lokal</span>
           </button>
         </div>
       </div>
 
       <!-- Category Pills -->
-      <div id="categoryBar" class="flex flex-wrap items-center gap-2"></div>
+      <div id="categoryBar" class="flex items-center gap-1.5 overflow-x-auto pb-0.5"></div>
     </section>
-
-    <!-- Upload Progress Bar -->
-    <div id="uploadProgressWrap" class="mb-5 hidden glass rounded-xl p-3.5">
-      <div class="flex items-center justify-between text-xs mb-2">
-        <span id="uploadProgressLabel" class="font-medium text-cyan-200 flex items-center gap-2">
-          <i data-lucide="loader-2" class="h-3.5 w-3.5 animate-spin"></i> Memproses video...
-        </span>
-        <span id="uploadProgressPct" class="text-slate-300 font-semibold">0%</span>
-      </div>
-      <div class="h-2 w-full overflow-hidden rounded-full bg-slate-800">
-        <div id="uploadProgressBar" class="h-full w-0 rounded-full bg-gradient-to-r from-cyan-400 to-lime-300 transition-all duration-200"></div>
-      </div>
-    </div>
 
     <!-- Video Grid / List Container -->
-    <section id="libraryContainer"></section>
+    <section id="librarySection">
+      <div id="libraryContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5"></div>
 
-    <!-- Empty State -->
-    <section id="emptyState" class="hidden rounded-2xl border border-slate-800/90 bg-[#051329]/70 px-6 py-14 text-center">
-      <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-800/80 text-cyan-300 border border-slate-700/80">
-        <i data-lucide="video-off" class="h-7 w-7"></i>
-      </div>
-      <h3 class="text-base font-bold text-white">Belum ada video di tampilan ini</h3>
-      <p id="emptyDesc" class="mx-auto mt-1.5 max-w-md text-xs text-slate-400">
-        Unggah file video dari perangkat kamu atau tambahkan tautan video MP4 langsung (misalnya dari repo GitHub atau CDN) untuk mulai menata library.
-      </p>
-      <div class="mt-5 flex flex-wrap items-center justify-center gap-2.5">
-        <button id="btnEmptyUpload" type="button"
-          class="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-cyan-400 to-sky-500 px-4 py-2.5 text-xs font-bold text-slate-950 transition hover:brightness-110">
-          <i data-lucide="upload-cloud" class="h-4 w-4"></i> Upload Video Sekarang
-        </button>
-        <button id="btnEmptyUrl" type="button"
-          class="inline-flex items-center gap-1.5 rounded-xl border border-cyan-400/35 bg-cyan-500/10 px-4 py-2.5 text-xs font-semibold text-cyan-200 transition hover:bg-cyan-500/20">
-          <i data-lucide="link" class="h-4 w-4"></i> Tambah URL Video
-        </button>
+      <!-- Empty State -->
+      <div id="emptyState" class="hidden glass rounded-2xl py-16 px-6 text-center">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-slate-400 mb-4">
+          <i data-lucide="clapperboard" class="w-8 h-8"></i>
+        </div>
+        <h3 id="emptyTitle" class="text-lg font-bold text-white">Belum ada video di library</h3>
+        <p id="emptyDesc" class="text-sm text-slate-400 max-w-md mx-auto mt-1.5 leading-relaxed">
+          Upload video MP4 langsung ke folder <code class="text-brand-cyan">fixweb/video/upload</code> di GitHub, atau tambahkan dari URL eksternal agar bisa ditonton &amp; dibagikan ke perangkat lain.
+        </p>
+        <div class="flex flex-wrap items-center justify-center gap-2.5 mt-6">
+          <button id="btnEmptyUpload" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-brand-cyan text-navy-950 hover:brightness-110 transition">
+            <i data-lucide="upload" class="w-4 h-4"></i> Upload Video
+          </button>
+          <button id="btnEmptyGithub" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 transition">
+            <i data-lucide="github" class="w-4 h-4"></i> Atur Repo GitHub
+          </button>
+        </div>
       </div>
     </section>
+
+    <!-- Footer -->
+    <footer class="pt-4 pb-8 text-center text-xs text-slate-500">
+      <p>
+        <span class="font-semibold text-slate-300">fixweb<span class="text-brand-cyan">.id</span></span> Video Vault &bull;
+        Sinkronisasi GitHub Folder <code class="text-slate-400">video/upload</code> &bull; Siap di-host di GitHub Pages
+      </p>
+    </footer>
   </main>
 
-  <!-- Footer -->
-  <footer class="mt-10 border-t border-cyan-400/10 py-6 text-center text-xs text-slate-500">
-    <p>
-      <span class="font-bold text-slate-300">fixweb<span class="text-cyan-400">.id</span></span> Video Vault ·
-      Siap dihosting langsung di GitHub Pages (1 file HTML mandiri)
-    </p>
-  </footer>
-
-  <!-- ===================== VIDEO PLAYER MODAL ===================== -->
-  <div id="playerModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 p-3 backdrop-blur-md sm:p-6">
-    <div class="modal-anim glass-strong relative flex w-full max-w-5xl flex-col overflow-hidden rounded-3xl shadow-2xl max-h-[94vh]">
+  <!-- CINEMA VIDEO PLAYER MODAL -->
+  <div id="playerModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-2 sm:p-6">
+    <div class="w-full max-w-5xl glass rounded-2xl overflow-hidden shadow-2xl border border-white/15 flex flex-col max-h-[94vh] animate-fade-up">
       <!-- Modal Header -->
-      <div class="flex items-center justify-between gap-3 border-b border-cyan-400/15 px-4 py-3 sm:px-6">
+      <div class="flex items-center justify-between gap-3 px-4 sm:px-5 py-3.5 border-b border-white/10 bg-navy-950/60">
         <div class="min-w-0">
           <div class="flex items-center gap-2">
-            <span id="playerCategory" class="shrink-0 rounded-full bg-cyan-500/15 px-2.5 py-0.5 text-[10px] font-semibold text-cyan-300 border border-cyan-400/25">Video</span>
-            <h3 id="playerTitle" class="truncate text-sm font-bold text-white sm:text-base">Judul Video</h3>
+            <h2 id="playerTitle" class="text-sm sm:text-base font-bold text-white truncate">Memutar Video</h2>
+            <span id="playerCategory" class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-brand-cyan/15 text-brand-cyan border border-brand-cyan/25">Konten</span>
           </div>
-          <p id="playerMeta" class="mt-0.5 truncate text-[11px] text-slate-400">—</p>
+          <p id="playerMeta" class="text-[11px] text-slate-400 truncate mt-0.5">—</p>
         </div>
-        <button id="btnClosePlayer" type="button" title="Tutup (Esc)"
-          class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-700/80 bg-slate-900/80 text-slate-300 transition hover:border-cyan-400/40 hover:text-white">
-          <i data-lucide="x" class="h-5 w-5"></i>
-        </button>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btnPlayerShare" title="Bagikan Link Video"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand-cyan/15 hover:bg-brand-cyan/25 border border-brand-cyan/30 text-brand-cyan text-xs font-semibold transition">
+            <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Bagikan</span>
+          </button>
+          <button id="btnPlayerFav" title="Favorit" class="p-2 rounded-lg text-slate-300 hover:bg-white/10 transition">
+            <i data-lucide="star" class="w-4 h-4"></i>
+          </button>
+          <button id="btnPlayerDownload" title="Unduh Video" class="p-2 rounded-lg text-slate-300 hover:bg-white/10 transition">
+            <i data-lucide="download" class="w-4 h-4"></i>
+          </button>
+          <button id="btnClosePlayer" title="Tutup (Esc)" class="p-2 rounded-lg text-slate-300 hover:bg-rose-500/20 hover:text-rose-300 transition">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
       </div>
 
       <!-- Video Surface -->
-      <div class="relative flex flex-1 items-center justify-center bg-black overflow-hidden min-h-[240px]">
-        <video id="mainVideo" class="max-h-[62vh] w-full object-contain outline-none" playsinline controls></video>
+      <div class="relative bg-black flex-1 flex items-center justify-center min-h-[240px] overflow-hidden">
+        <video id="mainVideo" class="w-full max-h-[65vh] object-contain" controls playsinline preload="metadata"></video>
       </div>
 
       <!-- Custom Quick Controls Bar -->
-      <div class="border-t border-cyan-400/15 bg-[#041024] px-4 py-3 sm:px-6">
-        <div class="flex flex-wrap items-center justify-between gap-2.5">
-          <div class="flex items-center gap-1.5 sm:gap-2">
-            <button id="btnPrevVid" type="button" title="Video sebelumnya"
-              class="rounded-lg border border-slate-700/80 bg-slate-900 p-2 text-slate-200 transition hover:border-cyan-400/40 hover:text-white disabled:opacity-40">
-              <i data-lucide="skip-back" class="h-4 w-4"></i>
-            </button>
-            <button id="btnBack10" type="button" title="Mundur 10 detik"
-              class="rounded-lg border border-slate-700/80 bg-slate-900 px-2.5 py-2 text-[11px] font-semibold text-slate-200 transition hover:border-cyan-400/40 hover:text-white">
-              -10d
-            </button>
-            <button id="btnPlayPause" type="button"
-              class="inline-flex items-center gap-1.5 rounded-lg bg-cyan-400 px-3.5 py-2 text-xs font-bold text-slate-950 transition hover:brightness-110">
-              <i data-lucide="play" class="h-4 w-4" id="iconPlayPause"></i>
-              <span id="txtPlayPause">Putar</span>
-            </button>
-            <button id="btnFwd10" type="button" title="Maju 10 detik"
-              class="rounded-lg border border-slate-700/80 bg-slate-900 px-2.5 py-2 text-[11px] font-semibold text-slate-200 transition hover:border-cyan-400/40 hover:text-white">
-              +10d
-            </button>
-            <button id="btnNextVid" type="button" title="Video berikutnya"
-              class="rounded-lg border border-slate-700/80 bg-slate-900 p-2 text-slate-200 transition hover:border-cyan-400/40 hover:text-white disabled:opacity-40">
-              <i data-lucide="skip-forward" class="h-4 w-4"></i>
-            </button>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-            <select id="speedSelect" title="Kecepatan putar"
-              class="rounded-lg border border-slate-700/80 bg-slate-900 px-2 py-1.5 text-xs font-medium text-slate-200 outline-none focus:border-cyan-400/50">
-              <option value="0.75">0.75×</option>
-              <option value="1" selected>1×</option>
-              <option value="1.25">1.25×</option>
-              <option value="1.5">1.5×</option>
-              <option value="2">2×</option>
-            </select>
-            <button id="btnLoop" type="button" title="Ulangi video"
-              class="rounded-lg border border-slate-700/80 bg-slate-900 p-2 text-slate-300 transition hover:border-cyan-400/40 hover:text-white">
-              <i data-lucide="repeat" class="h-4 w-4"></i>
-            </button>
-            <button id="btnPip" type="button" title="Picture-in-Picture"
-              class="rounded-lg border border-slate-700/80 bg-slate-900 p-2 text-slate-300 transition hover:border-cyan-400/40 hover:text-white">
-              <i data-lucide="picture-in-picture-2" class="h-4 w-4"></i>
-            </button>
-            <button id="btnDownloadVid" type="button" title="Unduh video"
-              class="inline-flex items-center gap-1 rounded-lg border border-cyan-400/30 bg-cyan-500/10 px-2.5 py-2 text-xs font-semibold text-cyan-200 transition hover:bg-cyan-500/20">
-              <i data-lucide="download" class="h-4 w-4"></i>
-              <span class="hidden sm:inline">Unduh</span>
-            </button>
-          </div>
+      <div class="px-4 sm:px-5 py-3 bg-navy-950/80 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-1.5">
+          <button id="btnPrevVid" title="Video Sebelumnya" class="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-slate-200 transition">
+            <i data-lucide="skip-back" class="w-4 h-4"></i>
+          </button>
+          <button id="btnSeekBack" title="Mundur 10 detik (←)" class="px-2.5 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-xs font-medium text-slate-200 transition">-10s</button>
+          <button id="btnPlayPause" title="Putar / Jeda (Spasi)" class="p-2 rounded-lg bg-brand-cyan text-navy-950 hover:brightness-110 transition">
+            <i id="iconPlayPause" data-lucide="play" class="w-4 h-4 fill-navy-950"></i>
+          </button>
+          <button id="btnSeekFwd" title="Maju 10 detik (→)" class="px-2.5 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-xs font-medium text-slate-200 transition">+10s</button>
+          <button id="btnNextVid" title="Video Berikutnya" class="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-slate-200 transition">
+            <i data-lucide="skip-forward" class="w-4 h-4"></i>
+          </button>
         </div>
-        <p id="playerDesc" class="mt-2.5 text-xs text-slate-400 leading-relaxed empty:hidden"></p>
+
+        <div class="flex items-center gap-2">
+          <label class="text-[11px] text-slate-400 hidden sm:inline">Kecepatan:</label>
+          <select id="speedSelect" class="px-2 py-1.5 rounded-lg bg-white/5 border border-white/10 text-xs text-slate-200 focus:outline-none focus:border-brand-cyan">
+            <option value="0.75">0.75×</option>
+            <option value="1" selected>1×</option>
+            <option value="1.25">1.25×</option>
+            <option value="1.5">1.5×</option>
+            <option value="2">2×</option>
+          </select>
+          <button id="btnLoop" title="Ulangi Video" class="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 transition">
+            <i data-lucide="repeat" class="w-4 h-4"></i>
+          </button>
+          <button id="btnPiP" title="Picture-in-Picture" class="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 transition">
+            <i data-lucide="picture-in-picture-2" class="w-4 h-4"></i>
+          </button>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- ===================== ADD URL MODAL ===================== -->
-  <div id="urlModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-    <div class="modal-anim glass-strong w-full max-w-md rounded-2xl p-5 shadow-2xl">
-      <div class="mb-4 flex items-center justify-between">
-        <h3 class="text-base font-bold text-white flex items-center gap-2">
-          <i data-lucide="link" class="h-4 w-4 text-cyan-400"></i> Tambah Video dari URL
-        </h3>
-        <button id="btnCloseUrl" type="button" class="text-slate-400 hover:text-white"><i data-lucide="x" class="h-5 w-5"></i></button>
+  <!-- SHARE MODAL -->
+  <div id="shareModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-md glass rounded-2xl border border-white/15 p-5 space-y-4 animate-fade-up">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-brand-cyan/15 text-brand-cyan flex items-center justify-center">
+            <i data-lucide="share-2" class="w-4 h-4"></i>
+          </div>
+          <h3 class="text-base font-bold text-white">Bagikan Video</h3>
+        </div>
+        <button id="btnCloseShare" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
       </div>
-      <form id="urlForm" class="space-y-3.5">
+
+      <p id="shareVideoTitle" class="text-sm font-medium text-slate-200 truncate">—</p>
+
+      <div id="shareLocalWarn" class="hidden rounded-xl bg-amber-500/10 border border-amber-400/25 p-3 text-xs text-amber-200 leading-relaxed">
+        Video ini masih tersimpan <strong>lokal di browser ini</strong>. Upload ke GitHub terlebih dahulu agar link bisa dibuka dari perangkat lain.
+      </div>
+
+      <div class="space-y-2.5">
         <div>
-          <label class="mb-1 block text-xs font-medium text-slate-300">URL Video MP4 / WebM</label>
+          <label class="block text-[11px] font-medium text-slate-400 mb-1">Link Halaman Video (Auto-Play)</label>
+          <div class="flex items-center gap-2">
+            <input id="sharePageUrl" type="text" readonly
+              class="flex-1 px-3 py-2 rounded-xl bg-navy-950/80 border border-white/10 text-xs text-slate-200 focus:outline-none" />
+            <button id="btnCopyPageUrl" class="shrink-0 px-3 py-2 rounded-xl bg-brand-cyan text-navy-950 text-xs font-semibold hover:brightness-110 transition">
+              Salin
+            </button>
+          </div>
+        </div>
+
+        <div id="shareRawWrap">
+          <label class="block text-[11px] font-medium text-slate-400 mb-1">Link Direct MP4</label>
+          <div class="flex items-center gap-2">
+            <input id="shareRawUrl" type="text" readonly
+              class="flex-1 px-3 py-2 rounded-xl bg-navy-950/80 border border-white/10 text-xs text-slate-200 focus:outline-none" />
+            <button id="btnCopyRawUrl" class="shrink-0 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-xs font-medium text-slate-200 transition">
+              Salin
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Social Quick Share -->
+      <div class="grid grid-cols-3 gap-2 pt-1">
+        <a id="shareWaLink" href="#" target="_blank" rel="noopener"
+          class="flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-xs font-semibold transition">
+          <i data-lucide="message-circle" class="w-4 h-4"></i> WhatsApp
+        </a>
+        <a id="shareTgLink" href="#" target="_blank" rel="noopener"
+          class="flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-300 text-xs font-semibold transition">
+          <i data-lucide="send" class="w-4 h-4"></i> Telegram
+        </a>
+        <button id="btnNativeShare"
+          class="flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-slate-200 text-xs font-semibold transition">
+          <i data-lucide="smartphone" class="w-4 h-4"></i> Lainnya
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD URL MODAL -->
+  <div id="urlModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-md glass rounded-2xl border border-white/15 p-5 space-y-4 animate-fade-up">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">Tambah Video dari URL</h3>
+        <button id="btnCloseUrl" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="urlForm" class="space-y-3">
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">URL Video Langsung (MP4/WebM) *</label>
           <input id="urlInput" type="url" required placeholder="https://raw.githubusercontent.com/.../video.mp4"
-            class="w-full rounded-xl border border-slate-700 bg-[#051329] px-3 py-2.5 text-xs text-white placeholder-slate-500 outline-none focus:border-cyan-400" />
+            class="w-full px-3.5 py-2.5 rounded-xl bg-navy-950/80 border border-white/10 focus:border-brand-cyan focus:outline-none text-sm text-white placeholder:text-slate-500" />
         </div>
         <div>
-          <label class="mb-1 block text-xs font-medium text-slate-300">Judul Video</label>
-          <input id="urlTitle" type="text" required placeholder="Contoh: Video Promo FixWeb.id"
-            class="w-full rounded-xl border border-slate-700 bg-[#051329] px-3 py-2.5 text-xs text-white placeholder-slate-500 outline-none focus:border-cyan-400" />
+          <label class="block text-xs font-medium text-slate-300 mb-1">Judul Video *</label>
+          <input id="urlTitle" type="text" required placeholder="Contoh: Promo FixWeb.ID"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-navy-950/80 border border-white/10 focus:border-brand-cyan focus:outline-none text-sm text-white placeholder:text-slate-500" />
         </div>
-        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="mb-1 block text-xs font-medium text-slate-300">Kategori</label>
-            <select id="urlCategory"
-              class="w-full rounded-xl border border-slate-700 bg-[#051329] px-3 py-2.5 text-xs text-white outline-none focus:border-cyan-400">
+            <label class="block text-xs font-medium text-slate-300 mb-1">Kategori</label>
+            <select id="urlCategory" class="w-full px-3 py-2.5 rounded-xl bg-navy-950/80 border border-white/10 focus:border-brand-cyan focus:outline-none text-sm text-white">
               <option value="Konten">Konten</option>
               <option value="Edukasi">Edukasi</option>
               <option value="Promo">Promo</option>
@@ -406,44 +478,43 @@
             </select>
           </div>
           <div>
-            <label class="mb-1 block text-xs font-medium text-slate-300">Durasi (opsional, detik)</label>
-            <input id="urlDuration" type="number" min="0" step="1" placeholder="mis. 60"
-              class="w-full rounded-xl border border-slate-700 bg-[#051329] px-3 py-2.5 text-xs text-white placeholder-slate-500 outline-none focus:border-cyan-400" />
+            <label class="block text-xs font-medium text-slate-300 mb-1">Durasi (detik)</label>
+            <input id="urlDuration" type="number" min="0" placeholder="Opsional"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-navy-950/80 border border-white/10 focus:border-brand-cyan focus:outline-none text-sm text-white placeholder:text-slate-500" />
           </div>
         </div>
         <div>
-          <label class="mb-1 block text-xs font-medium text-slate-300">Deskripsi (opsional)</label>
-          <textarea id="urlDesc" rows="2" placeholder="Catatan singkat tentang video ini..."
-            class="w-full rounded-xl border border-slate-700 bg-[#051329] px-3 py-2 text-xs text-white placeholder-slate-500 outline-none focus:border-cyan-400"></textarea>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Deskripsi</label>
+          <textarea id="urlDesc" rows="2" placeholder="Catatan singkat..."
+            class="w-full px-3.5 py-2 rounded-xl bg-navy-950/80 border border-white/10 focus:border-brand-cyan focus:outline-none text-sm text-white placeholder:text-slate-500"></textarea>
         </div>
-        <div class="flex items-center justify-end gap-2 pt-2">
-          <button id="btnCancelUrl" type="button" class="rounded-xl border border-slate-700 px-4 py-2 text-xs font-medium text-slate-300 hover:bg-slate-800">Batal</button>
-          <button type="submit" class="rounded-xl bg-gradient-to-r from-cyan-400 to-sky-500 px-4 py-2 text-xs font-bold text-slate-950 hover:brightness-110">Simpan ke Library</button>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="btnCancelUrl" class="px-4 py-2 rounded-xl text-sm text-slate-300 hover:bg-white/10 transition">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-brand-cyan text-navy-950 hover:brightness-110 transition">Simpan</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- ===================== EDIT METADATA MODAL ===================== -->
+  <!-- EDIT METADATA MODAL -->
   <div id="editModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-    <div class="modal-anim glass-strong w-full max-w-md rounded-2xl p-5 shadow-2xl">
-      <div class="mb-4 flex items-center justify-between">
-        <h3 class="text-base font-bold text-white flex items-center gap-2">
-          <i data-lucide="pencil" class="h-4 w-4 text-cyan-400"></i> Edit Detail Video
-        </h3>
-        <button id="btnCloseEdit" type="button" class="text-slate-400 hover:text-white"><i data-lucide="x" class="h-5 w-5"></i></button>
+    <div class="w-full max-w-md glass rounded-2xl border border-white/15 p-5 space-y-4 animate-fade-up">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">Edit Detail Video</h3>
+        <button id="btnCloseEdit" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
       </div>
-      <form id="editForm" class="space-y-3.5">
+      <form id="editForm" class="space-y-3">
         <input id="editId" type="hidden" />
         <div>
-          <label class="mb-1 block text-xs font-medium text-slate-300">Judul Video</label>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Judul Video *</label>
           <input id="editTitle" type="text" required
-            class="w-full rounded-xl border border-slate-700 bg-[#051329] px-3 py-2.5 text-xs text-white outline-none focus:border-cyan-400" />
+            class="w-full px-3.5 py-2.5 rounded-xl bg-navy-950/80 border border-white/10 focus:border-brand-cyan focus:outline-none text-sm text-white" />
         </div>
         <div>
-          <label class="mb-1 block text-xs font-medium text-slate-300">Kategori</label>
-          <select id="editCategory"
-            class="w-full rounded-xl border border-slate-700 bg-[#051329] px-3 py-2.5 text-xs text-white outline-none focus:border-cyan-400">
+          <label class="block text-xs font-medium text-slate-300 mb-1">Kategori</label>
+          <select id="editCategory" class="w-full px-3 py-2.5 rounded-xl bg-navy-950/80 border border-white/10 focus:border-brand-cyan focus:outline-none text-sm text-white">
             <option value="Konten">Konten</option>
             <option value="Edukasi">Edukasi</option>
             <option value="Promo">Promo</option>
@@ -452,927 +523,1523 @@
           </select>
         </div>
         <div>
-          <label class="mb-1 block text-xs font-medium text-slate-300">Deskripsi</label>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Deskripsi</label>
           <textarea id="editDesc" rows="3"
-            class="w-full rounded-xl border border-slate-700 bg-[#051329] px-3 py-2 text-xs text-white outline-none focus:border-cyan-400"></textarea>
+            class="w-full px-3.5 py-2 rounded-xl bg-navy-950/80 border border-white/10 focus:border-brand-cyan focus:outline-none text-sm text-white"></textarea>
         </div>
-        <div class="flex items-center justify-end gap-2 pt-2">
-          <button id="btnCancelEdit" type="button" class="rounded-xl border border-slate-700 px-4 py-2 text-xs font-medium text-slate-300 hover:bg-slate-800">Batal</button>
-          <button type="submit" class="rounded-xl bg-gradient-to-r from-cyan-400 to-sky-500 px-4 py-2 text-xs font-bold text-slate-950 hover:brightness-110">Simpan Perubahan</button>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="btnCancelEdit" class="px-4 py-2 rounded-xl text-sm text-slate-300 hover:bg-white/10 transition">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-brand-cyan text-navy-950 hover:brightness-110 transition">Simpan Perubahan</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- ===================== DELETE CONFIRM MODAL ===================== -->
+  <!-- DELETE CONFIRM MODAL -->
   <div id="deleteModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-    <div class="modal-anim glass-strong w-full max-w-sm rounded-2xl p-5 shadow-2xl">
-      <div class="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-rose-500/15 text-rose-400 border border-rose-500/30">
-        <i data-lucide="trash-2" class="h-5 w-5"></i>
+    <div class="w-full max-w-sm glass rounded-2xl border border-white/15 p-5 space-y-4 text-center animate-fade-up">
+      <div class="w-12 h-12 mx-auto rounded-2xl bg-rose-500/15 text-rose-400 flex items-center justify-center">
+        <i data-lucide="trash-2" class="w-6 h-6"></i>
       </div>
-      <h3 id="deleteHeading" class="text-base font-bold text-white">Hapus video ini?</h3>
-      <p id="deleteBody" class="mt-1.5 text-xs text-slate-400 leading-relaxed">File video akan dihapus permanen dari penyimpanan library browser ini.</p>
-      <div class="mt-5 flex items-center justify-end gap-2">
-        <button id="btnCancelDelete" type="button" class="rounded-xl border border-slate-700 px-4 py-2 text-xs font-medium text-slate-300 hover:bg-slate-800">Batal</button>
-        <button id="btnConfirmDelete" type="button" class="rounded-xl bg-rose-500 px-4 py-2 text-xs font-bold text-white hover:bg-rose-400">Ya, Hapus</button>
+      <div>
+        <h3 id="deleteTitle" class="text-base font-bold text-white">Hapus Video?</h3>
+        <p id="deleteDesc" class="text-xs text-slate-400 mt-1.5 leading-relaxed">Tindakan ini tidak dapat dibatalkan.</p>
+      </div>
+      <div class="flex items-center justify-center gap-2.5 pt-1">
+        <button id="btnCancelDelete" class="flex-1 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-sm text-slate-200 transition">Batal</button>
+        <button id="btnConfirmDelete" class="flex-1 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-sm font-semibold text-white transition">Hapus</button>
       </div>
     </div>
   </div>
 
-  <!-- ===================== GITHUB PAGES GUIDE MODAL ===================== -->
+  <!-- GITHUB CONFIG & HOSTING MODAL -->
   <div id="githubModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-    <div class="modal-anim glass-strong w-full max-w-lg rounded-2xl p-6 shadow-2xl max-h-[88vh] overflow-y-auto">
-      <div class="mb-4 flex items-center justify-between">
-        <h3 class="text-base font-bold text-white flex items-center gap-2">
-          <i data-lucide="github" class="h-5 w-5 text-cyan-400"></i> Panduan Hosting di GitHub Pages
-        </h3>
-        <button id="btnCloseGithub" type="button" class="text-slate-400 hover:text-white"><i data-lucide="x" class="h-5 w-5"></i></button>
+    <div class="w-full max-w-lg glass rounded-2xl border border-white/15 p-5 space-y-4 max-h-[90vh] overflow-y-auto animate-fade-up">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <i data-lucide="github" class="w-5 h-5 text-brand-cyan"></i>
+          <h3 class="text-base font-bold text-white">Pengaturan Repo GitHub</h3>
+        </div>
+        <button id="btnCloseGithub" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
       </div>
-      <ol class="space-y-3 text-xs text-slate-300 leading-relaxed list-decimal list-inside">
-        <li>Buat repository baru di GitHub (mis. <code class="rounded bg-slate-800 px-1.5 py-0.5 text-cyan-300">video-library</code>), set ke <strong>Public</strong>.</li>
-        <li>Ubah nama file ini menjadi <code class="rounded bg-slate-800 px-1.5 py-0.5 text-cyan-300">index.html</code> lalu upload ke branch <code class="rounded bg-slate-800 px-1.5 py-0.5 text-cyan-300">main</code>.</li>
-        <li>Buka <strong>Settings → Pages → Build and deployment</strong>, pilih <strong>Deploy from a branch</strong> → <code class="rounded bg-slate-800 px-1.5 py-0.5 text-cyan-300">main / (root)</code> → <strong>Save</strong>.</li>
-        <li><strong>Tips berbagi video ke semua pengunjung:</strong> Video yang di-upload via tombol <em>Upload Video</em> tersimpan lokal di browser masing-masing pengguna (IndexedDB). Untuk video yang tampil untuk <em>semua</em> pengunjung web, upload file <code class="rounded bg-slate-800 px-1.5 py-0.5 text-cyan-300">.mp4</code> ke repo/folder <code class="rounded bg-slate-800 px-1.5 py-0.5 text-cyan-300">videos/</code> (atau CDN seperti Cloudflare R2 / Cloudinary), lalu tambahkan via tombol <strong>Tambah URL</strong>.</li>
-      </ol>
-      <div class="mt-5 rounded-xl border border-cyan-400/20 bg-cyan-500/5 p-3 text-[11px] text-cyan-200">
-        <strong>Catatan kapasitas GitHub:</strong> Batas file tunggal GitHub adalah 100 MB (disarankan &lt; 25 MB per video agar cepat diputar).
-      </div>
-      <div class="mt-5 flex justify-end">
-        <button id="btnOkGithub" type="button" class="rounded-xl bg-gradient-to-r from-cyan-400 to-sky-500 px-4 py-2 text-xs font-bold text-slate-950">Mengerti</button>
+
+      <form id="githubForm" class="space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Username / Org GitHub *</label>
+            <input id="ghOwner" type="text" required placeholder="contoh: fixwebid"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-navy-950/80 border border-white/10 focus:border-brand-cyan focus:outline-none text-sm text-white placeholder:text-slate-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Nama Repositori *</label>
+            <input id="ghRepo" type="text" required value="fixweb"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-navy-950/80 border border-white/10 focus:border-brand-cyan focus:outline-none text-sm text-white" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Branch</label>
+            <input id="ghBranch" type="text" value="main"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-navy-950/80 border border-white/10 focus:border-brand-cyan focus:outline-none text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Folder Upload</label>
+            <input id="ghPath" type="text" value="video/upload"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-navy-950/80 border border-white/10 focus:border-brand-cyan focus:outline-none text-sm text-white" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">
+            Personal Access Token (PAT) <span class="text-slate-500 font-normal">— khusus Admin untuk Upload &amp; Hapus</span>
+          </label>
+          <div class="relative">
+            <input id="ghToken" type="password" placeholder="ghp_xxxxxxxx atau github_pat_xxxxxxxx"
+              class="w-full pl-3.5 pr-10 py-2.5 rounded-xl bg-navy-950/80 border border-white/10 focus:border-brand-cyan focus:outline-none text-sm text-white placeholder:text-slate-500" />
+            <button type="button" id="btnToggleToken" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-white">
+              <i id="iconToggleToken" data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <p class="text-[11px] text-amber-300/90 mt-1.5 leading-relaxed">
+            Token hanya disimpan di browser perangkat Anda (tidak pernah ditulis ke file HTML). Pengunjung biasa <strong>tidak perlu token</strong> untuk menonton &amp; membagikan video.
+          </p>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <button type="button" id="btnClearToken" class="px-3 py-2 rounded-xl text-xs text-rose-300 hover:bg-rose-500/15 border border-rose-500/20 transition">
+            Hapus Token
+          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" id="btnCancelGithub" class="px-4 py-2 rounded-xl text-sm text-slate-300 hover:bg-white/10 transition">Tutup</button>
+            <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-brand-cyan text-navy-950 hover:brightness-110 transition">Simpan &amp; Sinkron</button>
+          </div>
+        </div>
+      </form>
+
+      <div class="border-t border-white/10 pt-3.5 space-y-2 text-xs text-slate-300 leading-relaxed">
+        <p class="font-semibold text-white">Cara Aktifkan di GitHub Pages:</p>
+        <ol class="list-decimal list-inside space-y-1 text-slate-400">
+          <li>Rename file ini menjadi <code class="text-brand-lime">index.html</code> lalu push ke repo <code class="text-brand-cyan">fixweb</code>.</li>
+          <li>Buat folder <code class="text-brand-cyan">video/upload</code> (otomatis dibuat saat upload pertama via web).</li>
+          <li>Untuk <strong>Token Admin</strong>: GitHub &rarr; Settings &rarr; Developer settings &rarr; Fine-grained tokens &rarr; pilih repo <code class="text-brand-cyan">fixweb</code> &rarr; Permission <em>Contents: Read &amp; Write</em>.</li>
+          <li><strong>Batas ukuran upload browser:</strong> disarankan &le; 25 MB per file (batas keras GitHub 100 MB). File lebih besar upload via Git/GitHub Desktop ke folder <code class="text-brand-cyan">video/upload</code>.</li>
+        </ol>
       </div>
     </div>
   </div>
 
   <!-- Toast Container -->
-  <div id="toastWrap" class="fixed bottom-4 right-4 z-[60] flex flex-col gap-2 pointer-events-none"></div>
+  <div id="toastWrap" class="fixed bottom-4 right-4 z-[60] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
 
   <script>
-    (() => {
-      // ================== CONSTANTS & STATE ==================
-      const DB_NAME = 'FixWebVideoVaultDB';
-      const DB_VER = 1;
-      const STORE = 'videos';
-      const CATEGORIES = ['Semua', 'Favorit', 'Konten', 'Edukasi', 'Promo', 'Tutorial', 'Lainnya'];
+    // =========================================================================
+    // CONSTANTS & STATE
+    // =========================================================================
+    const DB_NAME = 'FixWebVideoVaultDB';
+    const DB_VER = 1;
+    const STORE = 'videos';
+    const CATEGORIES = ['Semua', 'Favorit', 'Konten', 'Edukasi', 'Promo', 'Tutorial', 'Lainnya'];
+    const VIDEO_EXT_RE = /\.(mp4|webm|mov|m4v|mkv|ogg)$/i;
+    const META_FILENAME = 'library.json';
+    const MAX_BROWSER_UPLOAD_MB = 25;
+    const HARD_GH_LIMIT_MB = 100;
 
-      let db = null;
-      let memoryFallback = []; // used only if IndexedDB blocked
-      let videos = [];
-      let objectUrls = new Map(); // id -> objectURL for blobs
-      let activeCategory = 'Semua';
-      let searchQuery = '';
-      let sortMode = 'custom';
-      let viewMode = 'grid';
-      let currentPlayingId = null;
-      let deleteTarget = null; // id or 'ALL'
-      let draggedId = null;
+    // Optional: Hardcode your public GitHub username here before publishing to GitHub Pages
+    // (leave empty '' to auto-detect from *.github.io URL or configure via UI)
+    const DEFAULT_GH_OWNER = '';
+    const DEFAULT_GH_REPO = 'fixweb';
+    const DEFAULT_GH_BRANCH = 'main';
+    const DEFAULT_GH_PATH = 'video/upload';
 
-      // Safe localStorage wrapper
-      const safeStorage = {
-        get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
-        set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
-      };
+    let db = null;
+    let memoryFallback = [];
+    let localVideos = [];
+    let githubVideos = [];
+    let ghMetaMap = {};
+    let ghMetaSha = null;
+    let videos = [];
 
-      const savedPrefs = safeStorage.get('fw_vault_prefs', {});
-      if (savedPrefs.viewMode) viewMode = savedPrefs.viewMode;
-      if (savedPrefs.sortMode) sortMode = savedPrefs.sortMode;
+    let activeCategory = 'Semua';
+    let searchQuery = '';
+    let sortMode = 'newest';
+    let viewMode = 'grid';
+    let currentPlayingId = null;
+    let currentShareId = null;
+    let pendingDeleteId = null;
+    let deleteMode = 'single';
+    let draggedId = null;
+    let isSyncing = false;
 
-      // ================== INDEXEDDB LAYER ==================
-      function openDB() {
-        return new Promise((resolve) => {
-          try {
-            const req = indexedDB.open(DB_NAME, DB_VER);
-            req.onupgradeneeded = (e) => {
-              const d = e.target.result;
-              if (!d.objectStoreNames.contains(STORE)) {
-                d.createObjectStore(STORE, { keyPath: 'id' });
-              }
-            };
-            req.onsuccess = (e) => resolve(e.target.result);
-            req.onerror = () => resolve(null);
-          } catch {
-            resolve(null);
-          }
-        });
-      }
-
-      async function dbGetAll() {
-        if (!db) return [...memoryFallback];
-        return new Promise((resolve) => {
-          try {
-            const tx = db.transaction(STORE, 'readonly');
-            const req = tx.objectStore(STORE).getAll();
-            req.onsuccess = () => resolve(req.result || []);
-            req.onerror = () => resolve([]);
-          } catch {
-            resolve([]);
-          }
-        });
-      }
-
-      async function dbPut(item) {
-        if (!db) {
-          const i = memoryFallback.findIndex(x => x.id === item.id);
-          if (i >= 0) memoryFallback[i] = item; else memoryFallback.push(item);
-          return;
-        }
-        return new Promise((resolve) => {
-          try {
-            const tx = db.transaction(STORE, 'readwrite');
-            tx.objectStore(STORE).put(item);
-            tx.oncomplete = () => resolve();
-            tx.onerror = () => resolve();
-          } catch {
-            resolve();
-          }
-        });
-      }
-
-      async function dbDelete(id) {
-        if (!db) {
-          memoryFallback = memoryFallback.filter(x => x.id !== id);
-          return;
-        }
-        return new Promise((resolve) => {
-          try {
-            const tx = db.transaction(STORE, 'readwrite');
-            tx.objectStore(STORE).delete(id);
-            tx.oncomplete = () => resolve();
-            tx.onerror = () => resolve();
-          } catch {
-            resolve();
-          }
-        });
-      }
-
-      async function dbClear() {
-        if (!db) { memoryFallback = []; return; }
-        return new Promise((resolve) => {
-          try {
-            const tx = db.transaction(STORE, 'readwrite');
-            tx.objectStore(STORE).clear();
-            tx.oncomplete = () => resolve();
-            tx.onerror = () => resolve();
-          } catch {
-            resolve();
-          }
-        });
-      }
-
-      // ================== HELPERS ==================
-      function uid() {
-        return 'vid_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
-      }
-
-      function formatDuration(sec) {
-        if (!sec || isNaN(sec) || sec <= 0) return '00:00';
-        const s = Math.floor(sec);
-        const h = Math.floor(s / 3600);
-        const m = Math.floor((s % 3600) / 60);
-        const r = s % 60;
-        const mm = String(m).padStart(2, '0');
-        const rr = String(r).padStart(2, '0');
-        return h > 0 ? `${h}:${mm}:${rr}` : `${mm}:${rr}`;
-      }
-
-      function formatBytes(bytes) {
-        if (!bytes || bytes <= 0) return '—';
-        if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
-        if (bytes < 1024 * 1024 * 1024) return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
-        return (bytes / (1024 * 1024 * 1024)).toFixed(2) + ' GB';
-      }
-
-      function formatDate(ts) {
+    const safeStorage = {
+      get(k, d) {
         try {
-          return new Date(ts).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+          const v = localStorage.getItem(k);
+          return v ? JSON.parse(v) : d;
         } catch {
-          return '';
+          return d;
+        }
+      },
+      set(k, v) {
+        try { localStorage.setItem(k, JSON.stringify(v)); } catch {}
+      },
+      remove(k) {
+        try { localStorage.removeItem(k); } catch {}
+      }
+    };
+
+    function detectPagesDefaults() {
+      const host = location.hostname || '';
+      const segs = (location.pathname || '').split('/').filter(Boolean);
+      let owner = DEFAULT_GH_OWNER;
+      let repo = DEFAULT_GH_REPO;
+      if (host.endsWith('.github.io')) {
+        owner = owner || host.replace(/\.github\.io$/, '');
+        if (segs.length > 0 && !segs[0].endsWith('.html')) {
+          repo = segs[0];
         }
       }
+      return { owner, repo, branch: DEFAULT_GH_BRANCH, path: DEFAULT_GH_PATH };
+    }
 
-      function escHtml(str) {
-        return String(str || '').replace(/[&<>"']/g, c => ({
-          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-        }[c]));
-      }
+    const detected = detectPagesDefaults();
+    const savedPrefs = safeStorage.get('fw_vault_prefs', {});
+    const savedGh = safeStorage.get('fw_vault_gh', {});
+    let ghConfig = {
+      owner: savedGh.owner || detected.owner || '',
+      repo: savedGh.repo || detected.repo || 'fixweb',
+      branch: savedGh.branch || detected.branch || 'main',
+      path: (savedGh.path || detected.path || 'video/upload').replace(/^\/+|\/+$/g, ''),
+      token: savedGh.token || ''
+    };
+    sortMode = savedPrefs.sortMode || 'newest';
+    viewMode = savedPrefs.viewMode || 'grid';
 
-      function showToast(msg, type = 'info') {
-        const wrap = document.getElementById('toastWrap');
-        const colors = {
-          info: 'border-cyan-400/40 bg-[#071f3e]/95 text-cyan-100',
-          success: 'border-emerald-400/40 bg-[#07261f]/95 text-emerald-100',
-          error: 'border-rose-400/40 bg-[#2b0b14]/95 text-rose-100'
-        };
-        const icons = { info: 'info', success: 'check-circle-2', error: 'alert-circle' };
-        const el = document.createElement('div');
-        el.className = `toast-anim pointer-events-auto flex items-center gap-2 rounded-xl border px-3.5 py-2.5 text-xs font-medium shadow-xl backdrop-blur-md ${colors[type] || colors.info}`;
-        el.innerHTML = `<i data-lucide="${icons[type] || 'info'}" class="h-4 w-4 shrink-0"></i><span>${escHtml(msg)}</span>`;
-        wrap.appendChild(el);
-        lucide.createIcons({ root: el });
-        setTimeout(() => {
-          el.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
-          el.style.opacity = '0';
-          el.style.transform = 'translateY(8px)';
-          setTimeout(() => el.remove(), 260);
-        }, 3000);
-      }
-
-      function getVideoSrc(v) {
-        if (v.sourceType === 'url') return v.url;
-        if (!v.blob) return '';
-        if (!objectUrls.has(v.id)) {
-          objectUrls.set(v.id, URL.createObjectURL(v.blob));
-        }
-        return objectUrls.get(v.id);
-      }
-
-      function makeGradientThumb(title) {
-        const palettes = [
-          ['#06254a', '#00a8e8'],
-          ['#0c1e3a', '#4f46e5'],
-          ['#072b2a', '#22c55e'],
-          ['#1a1740', '#00c8ff']
-        ];
-        const idx = Math.abs([...title].reduce((a, c) => a + c.charCodeAt(0), 0)) % palettes.length;
-        const [c1, c2] = palettes[idx];
-        return `linear-gradient(135deg, ${c1} 0%, ${c2}55 100%)`;
-      }
-
-      // Extract duration & thumbnail frame from local File blob
-      function extractVideoMetadata(file) {
-        return new Promise((resolve) => {
-          const url = URL.createObjectURL(file);
-          const vid = document.createElement('video');
-          vid.preload = 'metadata';
-          vid.muted = true;
-          vid.playsInline = true;
-          let done = false;
-
-          const finish = (duration, thumbnail) => {
-            if (done) return;
-            done = true;
-            URL.revokeObjectURL(url);
-            resolve({ duration: duration || 0, thumbnail: thumbnail || '' });
-          };
-
-          const timer = setTimeout(() => finish(vid.duration || 0, ''), 6000);
-
-          vid.onloadedmetadata = () => {
-            const seekTime = Math.min(1.0, (vid.duration || 1) * 0.15);
-            try { vid.currentTime = seekTime; } catch { clearTimeout(timer); finish(vid.duration || 0, ''); }
-          };
-
-          vid.onseeked = () => {
-            try {
-              const canvas = document.createElement('canvas');
-              const maxW = 480;
-              const ratio = (vid.videoWidth && vid.videoHeight) ? (vid.videoHeight / vid.videoWidth) : (9 / 16);
-              canvas.width = maxW;
-              canvas.height = Math.max(120, Math.round(maxW * ratio));
-              const ctx = canvas.getContext('2d');
-              ctx.drawImage(vid, 0, 0, canvas.width, canvas.height);
-              const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
-              clearTimeout(timer);
-              finish(vid.duration || 0, dataUrl);
-            } catch {
-              clearTimeout(timer);
-              finish(vid.duration || 0, '');
-            }
-          };
-
-          vid.onerror = () => { clearTimeout(timer); finish(0, ''); };
-          vid.src = url;
-        });
-      }
-
-      // ================== FILTERING & SORTING ==================
-      function getFilteredVideos() {
-        const q = searchQuery.trim().toLowerCase();
-        let list = videos.filter(v => {
-          if (activeCategory === 'Favorit' && !v.favorite) return false;
-          if (activeCategory !== 'Semua' && activeCategory !== 'Favorit' && v.category !== activeCategory) return false;
-          if (q) {
-            const hay = `${v.title} ${v.description || ''} ${v.category || ''}`.toLowerCase();
-            if (!hay.includes(q)) return false;
+    // =========================================================================
+    // INDEXEDDB (Local Fallback & Extra URL Storage)
+    // =========================================================================
+    function openDB() {
+      return new Promise((resolve) => {
+        if (!window.indexedDB) { resolve(null); return; }
+        const req = indexedDB.open(DB_NAME, DB_VER);
+        req.onupgradeneeded = (e) => {
+          const d = e.target.result;
+          if (!d.objectStoreNames.contains(STORE)) {
+            d.createObjectStore(STORE, { keyPath: 'id' });
           }
-          return true;
-        });
+        };
+        req.onsuccess = (e) => { db = e.target.result; resolve(db); };
+        req.onerror = () => resolve(null);
+      });
+    }
 
-        list = [...list];
-        if (sortMode === 'custom') list.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
-        else if (sortMode === 'newest') list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-        else if (sortMode === 'oldest') list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-        else if (sortMode === 'title') list.sort((a, b) => (a.title || '').localeCompare(b.title || '', 'id'));
-        else if (sortMode === 'duration') list.sort((a, b) => (b.duration || 0) - (a.duration || 0));
-        else if (sortMode === 'size') list.sort((a, b) => (b.size || 0) - (a.size || 0));
-        return list;
+    async function dbGetAll() {
+      if (!db) return [...memoryFallback];
+      return new Promise((resolve) => {
+        const tx = db.transaction(STORE, 'readonly');
+        const req = tx.objectStore(STORE).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => resolve([...memoryFallback]);
+      });
+    }
+
+    async function dbPut(item) {
+      if (!db) {
+        const i = memoryFallback.findIndex(x => x.id === item.id);
+        if (i >= 0) memoryFallback[i] = item; else memoryFallback.push(item);
+        return;
       }
+      return new Promise((resolve) => {
+        const tx = db.transaction(STORE, 'readwrite');
+        tx.objectStore(STORE).put(item);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => resolve();
+      });
+    }
 
-      // ================== RENDERING ==================
-      function renderStats() {
-        document.getElementById('statCount').textContent = videos.length;
-        const totalDur = videos.reduce((s, v) => s + (v.duration || 0), 0);
-        document.getElementById('statDuration').textContent = formatDuration(totalDur);
-        const totalSize = videos.reduce((s, v) => s + (v.size || 0), 0);
-        document.getElementById('statSize').textContent = totalSize > 0 ? formatBytes(totalSize) : '0 MB';
-        document.getElementById('statFav').textContent = videos.filter(v => v.favorite).length;
-        const clearBtn = document.getElementById('btnClearAll');
-        if (videos.length > 0) clearBtn.classList.remove('hidden'), clearBtn.classList.add('inline-flex');
-        else clearBtn.classList.add('hidden'), clearBtn.classList.remove('inline-flex');
+    async function dbDelete(id) {
+      if (!db) {
+        memoryFallback = memoryFallback.filter(x => x.id !== id);
+        return;
       }
+      return new Promise((resolve) => {
+        const tx = db.transaction(STORE, 'readwrite');
+        tx.objectStore(STORE).delete(id);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => resolve();
+      });
+    }
 
-      function renderCategories() {
-        const bar = document.getElementById('categoryBar');
-        bar.innerHTML = CATEGORIES.map(cat => {
-          const isActive = activeCategory === cat;
-          const count = cat === 'Semua' ? videos.length
-            : cat === 'Favorit' ? videos.filter(v => v.favorite).length
-            : videos.filter(v => v.category === cat).length;
-          return `
-            <button type="button" data-cat="${cat}"
-              class="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition border ${
-                isActive
-                  ? 'border-cyan-400/60 bg-cyan-400 text-slate-950 shadow-md shadow-cyan-500/20'
-                  : 'border-slate-700/80 bg-[#07172e]/90 text-slate-300 hover:border-cyan-400/40 hover:text-white'
-              }">
-              ${cat === 'Favorit' ? `<i data-lucide="star" class="h-3 w-3 ${isActive ? 'fill-slate-950' : 'text-amber-400'}"></i>` : ''}
-              <span>${cat}</span>
-              <span class="rounded-full px-1.5 py-0.5 text-[10px] ${isActive ? 'bg-slate-950/15 text-slate-950' : 'bg-slate-800 text-slate-400'}">${count}</span>
-            </button>
-          `;
-        }).join('');
-        bar.querySelectorAll('button[data-cat]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            activeCategory = btn.dataset.cat;
-            renderCategories();
-            renderLibrary();
-          });
-        });
-        lucide.createIcons({ root: bar });
+    async function dbClearLocal() {
+      if (!db) {
+        memoryFallback = [];
+        return;
       }
+      return new Promise((resolve) => {
+        const tx = db.transaction(STORE, 'readwrite');
+        tx.objectStore(STORE).clear();
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => resolve();
+      });
+    }
 
-      function renderLibrary() {
-        const list = getFilteredVideos();
-        const container = document.getElementById('libraryContainer');
-        const empty = document.getElementById('emptyState');
+    // =========================================================================
+    // HELPERS
+    // =========================================================================
+    function uid() {
+      return 'v_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+    }
 
-        if (list.length === 0) {
-          container.innerHTML = '';
-          empty.classList.remove('hidden');
-          document.getElementById('emptyDesc').textContent = videos.length === 0
-            ? 'Unggah file video dari perangkat kamu atau tambahkan tautan video MP4 langsung (misalnya dari repo GitHub atau CDN) untuk mulai menata library.'
-            : 'Tidak ada video yang cocok dengan filter atau kata kunci pencarian saat ini.';
+    function formatDuration(sec) {
+      if (!sec || isNaN(sec) || sec <= 0) return '--:--';
+      const s = Math.floor(sec);
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const r = s % 60;
+      const mm = String(m).padStart(2, '0');
+      const rr = String(r).padStart(2, '0');
+      return h > 0 ? `${h}:${mm}:${rr}` : `${mm}:${rr}`;
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes || bytes <= 0) return '—';
+      const units = ['B', 'KB', 'MB', 'GB'];
+      const i = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
+      return (bytes / Math.pow(1024, i)).toFixed(i === 0 ? 0 : 1) + ' ' + units[i];
+    }
+
+    function formatDate(ts) {
+      if (!ts) return '—';
+      return new Date(ts).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    function escHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function sanitizeFilename(name) {
+      const extMatch = name.match(/(\.[^.]+)$/);
+      const ext = extMatch ? extMatch[1].toLowerCase() : '.mp4';
+      const base = name.replace(/\.[^.]+$/, '')
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-zA-Z0-9._-]+/g, '-')
+        .replace(/-+/g, '-')
+        .replace(/^-|-$/g, '');
+      return (base || ('video-' + Date.now())) + ext;
+    }
+
+    function encodePath(path) {
+      return path.split('/').filter(Boolean).map(encodeURIComponent).join('/');
+    }
+
+    function cleanTitleFromFilename(name) {
+      return name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim() || name;
+    }
+
+    function showToast(msg, type = 'info') {
+      const wrap = document.getElementById('toastWrap');
+      const colors = {
+        info: 'border-brand-cyan/40 bg-navy-900/95 text-slate-100',
+        success: 'border-brand-lime/40 bg-navy-900/95 text-brand-lime',
+        error: 'border-rose-500/40 bg-navy-900/95 text-rose-300'
+      };
+      const icons = { info: 'info', success: 'check-circle-2', error: 'alert-circle' };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto flex items-start gap-2.5 px-3.5 py-2.5 rounded-xl border shadow-xl text-xs font-medium backdrop-blur-md animate-fade-up ${colors[type] || colors.info}`;
+      el.innerHTML = `<i data-lucide="${icons[type] || 'info'}" class="w-4 h-4 shrink-0 mt-0.5"></i><span>${escHtml(msg)}</span>`;
+      wrap.appendChild(el);
+      lucide.createIcons({ nodes: [el] });
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 3600);
+    }
+
+    function getVideoSrc(v) {
+      if (v.sourceType === 'github' || v.sourceType === 'url') return v.url || '';
+      if (v._objectUrl) return v._objectUrl;
+      if (v.blob instanceof Blob) {
+        v._objectUrl = URL.createObjectURL(v.blob);
+        return v._objectUrl;
+      }
+      return '';
+    }
+
+    function buildShareUrl(v) {
+      const url = new URL(window.location.href);
+      url.searchParams.set('v', v.filename || v.id);
+      if (ghConfig.owner) url.searchParams.set('owner', ghConfig.owner);
+      if (ghConfig.repo && ghConfig.repo !== 'fixweb') url.searchParams.set('repo', ghConfig.repo);
+      return url.toString();
+    }
+
+    function makeGradientThumb(title) {
+      const palettes = [
+        ['#06295c', '#00c8ff'],
+        ['#09203f', '#537895'],
+        ['#072d3d', '#c4f34d'],
+        ['#1b1f4f', '#38bdf8'],
+        ['#0b2545', '#2ec4b6']
+      ];
+      const idx = Math.abs([...String(title)].reduce((a, c) => a + c.charCodeAt(0), 0)) % palettes.length;
+      const [c1, c2] = palettes[idx];
+      return `linear-gradient(135deg, ${c1} 0%, ${c2} 135%)`;
+    }
+
+    function extractVideoMetadata(file) {
+      return new Promise((resolve) => {
+        const url = URL.createObjectURL(file);
+        const vid = document.createElement('video');
+        vid.preload = 'metadata';
+        vid.muted = true;
+        vid.playsInline = true;
+        let done = false;
+        const finish = (duration, thumbnail) => {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          URL.revokeObjectURL(url);
+          resolve({ duration: Number.isFinite(duration) ? duration : 0, thumbnail: thumbnail || '' });
+        };
+        const timer = setTimeout(() => finish(vid.duration || 0, ''), 6000);
+        vid.onloadedmetadata = () => {
+          const seekTime = Math.min(1.0, (vid.duration || 1) * 0.15);
+          vid.currentTime = seekTime;
+        };
+        vid.onseeked = () => {
+          try {
+            const canvas = document.createElement('canvas');
+            const maxW = 480;
+            const ratio = (vid.videoWidth && vid.videoHeight) ? (vid.videoHeight / vid.videoWidth) : (9 / 16);
+            canvas.width = maxW;
+            canvas.height = Math.round(maxW * ratio);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(vid, 0, 0, canvas.width, canvas.height);
+            finish(vid.duration, canvas.toDataURL('image/jpeg', 0.72));
+          } catch {
+            finish(vid.duration, '');
+          }
+        };
+        vid.onerror = () => finish(0, '');
+        vid.src = url;
+      });
+    }
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const res = String(reader.result || '');
+          const comma = res.indexOf(',');
+          resolve(comma >= 0 ? res.slice(comma + 1) : res);
+        };
+        reader.onerror = () => reject(new Error('Gagal membaca file'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    function base64ToUtf8(b64) {
+      const bin = atob(b64.replace(/\s+/g, ''));
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    }
+
+    // =========================================================================
+    // GITHUB REST API
+    // =========================================================================
+    function ghHeaders(withAuth = false) {
+      const h = { 'Accept': 'application/vnd.github+json' };
+      if (withAuth && ghConfig.token) {
+        h['Authorization'] = `Bearer ${ghConfig.token}`;
+      }
+      return h;
+    }
+
+    function ghRepoPathLabel() {
+      return ghConfig.owner
+        ? `${ghConfig.owner}/${ghConfig.repo}/${ghConfig.path}`
+        : `${ghConfig.repo}/${ghConfig.path}`;
+    }
+
+    function updateGhUI() {
+      document.getElementById('repoSubtitle').textContent = `Repo: ${ghRepoPathLabel()}`;
+      const hint = document.getElementById('dropZoneHint');
+      const dot = document.getElementById('ghStatusDot');
+      const badge = document.getElementById('ghBadgeText');
+      const banner = document.getElementById('setupBanner');
+
+      if (!ghConfig.owner) {
+        banner.classList.remove('hidden');
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        badge.textContent = 'Atur GitHub';
+        hint.innerHTML = `Atur Username GitHub untuk menyimpan &amp; mem-publish ke <code class="text-brand-lime/90">${escHtml(ghConfig.repo)}/${escHtml(ghConfig.path)}</code>.`;
+      } else if (ghConfig.token) {
+        banner.classList.add('hidden');
+        dot.className = 'w-2 h-2 rounded-full bg-brand-lime shadow shadow-brand-lime/60';
+        badge.textContent = 'Admin';
+        hint.innerHTML = `Mode Admin aktif: upload langsung ke <code class="text-brand-lime/90">${escHtml(ghRepoPathLabel())}</code> &amp; tayang di semua perangkat.`;
+      } else {
+        banner.classList.add('hidden');
+        dot.className = 'w-2 h-2 rounded-full bg-brand-cyan';
+        badge.textContent = 'Publik';
+        hint.innerHTML = `Mode Publik: menampilkan video dari <code class="text-brand-cyan">${escHtml(ghRepoPathLabel())}</code>. Isi Token Admin di menu GitHub untuk upload/hapus.`;
+      }
+    }
+
+    async function syncFromGitHub(silent = false) {
+      if (!ghConfig.owner || isSyncing) return;
+      isSyncing = true;
+      const icon = document.getElementById('iconSyncGh');
+      if (icon) icon.classList.add('animate-spin');
+
+      try {
+        const encPath = encodePath(ghConfig.path);
+        const listUrl = `https://api.github.com/repos/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}/contents/${encPath}?ref=${encodeURIComponent(ghConfig.branch)}`;
+        const res = await fetch(listUrl, { headers: ghHeaders(Boolean(ghConfig.token)), cache: 'no-store' });
+
+        if (res.status === 404) {
+          githubVideos = [];
+          ghMetaMap = {};
+          ghMetaSha = null;
+          if (!silent) showToast(`Folder ${ghConfig.path} belum ada di repo ${ghConfig.owner}/${ghConfig.repo}. Upload video pertama untuk membuatnya.`, 'info');
+          rebuildVideoList();
           return;
         }
-        empty.classList.add('hidden');
-
-        if (viewMode === 'grid') {
-          container.className = 'grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4';
-          container.innerHTML = list.map(v => {
-            const thumbStyle = v.thumbnail ? '' : `style="background:${makeGradientThumb(v.title)}"`;
-            const sourceBadge = v.sourceType === 'url'
-              ? '<span class="rounded-md bg-indigo-500/80 px-1.5 py-0.5 text-[10px] font-semibold text-white">URL</span>'
-              : '<span class="rounded-md bg-slate-950/75 px-1.5 py-0.5 text-[10px] font-semibold text-cyan-300 border border-cyan-400/20">LOKAL</span>';
-            return `
-              <article draggable="true" data-id="${v.id}"
-                class="video-card glass group flex flex-col overflow-hidden rounded-2xl">
-                <!-- Thumbnail -->
-                <div class="relative aspect-video w-full cursor-pointer overflow-hidden bg-slate-950" data-action="play" data-id="${v.id}" ${thumbStyle}>
-                  ${v.thumbnail
-                    ? `<img src="${v.thumbnail}" alt="${escHtml(v.title)}" class="h-full w-full object-cover transition duration-300 group-hover:scale-105" />`
-                    : `<div class="flex h-full w-full items-center justify-center"><i data-lucide="film" class="h-10 w-10 text-cyan-200/70"></i></div>`}
-                  <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent opacity-80 transition group-hover:opacity-100"></div>
-                  <!-- Play button overlay -->
-                  <div class="absolute inset-0 flex items-center justify-center">
-                    <div class="flex h-12 w-12 items-center justify-center rounded-full bg-cyan-400/95 text-slate-950 shadow-xl shadow-black/50 transition duration-200 group-hover:scale-110">
-                      <i data-lucide="play" class="h-5 w-5 fill-slate-950 ml-0.5"></i>
-                    </div>
-                  </div>
-                  <!-- Top badges -->
-                  <div class="absolute left-2.5 top-2.5 flex items-center gap-1.5">
-                    ${sourceBadge}
-                    <span class="rounded-md bg-slate-950/75 px-1.5 py-0.5 text-[10px] font-medium text-slate-200">${escHtml(v.category || 'Konten')}</span>
-                  </div>
-                  <!-- Drag handle + Favorite -->
-                  <button type="button" data-action="fav" data-id="${v.id}" title="${v.favorite ? 'Hapus dari favorit' : 'Tandai favorit'}"
-                    class="absolute right-2.5 top-2.5 flex h-7 w-7 items-center justify-center rounded-lg bg-slate-950/75 text-slate-300 transition hover:bg-slate-900">
-                    <i data-lucide="star" class="h-3.5 w-3.5 ${v.favorite ? 'fill-amber-400 text-amber-400' : ''}"></i>
-                  </button>
-                  <!-- Duration -->
-                  <span class="absolute bottom-2.5 right-2.5 rounded-md bg-black/80 px-2 py-0.5 text-[11px] font-semibold text-white tabular-nums">
-                    ${formatDuration(v.duration)}
-                  </span>
-                </div>
-
-                <!-- Card body -->
-                <div class="flex flex-1 flex-col p-3.5">
-                  <div class="flex items-start justify-between gap-2">
-                    <h3 class="line-clamp-2 cursor-pointer text-sm font-bold text-white leading-snug transition hover:text-cyan-300"
-                      data-action="play" data-id="${v.id}">${escHtml(v.title)}</h3>
-                    <span title="Tarik kartu untuk mengubah urutan" class="cursor-grab text-slate-500 hover:text-slate-300 shrink-0 mt-0.5">
-                      <i data-lucide="grip-vertical" class="h-4 w-4"></i>
-                    </span>
-                  </div>
-                  ${v.description ? `<p class="mt-1 line-clamp-2 text-[11px] text-slate-400 leading-relaxed">${escHtml(v.description)}</p>` : ''}
-                  <div class="mt-auto flex items-center justify-between pt-3 text-[11px] text-slate-400 border-t border-slate-800/80 mt-3">
-                    <span>${v.size ? formatBytes(v.size) : 'Link eksternal'} · ${formatDate(v.createdAt)}</span>
-                    <div class="flex items-center gap-1">
-                      <button type="button" data-action="edit" data-id="${v.id}" title="Edit detail"
-                        class="rounded-lg p-1.5 text-slate-400 transition hover:bg-cyan-500/15 hover:text-cyan-300">
-                        <i data-lucide="pencil" class="h-3.5 w-3.5"></i>
-                      </button>
-                      <button type="button" data-action="delete" data-id="${v.id}" title="Hapus video"
-                        class="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-500/15 hover:text-rose-400">
-                        <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </article>
-            `;
-          }).join('');
-        } else {
-          // Compact List View
-          container.className = 'flex flex-col gap-2.5';
-          container.innerHTML = list.map(v => {
-            const thumbStyle = v.thumbnail ? '' : `style="background:${makeGradientThumb(v.title)}"`;
-            return `
-              <article draggable="true" data-id="${v.id}"
-                class="video-card glass flex items-center gap-3 rounded-2xl p-2.5 sm:p-3">
-                <span title="Tarik untuk urutkan" class="hidden cursor-grab text-slate-500 hover:text-slate-300 sm:block">
-                  <i data-lucide="grip-vertical" class="h-4 w-4"></i>
-                </span>
-                <div class="relative h-16 w-28 shrink-0 cursor-pointer overflow-hidden rounded-xl bg-slate-950" data-action="play" data-id="${v.id}" ${thumbStyle}>
-                  ${v.thumbnail
-                    ? `<img src="${v.thumbnail}" alt="${escHtml(v.title)}" class="h-full w-full object-cover" />`
-                    : `<div class="flex h-full w-full items-center justify-center"><i data-lucide="film" class="h-6 w-6 text-cyan-200/70"></i></div>`}
-                  <div class="absolute inset-0 flex items-center justify-center bg-black/30">
-                    <i data-lucide="play" class="h-5 w-5 fill-white text-white"></i>
-                  </div>
-                </div>
-                <div class="min-w-0 flex-1 cursor-pointer" data-action="play" data-id="${v.id}">
-                  <div class="flex items-center gap-2">
-                    <h3 class="truncate text-sm font-bold text-white hover:text-cyan-300">${escHtml(v.title)}</h3>
-                    <span class="hidden shrink-0 rounded-full bg-cyan-500/15 px-2 py-0.5 text-[10px] font-medium text-cyan-300 sm:inline-block">${escHtml(v.category || 'Konten')}</span>
-                  </div>
-                  <p class="mt-0.5 truncate text-[11px] text-slate-400">
-                    ${formatDuration(v.duration)} · ${v.size ? formatBytes(v.size) : 'URL'} · ${formatDate(v.createdAt)}
-                  </p>
-                </div>
-                <div class="flex items-center gap-1 shrink-0">
-                  <button type="button" data-action="fav" data-id="${v.id}" title="Favorit"
-                    class="rounded-lg p-2 text-slate-400 transition hover:bg-slate-800">
-                    <i data-lucide="star" class="h-4 w-4 ${v.favorite ? 'fill-amber-400 text-amber-400' : ''}"></i>
-                  </button>
-                  <button type="button" data-action="edit" data-id="${v.id}" title="Edit"
-                    class="rounded-lg p-2 text-slate-400 transition hover:bg-cyan-500/15 hover:text-cyan-300">
-                    <i data-lucide="pencil" class="h-4 w-4"></i>
-                  </button>
-                  <button type="button" data-action="delete" data-id="${v.id}" title="Hapus"
-                    class="rounded-lg p-2 text-slate-400 transition hover:bg-rose-500/15 hover:text-rose-400">
-                    <i data-lucide="trash-2" class="h-4 w-4"></i>
-                  </button>
-                </div>
-              </article>
-            `;
-          }).join('');
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.message || `GitHub API error (${res.status})`);
         }
 
-        attachCardListeners(container);
-        lucide.createIcons({ root: container });
-      }
-
-      function attachCardListeners(container) {
-        container.querySelectorAll('[data-action]').forEach(el => {
-          el.addEventListener('click', (e) => {
-            e.stopPropagation();
-            const id = el.dataset.id;
-            const action = el.dataset.action;
-            if (action === 'play') openPlayer(id);
-            else if (action === 'fav') toggleFavorite(id);
-            else if (action === 'edit') openEditModal(id);
-            else if (action === 'delete') openDeleteModal(id);
-          });
-        });
-
-        // Drag & drop reorder
-        container.querySelectorAll('article[draggable="true"]').forEach(card => {
-          card.addEventListener('dragstart', (e) => {
-            draggedId = card.dataset.id;
-            card.classList.add('dragging');
-            e.dataTransfer.effectAllowed = 'move';
-          });
-          card.addEventListener('dragend', () => {
-            card.classList.remove('dragging');
-            container.querySelectorAll('.drag-over').forEach(c => c.classList.remove('drag-over'));
-            draggedId = null;
-          });
-          card.addEventListener('dragover', (e) => {
-            if (!draggedId || draggedId === card.dataset.id) return;
-            e.preventDefault();
-            card.classList.add('drag-over');
-          });
-          card.addEventListener('dragleave', () => card.classList.remove('drag-over'));
-          card.addEventListener('drop', async (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            card.classList.remove('drag-over');
-            const targetId = card.dataset.id;
-            if (!draggedId || draggedId === targetId) return;
-            await reorderVideos(draggedId, targetId);
-          });
-        });
-      }
-
-      function refreshAll() {
-        renderStats();
-        renderCategories();
-        renderLibrary();
-      }
-
-      // ================== UPLOAD & MUTATIONS ==================
-      async function handleFiles(fileList) {
-        const files = [...fileList].filter(f => f.type.startsWith('video/') || /\.(mp4|webm|mov|m4v|mkv|ogg)$/i.test(f.name));
-        if (files.length === 0) {
-          showToast('Pilih file berformat video (MP4, WebM, MOV, dll).', 'error');
+        const items = await res.json();
+        if (!Array.isArray(items)) {
+          githubVideos = [];
+          rebuildVideoList();
           return;
         }
 
-        const wrap = document.getElementById('uploadProgressWrap');
-        const label = document.getElementById('uploadProgressLabel');
-        const bar = document.getElementById('uploadProgressBar');
-        const pct = document.getElementById('uploadProgressPct');
-        wrap.classList.remove('hidden');
+        // Load library.json metadata if present
+        const metaFile = items.find(x => x.type === 'file' && x.name === META_FILENAME);
+        ghMetaMap = {};
+        ghMetaSha = null;
+        if (metaFile) {
+          ghMetaSha = metaFile.sha;
+          try {
+            const mRes = await fetch(metaFile.download_url, { cache: 'no-store' });
+            if (mRes.ok) {
+              const parsed = await mRes.json();
+              if (parsed && typeof parsed === 'object') ghMetaMap = parsed;
+            }
+          } catch {}
+        }
 
-        let maxOrder = videos.reduce((m, v) => Math.max(m, v.order ?? 0), -1);
-        for (let i = 0; i < files.length; i++) {
-          const file = files[i];
-          const progress = Math.round((i / files.length) * 100);
-          label.innerHTML = `<i data-lucide="loader-2" class="h-3.5 w-3.5 animate-spin"></i> Menyimpan (${i + 1}/${files.length}): ${escHtml(file.name)}`;
-          bar.style.width = `${progress}%`;
-          pct.textContent = `${progress}%`;
-          lucide.createIcons({ root: label });
-
-          const meta = await extractVideoMetadata(file);
-          const cleanTitle = file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim() || file.name;
-          const record = {
-            id: uid(),
-            title: cleanTitle,
-            category: 'Konten',
-            description: '',
-            sourceType: 'blob',
-            blob: file,
-            size: file.size,
-            duration: meta.duration,
-            thumbnail: meta.thumbnail,
-            favorite: false,
-            order: ++maxOrder,
-            createdAt: Date.now()
+        const videoFiles = items.filter(x => x.type === 'file' && VIDEO_EXT_RE.test(x.name));
+        githubVideos = videoFiles.map((f, idx) => {
+          const m = ghMetaMap[f.name] || {};
+          const rawUrl = f.download_url || `https://raw.githubusercontent.com/${ghConfig.owner}/${ghConfig.repo}/${ghConfig.branch}/${ghConfig.path}/${encodeURIComponent(f.name)}`;
+          return {
+            id: 'gh:' + f.name,
+            filename: f.name,
+            repoPath: f.path,
+            sha: f.sha,
+            title: m.title || cleanTitleFromFilename(f.name),
+            description: m.description || '',
+            category: m.category || 'Konten',
+            duration: m.duration || 0,
+            size: f.size || 0,
+            thumbnail: m.thumbnail || '',
+            favorite: Boolean(m.favorite),
+            createdAt: m.createdAt || Date.now() - idx * 1000,
+            order: typeof m.order === 'number' ? m.order : idx,
+            sourceType: 'github',
+            url: rawUrl,
+            htmlUrl: f.html_url || ''
           };
-          await dbPut(record);
-          videos.push(record);
+        });
+
+        rebuildVideoList();
+        if (!silent) showToast(`Berhasil sinkron ${githubVideos.length} video dari GitHub.`, 'success');
+      } catch (err) {
+        if (!silent) showToast(`Gagal sinkron GitHub: ${err.message}`, 'error');
+      } finally {
+        isSyncing = false;
+        if (icon) icon.classList.remove('animate-spin');
+      }
+    }
+
+    async function saveGitHubMetadata() {
+      if (!ghConfig.owner || !ghConfig.token) return false;
+      const fullPath = `${ghConfig.path}/${META_FILENAME}`;
+      const url = `https://api.github.com/repos/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}/contents/${encodePath(fullPath)}`;
+      const content = utf8ToBase64(JSON.stringify(ghMetaMap, null, 2));
+      const body = {
+        message: 'chore: update video library metadata',
+        content,
+        branch: ghConfig.branch
+      };
+      if (ghMetaSha) body.sha = ghMetaSha;
+      const res = await fetch(url, {
+        method: 'PUT',
+        headers: { ...ghHeaders(true), 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.message || `Gagal menyimpan metadata (${res.status})`);
+      }
+      const data = await res.json();
+      if (data.content && data.content.sha) ghMetaSha = data.content.sha;
+      return true;
+    }
+
+    async function uploadFileToGitHub(file, meta) {
+      const safeName = sanitizeFilename(file.name);
+      const fullPath = `${ghConfig.path}/${safeName}`;
+      const apiUrl = `https://api.github.com/repos/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}/contents/${encodePath(fullPath)}`;
+
+      // Check if file already exists to get sha
+      let existingSha = null;
+      const checkRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(ghConfig.branch)}`, { headers: ghHeaders(true) });
+      if (checkRes.ok) {
+        const existing = await checkRes.json();
+        existingSha = existing.sha || null;
+      }
+
+      const b64 = await fileToBase64(file);
+      const body = {
+        message: `upload(video): ${safeName}`,
+        content: b64,
+        branch: ghConfig.branch
+      };
+      if (existingSha) body.sha = existingSha;
+
+      const putRes = await fetch(apiUrl, {
+        method: 'PUT',
+        headers: { ...ghHeaders(true), 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      if (!putRes.ok) {
+        const err = await putRes.json().catch(() => ({}));
+        throw new Error(err.message || `Upload GitHub gagal (${putRes.status})`);
+      }
+      const data = await putRes.json();
+
+      // Update library.json entry (keep thumbnail tiny or omit if large)
+      const now = Date.now();
+      const maxOrder = videos.reduce((m, v) => Math.max(m, v.order ?? 0), -1);
+      ghMetaMap[safeName] = {
+        title: cleanTitleFromFilename(file.name),
+        description: '',
+        category: 'Konten',
+        duration: Math.round(meta.duration || 0),
+        thumbnail: meta.thumbnail && meta.thumbnail.length < 45000 ? meta.thumbnail : '',
+        favorite: false,
+        createdAt: now,
+        order: maxOrder + 1
+      };
+      try {
+        await saveGitHubMetadata();
+      } catch (e) {
+        console.warn('Metadata sync failed:', e);
+      }
+
+      return data;
+    }
+
+    async function deleteFileFromGitHub(v) {
+      const apiUrl = `https://api.github.com/repos/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}/contents/${encodePath(v.repoPath)}`;
+      const res = await fetch(apiUrl, {
+        method: 'DELETE',
+        headers: { ...ghHeaders(true), 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          message: `delete(video): ${v.filename}`,
+          sha: v.sha,
+          branch: ghConfig.branch
+        })
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.message || `Hapus GitHub gagal (${res.status})`);
+      }
+      if (ghMetaMap[v.filename]) {
+        delete ghMetaMap[v.filename];
+        try { await saveGitHubMetadata(); } catch {}
+      }
+    }
+
+    // =========================================================================
+    // MERGE, FILTER, RENDER
+    // =========================================================================
+    function rebuildVideoList() {
+      videos = [...githubVideos, ...localVideos];
+      refreshAll();
+    }
+
+    function getFilteredVideos() {
+      const q = searchQuery.trim().toLowerCase();
+      let list = videos.filter(v => {
+        if (activeCategory === 'Favorit' && !v.favorite) return false;
+        if (activeCategory !== 'Semua' && activeCategory !== 'Favorit' && v.category !== activeCategory) return false;
+        if (q) {
+          const hay = `${v.title} ${v.filename || ''} ${v.description || ''} ${v.category || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      switch (sortMode) {
+        case 'manual': list.sort((a, b) => (a.order ?? 0) - (b.order ?? 0)); break;
+        case 'newest': list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)); break;
+        case 'oldest': list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0)); break;
+        case 'title': list.sort((a, b) => (a.title || '').localeCompare(b.title || '', 'id')); break;
+        case 'size': list.sort((a, b) => (b.size || 0) - (a.size || 0)); break;
+        case 'duration': list.sort((a, b) => (b.duration || 0) - (a.duration || 0)); break;
+      }
+      return list;
+    }
+
+    function renderStats() {
+      document.getElementById('statCount').textContent = videos.length;
+      document.getElementById('statGithub').textContent = githubVideos.length;
+      const totalSize = videos.reduce((s, v) => s + (v.size || 0), 0);
+      document.getElementById('statSize').textContent = totalSize > 0 ? formatBytes(totalSize) : '0 MB';
+      document.getElementById('statFav').textContent = videos.filter(v => v.favorite).length;
+
+      const clearBtn = document.getElementById('btnClearLocal');
+      const hasLocal = localVideos.length > 0;
+      clearBtn.classList.toggle('hidden', !hasLocal);
+      clearBtn.classList.toggle('inline-flex', hasLocal);
+    }
+
+    function renderCategories() {
+      const bar = document.getElementById('categoryBar');
+      bar.innerHTML = CATEGORIES.map(cat => {
+        const isActive = activeCategory === cat;
+        const count = cat === 'Semua' ? videos.length
+          : cat === 'Favorit' ? videos.filter(v => v.favorite).length
+          : videos.filter(v => v.category === cat).length;
+        return `
+          <button data-cat="${escHtml(cat)}"
+            class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition ${
+              isActive
+                ? 'bg-brand-cyan text-navy-950 border-brand-cyan font-semibold shadow shadow-brand-cyan/25'
+                : 'bg-white/5 text-slate-300 border-white/10 hover:bg-white/10 hover:text-white'
+            }">
+            ${cat === 'Favorit' ? '<i data-lucide="star" class="w-3 h-3"></i>' : ''}
+            <span>${escHtml(cat)}</span>
+            <span class="px-1.5 py-0.2 rounded-full text-[10px] ${isActive ? 'bg-navy-950/20 text-navy-950' : 'bg-white/10 text-slate-400'}">${count}</span>
+          </button>`;
+      }).join('');
+
+      bar.querySelectorAll('button[data-cat]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeCategory = btn.dataset.cat;
+          renderCategories();
+          renderLibrary();
+        });
+      });
+      lucide.createIcons({ nodes: [bar] });
+    }
+
+    function sourceBadgeHtml(v) {
+      if (v.sourceType === 'github') {
+        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"><i data-lucide="globe" class="w-2.5 h-2.5"></i>GitHub</span>`;
+      }
+      if (v.sourceType === 'url') {
+        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-sky-500/20 text-sky-300 border border-sky-500/30"><i data-lucide="link" class="w-2.5 h-2.5"></i>URL</span>`;
+      }
+      return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30"><i data-lucide="laptop" class="w-2.5 h-2.5"></i>Lokal</span>`;
+    }
+
+    function renderLibrary() {
+      const list = getFilteredVideos();
+      const container = document.getElementById('libraryContainer');
+      const empty = document.getElementById('emptyState');
+
+      if (list.length === 0) {
+        container.innerHTML = '';
+        container.classList.add('hidden');
+        empty.classList.remove('hidden');
+        if (videos.length > 0) {
+          document.getElementById('emptyTitle').textContent = 'Tidak ada video yang cocok';
+          document.getElementById('emptyDesc').textContent = 'Coba ubah kata kunci pencarian atau pilih kategori lain.';
+        } else {
+          document.getElementById('emptyTitle').textContent = 'Belum ada video di library';
+          document.getElementById('emptyDesc').innerHTML = `Upload video MP4 langsung ke folder <code class="text-brand-cyan">${escHtml(ghRepoPathLabel())}</code> di GitHub agar bisa ditonton &amp; dibagikan ke perangkat lain.`;
+        }
+        return;
+      }
+
+      container.classList.remove('hidden');
+      empty.classList.add('hidden');
+
+      if (viewMode === 'grid') {
+        container.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5';
+        container.innerHTML = list.map(v => {
+          const thumbStyle = v.thumbnail ? '' : `style="background:${makeGradientThumb(v.title)}"`;
+          return `
+            <article draggable="true" data-id="${escHtml(v.id)}" class="glass-card rounded-2xl overflow-hidden flex flex-col group animate-fade-up">
+              <div data-action="play" data-id="${escHtml(v.id)}" class="relative aspect-video bg-navy-950 overflow-hidden cursor-pointer" ${thumbStyle}>
+                ${v.thumbnail
+                  ? `<img src="${v.thumbnail}" alt="${escHtml(v.title)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" loading="lazy" />`
+                  : `<div class="w-full h-full flex items-center justify-center"><i data-lucide="film" class="w-10 h-10 text-white/30"></i></div>`}
+                <div class="absolute inset-0 bg-gradient-to-t from-navy-950/90 via-navy-950/20 to-transparent opacity-80 group-hover:opacity-100 transition flex items-center justify-center">
+                  <div class="w-12 h-12 rounded-full bg-brand-cyan/95 text-navy-950 flex items-center justify-center shadow-lg shadow-brand-cyan/40 scale-90 group-hover:scale-100 transition">
+                    <i data-lucide="play" class="w-5 h-5 fill-navy-950 ml-0.5"></i>
+                  </div>
+                </div>
+                <div class="absolute top-2.5 left-2.5 flex items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-navy-950/80 text-brand-cyan border border-brand-cyan/25 backdrop-blur-sm">${escHtml(v.category || 'Konten')}</span>
+                  ${sourceBadgeHtml(v)}
+                </div>
+                <div class="absolute top-2.5 right-2.5 flex items-center gap-1">
+                  <button data-action="fav" data-id="${escHtml(v.id)}" title="Favorit"
+                    class="p-1.5 rounded-lg bg-navy-950/75 backdrop-blur-sm ${v.favorite ? 'text-amber-300' : 'text-slate-300 hover:text-amber-300'} transition">
+                    <i data-lucide="star" class="w-3.5 h-3.5 ${v.favorite ? 'fill-amber-300' : ''}"></i>
+                  </button>
+                </div>
+                <span class="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-black/75 text-white tabular-nums backdrop-blur-sm">
+                  ${formatDuration(v.duration)}
+                </span>
+              </div>
+
+              <div class="p-3.5 flex-1 flex flex-col gap-2">
+                <h3 data-action="play" data-id="${escHtml(v.id)}" class="text-sm font-semibold text-white line-clamp-2 cursor-pointer hover:text-brand-cyan transition leading-snug">
+                  ${escHtml(v.title)}
+                </h3>
+                ${v.description ? `<p class="text-[11px] text-slate-400 line-clamp-2">${escHtml(v.description)}</p>` : ''}
+                <div class="mt-auto pt-2.5 border-t border-white/5 flex items-center justify-between gap-2 text-[11px] text-slate-400">
+                  <span class="truncate">${formatBytes(v.size)}</span>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <button data-action="share" data-id="${escHtml(v.id)}" title="Bagikan Link"
+                      class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-brand-cyan/10 hover:bg-brand-cyan/25 text-brand-cyan font-semibold transition">
+                      <i data-lucide="share-2" class="w-3 h-3"></i>
+                      <span>Share</span>
+                    </button>
+                    <button data-action="edit" data-id="${escHtml(v.id)}" title="Edit Detail" class="p-1.5 rounded-lg hover:bg-white/10 text-slate-300 hover:text-white transition">
+                      <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                    </button>
+                    <button data-action="delete" data-id="${escHtml(v.id)}" title="Hapus Video" class="p-1.5 rounded-lg hover:bg-rose-500/20 text-slate-300 hover:text-rose-300 transition">
+                      <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </article>`;
+        }).join('');
+      } else {
+        container.className = 'flex flex-col gap-2.5';
+        container.innerHTML = list.map(v => {
+          const thumbStyle = v.thumbnail ? '' : `style="background:${makeGradientThumb(v.title)}"`;
+          return `
+            <article draggable="true" data-id="${escHtml(v.id)}" class="glass-card rounded-xl p-2.5 sm:p-3 flex items-center gap-3 sm:gap-4 group animate-fade-up">
+              <div class="text-slate-500 cursor-grab hidden sm:block shrink-0" title="Tarik untuk urutkan">
+                <i data-lucide="grip-vertical" class="w-4 h-4"></i>
+              </div>
+              <div data-action="play" data-id="${escHtml(v.id)}" class="relative w-28 sm:w-36 aspect-video rounded-lg overflow-hidden bg-navy-950 shrink-0 cursor-pointer" ${thumbStyle}>
+                ${v.thumbnail
+                  ? `<img src="${v.thumbnail}" alt="${escHtml(v.title)}" class="w-full h-full object-cover" loading="lazy" />`
+                  : `<div class="w-full h-full flex items-center justify-center"><i data-lucide="film" class="w-6 h-6 text-white/30"></i></div>`}
+                <div class="absolute inset-0 bg-black/35 opacity-0 group-hover:opacity-100 transition flex items-center justify-center">
+                  <i data-lucide="play" class="w-5 h-5 text-white fill-white"></i>
+                </div>
+                <span class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-black/75 text-white tabular-nums">${formatDuration(v.duration)}</span>
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h3 data-action="play" data-id="${escHtml(v.id)}" class="text-sm font-semibold text-white truncate cursor-pointer hover:text-brand-cyan transition">${escHtml(v.title)}</h3>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-brand-cyan/15 text-brand-cyan border border-brand-cyan/25">${escHtml(v.category || 'Konten')}</span>
+                  ${sourceBadgeHtml(v)}
+                </div>
+                ${v.description ? `<p class="text-xs text-slate-400 truncate mt-0.5">${escHtml(v.description)}</p>` : ''}
+                <p class="text-[11px] text-slate-500 mt-1">${formatBytes(v.size)} &bull; ${formatDate(v.createdAt)}</p>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button data-action="share" data-id="${escHtml(v.id)}" title="Bagikan Link"
+                  class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-brand-cyan/15 hover:bg-brand-cyan/25 text-brand-cyan text-xs font-semibold transition">
+                  <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+                  <span class="hidden md:inline">Share</span>
+                </button>
+                <button data-action="fav" data-id="${escHtml(v.id)}" title="Favorit" class="p-2 rounded-lg hover:bg-white/10 ${v.favorite ? 'text-amber-300' : 'text-slate-400 hover:text-amber-300'} transition">
+                  <i data-lucide="star" class="w-4 h-4 ${v.favorite ? 'fill-amber-300' : ''}"></i>
+                </button>
+                <button data-action="edit" data-id="${escHtml(v.id)}" title="Edit" class="p-2 rounded-lg hover:bg-white/10 text-slate-300 hover:text-white transition">
+                  <i data-lucide="pencil" class="w-4 h-4"></i>
+                </button>
+                <button data-action="delete" data-id="${escHtml(v.id)}" title="Hapus" class="p-2 rounded-lg hover:bg-rose-500/20 text-slate-300 hover:text-rose-300 transition">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </article>`;
+        }).join('');
+      }
+
+      attachCardListeners(container);
+      lucide.createIcons({ nodes: [container] });
+    }
+
+    function attachCardListeners(container) {
+      container.querySelectorAll('[data-action]').forEach(el => {
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const id = el.dataset.id;
+          const action = el.dataset.action;
+          if (action === 'play') openPlayer(id);
+          else if (action === 'share') openShareModal(id);
+          else if (action === 'fav') toggleFavorite(id);
+          else if (action === 'edit') openEditModal(id);
+          else if (action === 'delete') openDeleteModal(id);
+        });
+      });
+
+      container.querySelectorAll('article[draggable="true"]').forEach(card => {
+        card.addEventListener('dragstart', (e) => {
+          draggedId = card.dataset.id;
+          card.classList.add('card-dragging');
+          e.dataTransfer.effectAllowed = 'move';
+          e.dataTransfer.setData('text/plain', draggedId);
+        });
+        card.addEventListener('dragend', () => {
+          draggedId = null;
+          card.classList.remove('card-dragging');
+          container.querySelectorAll('.card-drop-target').forEach(el => el.classList.remove('card-drop-target'));
+        });
+        card.addEventListener('dragover', (e) => {
+          if (!draggedId || draggedId === card.dataset.id) return;
+          e.preventDefault();
+          card.classList.add('card-drop-target');
+        });
+        card.addEventListener('dragleave', () => card.classList.remove('card-drop-target'));
+        card.addEventListener('drop', async (e) => {
+          if (!draggedId) return;
+          e.preventDefault();
+          card.classList.remove('card-drop-target');
+          const targetId = card.dataset.id;
+          if (draggedId && targetId && draggedId !== targetId) {
+            await reorderVideos(draggedId, targetId);
+          }
+        });
+      });
+    }
+
+    function refreshAll() {
+      updateGhUI();
+      renderStats();
+      renderCategories();
+      renderLibrary();
+    }
+
+    // =========================================================================
+    // UPLOAD & ACTIONS
+    // =========================================================================
+    async function handleFiles(fileList) {
+      const files = [...fileList].filter(f => f.type.startsWith('video/') || VIDEO_EXT_RE.test(f.name));
+      if (files.length === 0) {
+        showToast('Pilih file video yang valid (MP4, WebM, MOV, MKV, OGG).', 'error');
+        return;
+      }
+
+      const canPushGithub = Boolean(ghConfig.owner && ghConfig.token);
+      if (!canPushGithub) {
+        showToast('Token Admin GitHub belum diisi — video disimpan lokal sementara di browser ini.', 'info');
+      }
+
+      const wrap = document.getElementById('uploadProgressWrap');
+      const label = document.getElementById('uploadProgressLabel');
+      const bar = document.getElementById('uploadProgressBar');
+      const pct = document.getElementById('uploadProgressPct');
+      wrap.classList.remove('hidden');
+
+      let ghUploaded = 0;
+      let localAdded = 0;
+
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        const sizeMB = file.size / (1024 * 1024);
+        const progress = Math.round((i / files.length) * 100);
+        bar.style.width = `${progress}%`;
+        pct.textContent = `${progress}%`;
+        label.querySelector('span').textContent = `Memproses ${i + 1}/${files.length}: ${file.name}`;
+
+        const meta = await extractVideoMetadata(file);
+
+        if (canPushGithub) {
+          if (sizeMB > HARD_GH_LIMIT_MB) {
+            showToast(`${file.name} (${sizeMB.toFixed(1)} MB) melebihi batas 100 MB GitHub.`, 'error');
+            continue;
+          }
+          if (sizeMB > MAX_BROWSER_UPLOAD_MB) {
+            showToast(`${file.name} (${sizeMB.toFixed(1)} MB) cukup besar; upload browser mungkin lambat. Mencoba mengunggah...`, 'info');
+          }
+          try {
+            label.querySelector('span').textContent = `Mengunggah ke GitHub (${i + 1}/${files.length}): ${file.name}`;
+            await uploadFileToGitHub(file, meta);
+            ghUploaded++;
+            continue;
+          } catch (err) {
+            showToast(`Upload ke GitHub gagal untuk ${file.name}: ${err.message}`, 'error');
+            continue;
+          }
         }
 
-        bar.style.width = '100%';
-        pct.textContent = '100%';
-        setTimeout(() => wrap.classList.add('hidden'), 600);
-        refreshAll();
-        showToast(`${files.length} video berhasil disimpan ke library!`, 'success');
+        // Local fallback (IndexedDB)
+        const maxOrder = videos.reduce((m, v) => Math.max(m, v.order ?? 0), -1);
+        const record = {
+          id: uid(),
+          filename: file.name,
+          title: cleanTitleFromFilename(file.name),
+          description: '',
+          category: 'Konten',
+          duration: meta.duration,
+          size: file.size,
+          mimeType: file.type || 'video/mp4',
+          thumbnail: meta.thumbnail,
+          favorite: false,
+          createdAt: Date.now(),
+          order: maxOrder + 1,
+          sourceType: 'local',
+          blob: file
+        };
+        await dbPut(record);
+        localVideos.push(record);
+        localAdded++;
       }
 
-      async function toggleFavorite(id) {
-        const v = videos.find(x => x.id === id);
-        if (!v) return;
-        v.favorite = !v.favorite;
+      bar.style.width = '100%';
+      pct.textContent = '100%';
+      setTimeout(() => { wrap.classList.add('hidden'); bar.style.width = '0%'; }, 650);
+
+      if (ghUploaded > 0) {
+        showToast(`${ghUploaded} video berhasil dipublish ke GitHub ${ghRepoPathLabel()}!`, 'success');
+        await syncFromGitHub(true);
+      } else if (localAdded > 0) {
+        showToast(`${localAdded} video disimpan lokal di browser ini.`, 'success');
+        rebuildVideoList();
+      }
+    }
+
+    async function toggleFavorite(id) {
+      const v = videos.find(x => x.id === id);
+      if (!v) return;
+      v.favorite = !v.favorite;
+      if (v.sourceType === 'github') {
+        if (ghConfig.token) {
+          ghMetaMap[v.filename] = { ...(ghMetaMap[v.filename] || {}), favorite: v.favorite, title: v.title, category: v.category, description: v.description };
+          try { await saveGitHubMetadata(); } catch {}
+        }
+      } else {
         await dbPut(v);
-        refreshAll();
-        showToast(v.favorite ? 'Ditambahkan ke Favorit.' : 'Dihapus dari Favorit.', 'info');
       }
+      refreshAll();
+      if (currentPlayingId === id) syncPlayerFavUI(v);
+    }
 
-      async function reorderVideos(srcId, targetId) {
-        const sorted = [...videos].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
-        const fromIdx = sorted.findIndex(x => x.id === srcId);
-        const toIdx = sorted.findIndex(x => x.id === targetId);
-        if (fromIdx < 0 || toIdx < 0) return;
-        const [moved] = sorted.splice(fromIdx, 1);
-        sorted.splice(toIdx, 0, moved);
-        for (let i = 0; i < sorted.length; i++) {
-          sorted[i].order = i;
+    async function reorderVideos(srcId, targetId) {
+      const sorted = [...videos].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+      const fromIdx = sorted.findIndex(x => x.id === srcId);
+      const toIdx = sorted.findIndex(x => x.id === targetId);
+      if (fromIdx < 0 || toIdx < 0) return;
+      const [moved] = sorted.splice(fromIdx, 1);
+      sorted.splice(toIdx, 0, moved);
+      let touchedGh = false;
+      for (let i = 0; i < sorted.length; i++) {
+        sorted[i].order = i;
+        if (sorted[i].sourceType === 'github') {
+          ghMetaMap[sorted[i].filename] = { ...(ghMetaMap[sorted[i].filename] || {}), order: i };
+          touchedGh = true;
+        } else {
           await dbPut(sorted[i]);
         }
-        videos = sorted;
-        sortMode = 'custom';
-        document.getElementById('sortSelect').value = 'custom';
-        safeStorage.set('fw_vault_prefs', { viewMode, sortMode });
-        renderLibrary();
-        showToast('Urutan video diperbarui.', 'info');
       }
-
-      // ================== PLAYER MODAL ==================
-      const mainVideo = document.getElementById('mainVideo');
-      const playerModal = document.getElementById('playerModal');
-
-      function openPlayer(id) {
-        const v = videos.find(x => x.id === id);
-        if (!v) return;
-        currentPlayingId = id;
-        const src = getVideoSrc(v);
-        mainVideo.src = src;
-        mainVideo.playbackRate = parseFloat(document.getElementById('speedSelect').value) || 1;
-        document.getElementById('playerTitle').textContent = v.title;
-        document.getElementById('playerCategory').textContent = v.category || 'Konten';
-        document.getElementById('playerMeta').textContent = `${formatDuration(v.duration)} · ${v.size ? formatBytes(v.size) : 'Link Eksternal'} · ${formatDate(v.createdAt)}`;
-        document.getElementById('playerDesc').textContent = v.description || '';
-
-        const filtered = getFilteredVideos();
-        const idx = filtered.findIndex(x => x.id === id);
-        document.getElementById('btnPrevVid').disabled = idx <= 0;
-        document.getElementById('btnNextVid').disabled = idx < 0 || idx >= filtered.length - 1;
-
-        playerModal.classList.remove('hidden');
-        playerModal.classList.add('flex');
-        mainVideo.play().catch(() => {});
-        syncPlayPauseUI();
+      if (touchedGh && ghConfig.token) {
+        try { await saveGitHubMetadata(); } catch {}
       }
+      sortMode = 'manual';
+      document.getElementById('sortSelect').value = 'manual';
+      safeStorage.set('fw_vault_prefs', { sortMode, viewMode });
+      refreshAll();
+      showToast('Urutan video diperbarui.', 'info');
+    }
 
-      function closePlayer() {
-        mainVideo.pause();
-        mainVideo.removeAttribute('src');
-        mainVideo.load();
-        currentPlayingId = null;
-        playerModal.classList.add('hidden');
-        playerModal.classList.remove('flex');
+    // =========================================================================
+    // SHARE MODAL
+    // =========================================================================
+    const shareModal = document.getElementById('shareModal');
+    function openShareModal(id) {
+      const v = videos.find(x => x.id === id);
+      if (!v) return;
+      currentShareId = id;
+      const isLocal = v.sourceType === 'local';
+      const pageUrl = buildShareUrl(v);
+      const rawUrl = (v.sourceType === 'github' || v.sourceType === 'url') ? (v.url || '') : '';
+
+      document.getElementById('shareVideoTitle').textContent = v.title;
+      document.getElementById('shareLocalWarn').classList.toggle('hidden', !isLocal);
+      document.getElementById('sharePageUrl').value = pageUrl;
+      document.getElementById('shareRawWrap').classList.toggle('hidden', !rawUrl);
+      document.getElementById('shareRawUrl').value = rawUrl;
+
+      const text = `Tonton video "${v.title}" di FixWeb Video Vault: ${pageUrl}`;
+      document.getElementById('shareWaLink').href = `https://wa.me/?text=${encodeURIComponent(text)}`;
+      document.getElementById('shareTgLink').href = `https://t.me/share/url?url=${encodeURIComponent(pageUrl)}&text=${encodeURIComponent(v.title)}`;
+
+      toggleModal(shareModal, true);
+      lucide.createIcons({ nodes: [shareModal] });
+    }
+
+    async function copyText(str, label) {
+      try {
+        await navigator.clipboard.writeText(str);
+        showToast(`${label} berhasil disalin!`, 'success');
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = str;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        showToast(`${label} berhasil disalin!`, 'success');
       }
+    }
 
-      function syncPlayPauseUI() {
-        const paused = mainVideo.paused;
-        document.getElementById('txtPlayPause').textContent = paused ? 'Putar' : 'Jeda';
-        const icon = document.getElementById('iconPlayPause');
+    document.getElementById('btnCloseShare').addEventListener('click', () => toggleModal(shareModal, false));
+    document.getElementById('btnCopyPageUrl').addEventListener('click', () => copyText(document.getElementById('sharePageUrl').value, 'Link halaman'));
+    document.getElementById('btnCopyRawUrl').addEventListener('click', () => copyText(document.getElementById('shareRawUrl').value, 'Link MP4'));
+    document.getElementById('btnNativeShare').addEventListener('click', async () => {
+      const v = videos.find(x => x.id === currentShareId);
+      const url = document.getElementById('sharePageUrl').value;
+      if (navigator.share && v) {
+        try { await navigator.share({ title: v.title, text: `Tonton "${v.title}"`, url }); } catch {}
+      } else {
+        copyText(url, 'Link video');
+      }
+    });
+
+    // =========================================================================
+    // VIDEO PLAYER
+    // =========================================================================
+    const mainVideo = document.getElementById('mainVideo');
+    const playerModal = document.getElementById('playerModal');
+
+    function syncPlayerFavUI(v) {
+      const btn = document.getElementById('btnPlayerFav');
+      btn.className = `p-2 rounded-lg hover:bg-white/10 transition ${v.favorite ? 'text-amber-300' : 'text-slate-300'}`;
+    }
+
+    function openPlayer(id) {
+      const v = videos.find(x => x.id === id);
+      if (!v) return;
+      currentPlayingId = id;
+      const src = getVideoSrc(v);
+      document.getElementById('playerTitle').textContent = v.title;
+      document.getElementById('playerCategory').textContent = v.category || 'Konten';
+      document.getElementById('playerMeta').textContent = `${formatBytes(v.size)} • ${formatDuration(v.duration)} • ${formatDate(v.createdAt)}`;
+      syncPlayerFavUI(v);
+
+      mainVideo.src = src;
+      mainVideo.playbackRate = parseFloat(document.getElementById('speedSelect').value) || 1;
+      playerModal.classList.remove('hidden');
+      playerModal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+      mainVideo.play().catch(() => {});
+
+      const filtered = getFilteredVideos();
+      const idx = filtered.findIndex(x => x.id === id);
+      document.getElementById('btnPrevVid').disabled = idx <= 0;
+      document.getElementById('btnNextVid').disabled = idx < 0 || idx >= filtered.length - 1;
+      syncPlayPauseUI();
+      lucide.createIcons({ nodes: [playerModal] });
+    }
+
+    function closePlayer() {
+      mainVideo.pause();
+      mainVideo.removeAttribute('src');
+      mainVideo.load();
+      currentPlayingId = null;
+      playerModal.classList.add('hidden');
+      playerModal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    function syncPlayPauseUI() {
+      const paused = mainVideo.paused;
+      const icon = document.getElementById('iconPlayPause');
+      if (icon) {
         icon.setAttribute('data-lucide', paused ? 'play' : 'pause');
-        lucide.createIcons({ root: document.getElementById('btnPlayPause') });
+        lucide.createIcons({ nodes: [document.getElementById('btnPlayPause')] });
       }
+    }
 
-      mainVideo.addEventListener('play', syncPlayPauseUI);
-      mainVideo.addEventListener('pause', syncPlayPauseUI);
-      mainVideo.addEventListener('ended', () => {
-        if (mainVideo.loop) return;
-        const filtered = getFilteredVideos();
-        const idx = filtered.findIndex(x => x.id === currentPlayingId);
-        if (idx >= 0 && idx < filtered.length - 1) openPlayer(filtered[idx + 1].id);
-      });
+    mainVideo.addEventListener('play', syncPlayPauseUI);
+    mainVideo.addEventListener('pause', syncPlayPauseUI);
+    mainVideo.addEventListener('ended', () => {
+      if (mainVideo.loop) return;
+      const filtered = getFilteredVideos();
+      const idx = filtered.findIndex(x => x.id === currentPlayingId);
+      if (idx >= 0 && idx < filtered.length - 1) openPlayer(filtered[idx + 1].id);
+    });
 
-      document.getElementById('btnClosePlayer').addEventListener('click', closePlayer);
-      playerModal.addEventListener('click', (e) => { if (e.target === playerModal) closePlayer(); });
-      document.getElementById('btnPlayPause').addEventListener('click', () => {
-        if (mainVideo.paused) mainVideo.play().catch(() => {}); else mainVideo.pause();
-      });
-      document.getElementById('btnBack10').addEventListener('click', () => { mainVideo.currentTime = Math.max(0, mainVideo.currentTime - 10); });
-      document.getElementById('btnFwd10').addEventListener('click', () => { mainVideo.currentTime = Math.min(mainVideo.duration || 0, mainVideo.currentTime + 10); });
-      document.getElementById('speedSelect').addEventListener('change', (e) => { mainVideo.playbackRate = parseFloat(e.target.value) || 1; });
-      document.getElementById('btnLoop').addEventListener('click', (e) => {
-        mainVideo.loop = !mainVideo.loop;
-        e.currentTarget.classList.toggle('border-cyan-400/60', mainVideo.loop);
-        e.currentTarget.classList.toggle('text-cyan-300', mainVideo.loop);
-        showToast(mainVideo.loop ? 'Mode ulang aktif.' : 'Mode ulang dimatikan.', 'info');
-      });
-      document.getElementById('btnPip').addEventListener('click', async () => {
-        try {
-          if (document.pictureInPictureElement) await document.exitPictureInPicture();
-          else if (mainVideo.requestPictureInPicture) await mainVideo.requestPictureInPicture();
-          else showToast('Browser tidak mendukung Picture-in-Picture.', 'info');
-        } catch {
-          showToast('Gagal mengaktifkan Picture-in-Picture.', 'error');
-        }
-      });
-      document.getElementById('btnPrevVid').addEventListener('click', () => {
-        const filtered = getFilteredVideos();
-        const idx = filtered.findIndex(x => x.id === currentPlayingId);
-        if (idx > 0) openPlayer(filtered[idx - 1].id);
-      });
-      document.getElementById('btnNextVid').addEventListener('click', () => {
-        const filtered = getFilteredVideos();
-        const idx = filtered.findIndex(x => x.id === currentPlayingId);
-        if (idx >= 0 && idx < filtered.length - 1) openPlayer(filtered[idx + 1].id);
-      });
-      document.getElementById('btnDownloadVid').addEventListener('click', () => {
-        const v = videos.find(x => x.id === currentPlayingId);
-        if (!v) return;
-        const a = document.createElement('a');
-        a.href = getVideoSrc(v);
-        a.download = (v.title || 'video').replace(/[^a-zA-Z0-9_-]+/g, '_') + '.mp4';
-        a.target = '_blank';
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-      });
+    document.getElementById('btnClosePlayer').addEventListener('click', closePlayer);
+    document.getElementById('btnPlayerShare').addEventListener('click', () => { if (currentPlayingId) openShareModal(currentPlayingId); });
+    document.getElementById('btnPlayerFav').addEventListener('click', () => { if (currentPlayingId) toggleFavorite(currentPlayingId); });
+    playerModal.addEventListener('click', (e) => { if (e.target === playerModal) closePlayer(); });
+    document.getElementById('btnPlayPause').addEventListener('click', () => {
+      if (mainVideo.paused) mainVideo.play().catch(() => {}); else mainVideo.pause();
+    });
+    document.getElementById('btnSeekBack').addEventListener('click', () => { mainVideo.currentTime = Math.max(0, mainVideo.currentTime - 10); });
+    document.getElementById('btnSeekFwd').addEventListener('click', () => { mainVideo.currentTime = Math.min(mainVideo.duration || 0, mainVideo.currentTime + 10); });
+    document.getElementById('speedSelect').addEventListener('change', (e) => { mainVideo.playbackRate = parseFloat(e.target.value) || 1; });
+    document.getElementById('btnLoop').addEventListener('click', (e) => {
+      mainVideo.loop = !mainVideo.loop;
+      e.currentTarget.classList.toggle('text-brand-cyan', mainVideo.loop);
+      e.currentTarget.classList.toggle('bg-brand-cyan/15', mainVideo.loop);
+    });
+    document.getElementById('btnPiP').addEventListener('click', async () => {
+      try {
+        if (document.pictureInPictureElement) await document.exitPictureInPicture();
+        else if (mainVideo.requestPictureInPicture) await mainVideo.requestPictureInPicture();
+      } catch {}
+    });
+    document.getElementById('btnPrevVid').addEventListener('click', () => {
+      const filtered = getFilteredVideos();
+      const idx = filtered.findIndex(x => x.id === currentPlayingId);
+      if (idx > 0) openPlayer(filtered[idx - 1].id);
+    });
+    document.getElementById('btnNextVid').addEventListener('click', () => {
+      const filtered = getFilteredVideos();
+      const idx = filtered.findIndex(x => x.id === currentPlayingId);
+      if (idx >= 0 && idx < filtered.length - 1) openPlayer(filtered[idx + 1].id);
+    });
+    document.getElementById('btnPlayerDownload').addEventListener('click', () => {
+      const v = videos.find(x => x.id === currentPlayingId);
+      if (!v) return;
+      const a = document.createElement('a');
+      a.href = getVideoSrc(v);
+      a.download = v.filename || (v.title + '.mp4');
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.click();
+    });
 
-      // Keyboard shortcuts inside player
-      document.addEventListener('keydown', (e) => {
-        if (playerModal.classList.contains('hidden')) return;
-        if (e.key === 'Escape') closePlayer();
-        else if (e.key === ' ' && e.target.tagName !== 'BUTTON') { e.preventDefault(); if (mainVideo.paused) mainVideo.play(); else mainVideo.pause(); }
-        else if (e.key === 'ArrowLeft') mainVideo.currentTime = Math.max(0, mainVideo.currentTime - 5);
-        else if (e.key === 'ArrowRight') mainVideo.currentTime = Math.min(mainVideo.duration || 0, mainVideo.currentTime + 5);
-        else if (e.key.toLowerCase() === 'm') mainVideo.muted = !mainVideo.muted;
-        else if (e.key.toLowerCase() === 'f' && mainVideo.requestFullscreen) mainVideo.requestFullscreen().catch(() => {});
-      });
+    document.addEventListener('keydown', (e) => {
+      if (!currentPlayingId) return;
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+      if (e.key === 'Escape') closePlayer();
+      else if (e.key === ' ') { e.preventDefault(); if (mainVideo.paused) mainVideo.play().catch(() => {}); else mainVideo.pause(); }
+      else if (e.key === 'ArrowLeft') mainVideo.currentTime = Math.max(0, mainVideo.currentTime - 10);
+      else if (e.key === 'ArrowRight') mainVideo.currentTime = Math.min(mainVideo.duration || 0, mainVideo.currentTime + 10);
+      else if (e.key.toLowerCase() === 'm') mainVideo.muted = !mainVideo.muted;
+      else if (e.key.toLowerCase() === 'f') {
+        if (!document.fullscreenElement) mainVideo.requestFullscreen?.().catch(() => {});
+        else document.exitFullscreen?.();
+      }
+    });
 
-      // ================== OTHER MODALS ==================
-      const urlModal = document.getElementById('urlModal');
-      const editModal = document.getElementById('editModal');
-      const deleteModal = document.getElementById('deleteModal');
-      const githubModal = document.getElementById('githubModal');
+    // =========================================================================
+    // OTHER MODALS
+    // =========================================================================
+    const urlModal = document.getElementById('urlModal');
+    const editModal = document.getElementById('editModal');
+    const deleteModal = document.getElementById('deleteModal');
+    const githubModal = document.getElementById('githubModal');
 
-      const toggleModal = (m, show) => {
-        m.classList.toggle('hidden', !show);
-        m.classList.toggle('flex', show);
+    const toggleModal = (m, show) => {
+      m.classList.toggle('hidden', !show);
+      m.classList.toggle('flex', show);
+    };
+
+    document.getElementById('btnOpenUrl').addEventListener('click', () => toggleModal(urlModal, true));
+    document.getElementById('btnCloseUrl').addEventListener('click', () => toggleModal(urlModal, false));
+    document.getElementById('btnCancelUrl').addEventListener('click', () => toggleModal(urlModal, false));
+    urlModal.addEventListener('click', (e) => { if (e.target === urlModal) toggleModal(urlModal, false); });
+
+    document.getElementById('urlForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const url = document.getElementById('urlInput').value.trim();
+      const title = document.getElementById('urlTitle').value.trim();
+      const category = document.getElementById('urlCategory').value;
+      const duration = parseInt(document.getElementById('urlDuration').value, 10) || 0;
+      const description = document.getElementById('urlDesc').value.trim();
+      const maxOrder = videos.reduce((m, v) => Math.max(m, v.order ?? 0), -1);
+      const rec = {
+        id: uid(), title, description, category, duration,
+        size: 0, thumbnail: '', favorite: false, createdAt: Date.now(),
+        order: maxOrder + 1, sourceType: 'url', url
       };
+      await dbPut(rec);
+      localVideos.push(rec);
+      e.target.reset();
+      toggleModal(urlModal, false);
+      rebuildVideoList();
+      showToast('Video URL berhasil ditambahkan.', 'success');
+    });
 
-      document.getElementById('btnAddUrl').addEventListener('click', () => toggleModal(urlModal, true));
-      document.getElementById('btnEmptyUrl').addEventListener('click', () => toggleModal(urlModal, true));
-      document.getElementById('btnCloseUrl').addEventListener('click', () => toggleModal(urlModal, false));
-      document.getElementById('btnCancelUrl').addEventListener('click', () => toggleModal(urlModal, false));
-      urlModal.addEventListener('click', (e) => { if (e.target === urlModal) toggleModal(urlModal, false); });
+    function openEditModal(id) {
+      const v = videos.find(x => x.id === id);
+      if (!v) return;
+      document.getElementById('editId').value = v.id;
+      document.getElementById('editTitle').value = v.title || '';
+      document.getElementById('editCategory').value = v.category || 'Konten';
+      document.getElementById('editDesc').value = v.description || '';
+      toggleModal(editModal, true);
+    }
+    document.getElementById('btnCloseEdit').addEventListener('click', () => toggleModal(editModal, false));
+    document.getElementById('btnCancelEdit').addEventListener('click', () => toggleModal(editModal, false));
+    editModal.addEventListener('click', (e) => { if (e.target === editModal) toggleModal(editModal, false); });
 
-      document.getElementById('urlForm').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const url = document.getElementById('urlInput').value.trim();
-        const title = document.getElementById('urlTitle').value.trim();
-        const category = document.getElementById('urlCategory').value;
-        const duration = parseInt(document.getElementById('urlDuration').value, 10) || 0;
-        const description = document.getElementById('urlDesc').value.trim();
-        const maxOrder = videos.reduce((m, v) => Math.max(m, v.order ?? 0), -1);
-        const rec = {
-          id: uid(), title, category, description,
-          sourceType: 'url', url, size: 0, duration, thumbnail: '',
-          favorite: false, order: maxOrder + 1, createdAt: Date.now()
-        };
-        await dbPut(rec);
-        videos.push(rec);
-        e.target.reset();
-        toggleModal(urlModal, false);
-        refreshAll();
-        showToast('Video URL ditambahkan ke library!', 'success');
-      });
+    document.getElementById('editForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('editId').value;
+      const v = videos.find(x => x.id === id);
+      if (!v) return;
+      v.title = document.getElementById('editTitle').value.trim() || v.title;
+      v.category = document.getElementById('editCategory').value;
+      v.description = document.getElementById('editDesc').value.trim();
 
-      function openEditModal(id) {
-        const v = videos.find(x => x.id === id);
-        if (!v) return;
-        document.getElementById('editId').value = v.id;
-        document.getElementById('editTitle').value = v.title;
-        document.getElementById('editCategory').value = v.category || 'Konten';
-        document.getElementById('editDesc').value = v.description || '';
-        toggleModal(editModal, true);
-      }
-
-      document.getElementById('btnCloseEdit').addEventListener('click', () => toggleModal(editModal, false));
-      document.getElementById('btnCancelEdit').addEventListener('click', () => toggleModal(editModal, false));
-      editModal.addEventListener('click', (e) => { if (e.target === editModal) toggleModal(editModal, false); });
-
-      document.getElementById('editForm').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const id = document.getElementById('editId').value;
-        const v = videos.find(x => x.id === id);
-        if (!v) return;
-        v.title = document.getElementById('editTitle').value.trim() || v.title;
-        v.category = document.getElementById('editCategory').value;
-        v.description = document.getElementById('editDesc').value.trim();
-        await dbPut(v);
-        toggleModal(editModal, false);
-        refreshAll();
-        showToast('Perubahan disimpan.', 'success');
-      });
-
-      function openDeleteModal(id) {
-        deleteTarget = id;
-        if (id === 'ALL') {
-          document.getElementById('deleteHeading').textContent = 'Hapus semua video?';
-          document.getElementById('deleteBody').textContent = `Semua ${videos.length} video di library browser ini akan dihapus permanen.`;
+      if (v.sourceType === 'github') {
+        if (!ghConfig.token) {
+          showToast('Isi Token Admin GitHub untuk menyimpan perubahan ke repo.', 'error');
         } else {
-          const v = videos.find(x => x.id === id);
-          document.getElementById('deleteHeading').textContent = 'Hapus video ini?';
-          document.getElementById('deleteBody').textContent = `"${v ? v.title : 'Video'}" akan dihapus permanen dari penyimpanan library.`;
-        }
-        toggleModal(deleteModal, true);
-      }
-
-      document.getElementById('btnCancelDelete').addEventListener('click', () => toggleModal(deleteModal, false));
-      deleteModal.addEventListener('click', (e) => { if (e.target === deleteModal) toggleModal(deleteModal, false); });
-      document.getElementById('btnConfirmDelete').addEventListener('click', async () => {
-        if (deleteTarget === 'ALL') {
-          objectUrls.forEach(u => URL.revokeObjectURL(u));
-          objectUrls.clear();
-          await dbClear();
-          videos = [];
-          showToast('Semua video telah dibersihkan.', 'info');
-        } else if (deleteTarget) {
-          if (objectUrls.has(deleteTarget)) {
-            URL.revokeObjectURL(objectUrls.get(deleteTarget));
-            objectUrls.delete(deleteTarget);
+          ghMetaMap[v.filename] = {
+            ...(ghMetaMap[v.filename] || {}),
+            title: v.title, category: v.category, description: v.description, favorite: v.favorite
+          };
+          try {
+            await saveGitHubMetadata();
+            showToast('Perubahan disimpan ke GitHub.', 'success');
+          } catch (err) {
+            showToast(`Gagal simpan metadata: ${err.message}`, 'error');
           }
-          await dbDelete(deleteTarget);
-          videos = videos.filter(x => x.id !== deleteTarget);
-          if (currentPlayingId === deleteTarget) closePlayer();
-          showToast('Video dihapus dari library.', 'info');
         }
-        deleteTarget = null;
+      } else {
+        await dbPut(v);
+        showToast('Detail video diperbarui.', 'success');
+      }
+      toggleModal(editModal, false);
+      refreshAll();
+    });
+
+    function openDeleteModal(id) {
+      const v = videos.find(x => x.id === id);
+      if (!v) return;
+      deleteMode = 'single';
+      pendingDeleteId = id;
+      document.getElementById('deleteTitle').textContent = 'Hapus Video Ini?';
+      document.getElementById('deleteDesc').textContent = v.sourceType === 'github'
+        ? `"${v.title}" akan dihapus permanen dari folder GitHub ${ghRepoPathLabel()}.`
+        : `"${v.title}" akan dihapus dari penyimpanan lokal browser ini.`;
+      toggleModal(deleteModal, true);
+    }
+
+    document.getElementById('btnClearLocal').addEventListener('click', () => {
+      deleteMode = 'local-all';
+      pendingDeleteId = null;
+      document.getElementById('deleteTitle').textContent = 'Bersihkan Video Lokal?';
+      document.getElementById('deleteDesc').textContent = `Menghapus ${localVideos.length} video lokal/URL sementara di browser ini. Video di GitHub tidak terpengaruh.`;
+      toggleModal(deleteModal, true);
+    });
+
+    document.getElementById('btnCancelDelete').addEventListener('click', () => toggleModal(deleteModal, false));
+    deleteModal.addEventListener('click', (e) => { if (e.target === deleteModal) toggleModal(deleteModal, false); });
+    document.getElementById('btnConfirmDelete').addEventListener('click', async () => {
+      if (deleteMode === 'local-all') {
+        localVideos.forEach(v => { if (v._objectUrl) URL.revokeObjectURL(v._objectUrl); });
+        await dbClearLocal();
+        localVideos = [];
         toggleModal(deleteModal, false);
-        refreshAll();
-      });
-
-      document.getElementById('btnGithubGuide').addEventListener('click', () => toggleModal(githubModal, true));
-      document.getElementById('btnCloseGithub').addEventListener('click', () => toggleModal(githubModal, false));
-      document.getElementById('btnOkGithub').addEventListener('click', () => toggleModal(githubModal, false));
-      githubModal.addEventListener('click', (e) => { if (e.target === githubModal) toggleModal(githubModal, false); });
-
-      // ================== UPLOAD / SEARCH / TOOLBAR EVENTS ==================
-      const fileInput = document.getElementById('fileInput');
-      const dropZone = document.getElementById('dropZone');
-
-      document.getElementById('btnUploadTop').addEventListener('click', () => fileInput.click());
-      document.getElementById('btnEmptyUpload').addEventListener('click', () => fileInput.click());
-      dropZone.addEventListener('click', () => fileInput.click());
-      fileInput.addEventListener('change', (e) => {
-        if (e.target.files.length) handleFiles(e.target.files);
-        fileInput.value = '';
-      });
-
-      ['dragenter', 'dragover'].forEach(ev => {
-        dropZone.addEventListener(ev, (e) => {
-          if (draggedId) return; // ignore card reordering drags
-          e.preventDefault();
-          dropZone.classList.add('dropzone-active');
-        });
-      });
-      ['dragleave', 'drop'].forEach(ev => {
-        dropZone.addEventListener(ev, (e) => {
-          if (draggedId) return;
-          e.preventDefault();
-          dropZone.classList.remove('dropzone-active');
-        });
-      });
-      dropZone.addEventListener('drop', (e) => {
-        if (draggedId) return;
-        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
-          handleFiles(e.dataTransfer.files);
-        }
-      });
-
-      const searchInput = document.getElementById('searchInput');
-      const btnClearSearch = document.getElementById('btnClearSearch');
-      searchInput.addEventListener('input', (e) => {
-        searchQuery = e.target.value;
-        btnClearSearch.classList.toggle('hidden', !searchQuery);
-        renderLibrary();
-      });
-      btnClearSearch.addEventListener('click', () => {
-        searchQuery = '';
-        searchInput.value = '';
-        btnClearSearch.classList.add('hidden');
-        renderLibrary();
-      });
-
-      const sortSelect = document.getElementById('sortSelect');
-      sortSelect.value = sortMode;
-      sortSelect.addEventListener('change', (e) => {
-        sortMode = e.target.value;
-        safeStorage.set('fw_vault_prefs', { viewMode, sortMode });
-        renderLibrary();
-      });
-
-      function updateViewToggleUI() {
-        const g = document.getElementById('btnViewGrid');
-        const l = document.getElementById('btnViewList');
-        if (viewMode === 'grid') {
-          g.className = 'rounded-lg bg-cyan-500/20 p-1.5 text-cyan-300 transition';
-          l.className = 'rounded-lg p-1.5 text-slate-400 transition hover:text-white';
+        rebuildVideoList();
+        showToast('Semua video lokal telah dibersihkan.', 'info');
+      } else if (pendingDeleteId) {
+        const v = videos.find(x => x.id === pendingDeleteId);
+        if (!v) return;
+        if (v.sourceType === 'github') {
+          if (!ghConfig.token) {
+            toggleModal(deleteModal, false);
+            showToast('Isi Token Admin GitHub terlebih dahulu untuk menghapus file dari repo.', 'error');
+            openGithubModal();
+            return;
+          }
+          try {
+            await deleteFileFromGitHub(v);
+            githubVideos = githubVideos.filter(x => x.id !== pendingDeleteId);
+            showToast('Video berhasil dihapus dari GitHub.', 'success');
+          } catch (err) {
+            showToast(`Gagal hapus: ${err.message}`, 'error');
+          }
         } else {
-          l.className = 'rounded-lg bg-cyan-500/20 p-1.5 text-cyan-300 transition';
-          g.className = 'rounded-lg p-1.5 text-slate-400 transition hover:text-white';
+          if (v._objectUrl) URL.revokeObjectURL(v._objectUrl);
+          await dbDelete(pendingDeleteId);
+          localVideos = localVideos.filter(x => x.id !== pendingDeleteId);
+          showToast('Video lokal dihapus.', 'info');
         }
+        toggleModal(deleteModal, false);
+        rebuildVideoList();
+      }
+    });
+
+    function openGithubModal() {
+      document.getElementById('ghOwner').value = ghConfig.owner;
+      document.getElementById('ghRepo').value = ghConfig.repo;
+      document.getElementById('ghBranch').value = ghConfig.branch;
+      document.getElementById('ghPath').value = ghConfig.path;
+      document.getElementById('ghToken').value = ghConfig.token;
+      toggleModal(githubModal, true);
+      lucide.createIcons({ nodes: [githubModal] });
+    }
+
+    document.getElementById('btnOpenGithub').addEventListener('click', openGithubModal);
+    document.getElementById('btnBannerSetup').addEventListener('click', openGithubModal);
+    document.getElementById('btnEmptyGithub').addEventListener('click', openGithubModal);
+    document.getElementById('btnCloseGithub').addEventListener('click', () => toggleModal(githubModal, false));
+    document.getElementById('btnCancelGithub').addEventListener('click', () => toggleModal(githubModal, false));
+    githubModal.addEventListener('click', (e) => { if (e.target === githubModal) toggleModal(githubModal, false); });
+
+    document.getElementById('btnToggleToken').addEventListener('click', () => {
+      const inp = document.getElementById('ghToken');
+      const isPwd = inp.type === 'password';
+      inp.type = isPwd ? 'text' : 'password';
+      document.getElementById('iconToggleToken').setAttribute('data-lucide', isPwd ? 'eye-off' : 'eye');
+      lucide.createIcons({ nodes: [document.getElementById('btnToggleToken')] });
+    });
+
+    document.getElementById('btnClearToken').addEventListener('click', () => {
+      ghConfig.token = '';
+      document.getElementById('ghToken').value = '';
+      safeStorage.set('fw_vault_gh', ghConfig);
+      updateGhUI();
+      showToast('Token GitHub dihapus dari browser ini.', 'info');
+    });
+
+    document.getElementById('githubForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      ghConfig.owner = document.getElementById('ghOwner').value.trim();
+      ghConfig.repo = document.getElementById('ghRepo').value.trim() || 'fixweb';
+      ghConfig.branch = document.getElementById('ghBranch').value.trim() || 'main';
+      ghConfig.path = document.getElementById('ghPath').value.trim().replace(/^\/+|\/+$/g, '') || 'video/upload';
+      ghConfig.token = document.getElementById('ghToken').value.trim();
+      safeStorage.set('fw_vault_gh', ghConfig);
+      toggleModal(githubModal, false);
+      updateGhUI();
+      await syncFromGitHub(false);
+    });
+
+    // =========================================================================
+    // WIRE CONTROLS & INIT
+    // =========================================================================
+    const fileInput = document.getElementById('fileInput');
+    const dropZone = document.getElementById('dropZone');
+    const triggerUpload = () => fileInput.click();
+    document.getElementById('btnUploadTop').addEventListener('click', triggerUpload);
+    document.getElementById('btnEmptyUpload').addEventListener('click', triggerUpload);
+    dropZone.addEventListener('click', triggerUpload);
+    fileInput.addEventListener('change', (e) => {
+      if (e.target.files?.length) handleFiles(e.target.files);
+      e.target.value = '';
+    });
+
+    ['dragenter', 'dragover'].forEach(evt => {
+      dropZone.addEventListener(evt, (e) => {
+        if (draggedId) return;
+        e.preventDefault();
+        dropZone.classList.add('drag-over-zone');
+      });
+    });
+    ['dragleave', 'drop'].forEach(evt => {
+      dropZone.addEventListener(evt, (e) => {
+        if (draggedId) return;
+        e.preventDefault();
+        dropZone.classList.remove('drag-over-zone');
+      });
+    });
+    dropZone.addEventListener('drop', (e) => {
+      if (draggedId) return;
+      if (e.dataTransfer?.files?.length) handleFiles(e.dataTransfer.files);
+    });
+
+    document.getElementById('btnSyncGh').addEventListener('click', () => {
+      if (!ghConfig.owner) { openGithubModal(); return; }
+      syncFromGitHub(false);
+    });
+
+    const searchInput = document.getElementById('searchInput');
+    const btnClearSearch = document.getElementById('btnClearSearch');
+    searchInput.addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      btnClearSearch.classList.toggle('hidden', !searchQuery);
+      renderLibrary();
+    });
+    btnClearSearch.addEventListener('click', () => {
+      searchQuery = '';
+      searchInput.value = '';
+      btnClearSearch.classList.add('hidden');
+      renderLibrary();
+    });
+
+    const sortSelect = document.getElementById('sortSelect');
+    sortSelect.value = sortMode;
+    sortSelect.addEventListener('change', (e) => {
+      sortMode = e.target.value;
+      safeStorage.set('fw_vault_prefs', { sortMode, viewMode });
+      renderLibrary();
+    });
+
+    function updateViewToggleUI() {
+      const g = document.getElementById('btnViewGrid');
+      const l = document.getElementById('btnViewList');
+      g.className = `p-1.5 rounded-lg transition ${viewMode === 'grid' ? 'bg-brand-cyan text-navy-950' : 'text-slate-400 hover:text-white'}`;
+      l.className = `p-1.5 rounded-lg transition ${viewMode === 'list' ? 'bg-brand-cyan text-navy-950' : 'text-slate-400 hover:text-white'}`;
+    }
+    document.getElementById('btnViewGrid').addEventListener('click', () => {
+      viewMode = 'grid';
+      safeStorage.set('fw_vault_prefs', { sortMode, viewMode });
+      updateViewToggleUI();
+      renderLibrary();
+    });
+    document.getElementById('btnViewList').addEventListener('click', () => {
+      viewMode = 'list';
+      safeStorage.set('fw_vault_prefs', { sortMode, viewMode });
+      updateViewToggleUI();
+      renderLibrary();
+    });
+
+    // Boot
+    (async function init() {
+      lucide.createIcons();
+      updateViewToggleUI();
+      updateGhUI();
+
+      // Check URL params (?owner=...&repo=...&v=...)
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('owner')) ghConfig.owner = params.get('owner');
+      if (params.get('repo')) ghConfig.repo = params.get('repo');
+      const targetVideoParam = params.get('v');
+
+      await openDB();
+      localVideos = await dbGetAll();
+      rebuildVideoList();
+
+      if (ghConfig.owner) {
+        await syncFromGitHub(true);
       }
 
-      document.getElementById('btnViewGrid').addEventListener('click', () => {
-        viewMode = 'grid';
-        safeStorage.set('fw_vault_prefs', { viewMode, sortMode });
-        updateViewToggleUI();
-        renderLibrary();
-      });
-      document.getElementById('btnViewList').addEventListener('click', () => {
-        viewMode = 'list';
-        safeStorage.set('fw_vault_prefs', { viewMode, sortMode });
-        updateViewToggleUI();
-        renderLibrary();
-      });
-      document.getElementById('btnClearAll').addEventListener('click', () => openDeleteModal('ALL'));
-
-      // ================== INIT ==================
-      (async () => {
-        db = await openDB();
-        videos = await dbGetAll();
-        updateViewToggleUI();
-        refreshAll();
-        lucide.createIcons();
-      })();
+      if (targetVideoParam) {
+        const match = videos.find(v => v.filename === targetVideoParam || v.id === targetVideoParam || v.id === 'gh:' + targetVideoParam);
+        if (match) openPlayer(match.id);
+      }
     })();
   </script>
 </body>
