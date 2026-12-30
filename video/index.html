@@ -268,7 +268,7 @@
             <option value="16/9-blur">16:9 Utuh (Blur)</option>
             <option value="16/9-cover">16:9 Klasik (Penuh)</option>
             <option value="4/5-blur">4:5 Utuh (Blur)</option>
-            <option value="9/16-cover">9:16 Vertikal (Penuh)</option>
+            <option value="9/16-cover" selected>9:16 Vertikal (Penuh)</option>
           </select>
 
           <select id="sortSelect"
@@ -713,8 +713,8 @@
     let activeCategory = 'Semua';
     let searchQuery = '';
     let sortMode = 'newest';
-    let viewMode = 'grid';
-    let thumbRatio = '16/9-blur';
+    let viewMode = 'list';
+    let thumbRatio = '9/16-cover';
     let currentPlayingId = null;
     let currentShareId = null;
     let pendingDeleteId = null;
@@ -755,7 +755,7 @@
     }
 
     const detected = detectPagesDefaults();
-    const savedPrefs = safeStorage.get('fw_vault_prefs', {});
+    const savedPrefs = safeStorage.get('fw_vault_prefs_v2', {});
     const savedGh = safeStorage.get('fw_vault_gh', {});
     let ghConfig = {
       owner: savedGh.owner || detected.owner || '',
@@ -765,8 +765,8 @@
       token: savedGh.token || ''
     };
     sortMode = savedPrefs.sortMode || 'newest';
-    viewMode = savedPrefs.viewMode || 'grid';
-    thumbRatio = savedPrefs.thumbRatio || '16/9-blur';
+    viewMode = savedPrefs.viewMode || 'list';
+    thumbRatio = savedPrefs.thumbRatio || '9/16-cover';
 
     // =========================================================================
     // INDEXEDDB (Local Fallback & Extra URL Storage)
@@ -1893,7 +1893,7 @@
       }
       sortMode = 'manual';
       document.getElementById('sortSelect').value = 'manual';
-      safeStorage.set('fw_vault_prefs', { sortMode, viewMode, thumbRatio });
+      safeStorage.set('fw_vault_prefs_v2', { sortMode, viewMode, thumbRatio });
       refreshAll();
       showToast('Urutan video diperbarui.', 'info');
     }
@@ -2401,7 +2401,7 @@
     ratioSelect.value = thumbRatio;
     ratioSelect.addEventListener('change', (e) => {
       thumbRatio = e.target.value;
-      safeStorage.set('fw_vault_prefs', { sortMode, viewMode, thumbRatio });
+      safeStorage.set('fw_vault_prefs_v2', { sortMode, viewMode, thumbRatio });
       renderLibrary();
     });
 
@@ -2409,7 +2409,7 @@
     sortSelect.value = sortMode;
     sortSelect.addEventListener('change', (e) => {
       sortMode = e.target.value;
-      safeStorage.set('fw_vault_prefs', { sortMode, viewMode, thumbRatio });
+      safeStorage.set('fw_vault_prefs_v2', { sortMode, viewMode, thumbRatio });
       renderLibrary();
     });
 
@@ -2421,13 +2421,13 @@
     }
     document.getElementById('btnViewGrid').addEventListener('click', () => {
       viewMode = 'grid';
-      safeStorage.set('fw_vault_prefs', { sortMode, viewMode, thumbRatio });
+      safeStorage.set('fw_vault_prefs_v2', { sortMode, viewMode, thumbRatio });
       updateViewToggleUI();
       renderLibrary();
     });
     document.getElementById('btnViewList').addEventListener('click', () => {
       viewMode = 'list';
-      safeStorage.set('fw_vault_prefs', { sortMode, viewMode, thumbRatio });
+      safeStorage.set('fw_vault_prefs_v2', { sortMode, viewMode, thumbRatio });
       updateViewToggleUI();
       renderLibrary();
     });
