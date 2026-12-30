@@ -85,6 +85,9 @@
       to { opacity: 1; transform: translateY(0); }
     }
     .animate-fade-up { animation: fadeUp 0.25s ease-out both; }
+    @keyframes spin360 { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    #btnSyncGh.is-syncing svg, #btnSyncGh.is-syncing i { animation: spin360 0.85s linear infinite; }
+    #btnSyncGh.is-syncing { opacity: 0.78; pointer-events: none; }
   </style>
 </head>
 <body class="text-slate-100 font-sans antialiased selection:bg-brand-cyan/30 selection:text-white">
@@ -155,6 +158,17 @@
       </div>
       <button id="btnBannerSetup" class="shrink-0 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-400 hover:bg-amber-300 text-navy-950 transition">
         <i data-lucide="settings-2" class="w-3.5 h-3.5"></i> Atur Sekarang
+      </button>
+    </div>
+
+    <!-- Persistent Status / Diagnostic Alert -->
+    <div id="statusAlert" class="hidden glass rounded-2xl p-3.5 border border-rose-500/35 bg-rose-500/10 flex items-start justify-between gap-3">
+      <div class="flex items-start gap-2.5 min-w-0">
+        <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-300 shrink-0 mt-0.5"></i>
+        <p id="statusAlertText" class="text-xs sm:text-sm text-rose-100 leading-relaxed break-words"></p>
+      </div>
+      <button id="btnCloseAlert" class="p-1 rounded-lg text-rose-300/80 hover:text-white hover:bg-white/10 shrink-0">
+        <i data-lucide="x" class="w-4 h-4"></i>
       </button>
     </div>
 
@@ -608,10 +622,17 @@
           </p>
         </div>
 
-        <div class="flex items-center justify-between gap-2 pt-1">
-          <button type="button" id="btnClearToken" class="px-3 py-2 rounded-xl text-xs text-rose-300 hover:bg-rose-500/15 border border-rose-500/20 transition">
-            Hapus Token
-          </button>
+        <div id="ghDiagBox" class="hidden rounded-xl p-3 text-xs leading-relaxed border"></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <div class="flex items-center gap-2">
+            <button type="button" id="btnTestGh" class="px-3 py-2 rounded-xl text-xs font-medium bg-white/5 hover:bg-white/10 border border-white/15 text-brand-cyan transition">
+              Tes Koneksi
+            </button>
+            <button type="button" id="btnClearToken" class="px-3 py-2 rounded-xl text-xs text-rose-300 hover:bg-rose-500/15 border border-rose-500/20 transition">
+              Hapus Token
+            </button>
+          </div>
           <div class="flex items-center gap-2">
             <button type="button" id="btnCancelGithub" class="px-4 py-2 rounded-xl text-sm text-slate-300 hover:bg-white/10 transition">Tutup</button>
             <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-brand-cyan text-navy-950 hover:brightness-110 transition">Simpan &amp; Sinkron</button>
@@ -962,6 +983,44 @@
     // =========================================================================
     // GITHUB REST API
     // =========================================================================
+    function showStatusAlert(msg, kind = 'error') {
+      const box = document.getElementById('statusAlert');
+      const txt = document.getElementById('statusAlertText');
+      if (!box || !txt) return;
+      txt.textContent = msg;
+      box.className = 'glass rounded-2xl p-3.5 flex items-start justify-between gap-3 border ' + (
+        kind === 'success'
+          ? 'border-brand-lime/35 bg-brand-lime/10'
+          : kind === 'info'
+          ? 'border-brand-cyan/35 bg-brand-cyan/10'
+          : 'border-rose-500/35 bg-rose-500/10'
+      );
+      txt.className = 'text-xs sm:text-sm leading-relaxed break-words ' + (
+        kind === 'success' ? 'text-brand-lime' : kind === 'info' ? 'text-sky-100' : 'text-rose-100'
+      );
+      box.classList.remove('hidden');
+    }
+
+    function hideStatusAlert() {
+      const box = document.getElementById('statusAlert');
+      if (box) box.classList.add('hidden');
+    }
+
+    async function fetchWithTimeout(url, options = {}, timeoutMs = 15000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        return await fetch(url, { ...options, signal: controller.signal });
+      } catch (err) {
+        if (err && err.name === 'AbortError') {
+          throw new Error('Koneksi timeout (>15 detik). Periksa jaringan atau username/repo GitHub.');
+        }
+        throw err;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
     function ghHeaders(withAuth = false) {
       const h = { 'Accept': 'application/vnd.github+json' };
       if (withAuth && ghConfig.token) {
@@ -974,6 +1033,11 @@
       return ghConfig.owner
         ? `${ghConfig.owner}/${ghConfig.repo}/${ghConfig.path}`
         : `${ghConfig.repo}/${ghConfig.path}`;
+    }
+
+    function setSyncSpinning(spinning) {
+      const btn = document.getElementById('btnSyncGh');
+      if (btn) btn.classList.toggle('is-syncing', Boolean(spinning));
     }
 
     function updateGhUI() {
@@ -1001,27 +1065,113 @@
       }
     }
 
+    async function testGitHubConnection(owner, repo, branch, path, token) {
+      const diag = document.getElementById('ghDiagBox');
+      diag.className = 'rounded-xl p-3 text-xs leading-relaxed border border-brand-cyan/30 bg-brand-cyan/10 text-sky-100';
+      diag.textContent = 'Memeriksa koneksi ke GitHub...';
+      diag.classList.remove('hidden');
+
+      if (!owner || !repo) {
+        diag.className = 'rounded-xl p-3 text-xs leading-relaxed border border-rose-500/35 bg-rose-500/10 text-rose-200';
+        diag.textContent = 'Username dan Nama Repositori wajib diisi.';
+        return;
+      }
+
+      const headers = { 'Accept': 'application/vnd.github+json' };
+      if (token) headers['Authorization'] = `Bearer ${token}`;
+
+      try {
+        const repoRes = await fetchWithTimeout(
+          `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`,
+          { headers },
+          12000
+        );
+        if (repoRes.status === 404) {
+          throw new Error(`Repo "${owner}/${repo}" tidak ditemukan (atau repo private tanpa token yang valid).`);
+        }
+        if (repoRes.status === 401) {
+          throw new Error('Token GitHub tidak valid / kedaluwarsa (HTTP 401).');
+        }
+        if (!repoRes.ok) {
+          const e = await repoRes.json().catch(() => ({}));
+          throw new Error(e.message || `Gagal mengakses repo (HTTP ${repoRes.status}).`);
+        }
+
+        const repoData = await repoRes.json();
+        const defaultBranch = repoData.default_branch || 'main';
+        const effectiveBranch = branch || defaultBranch;
+        let notes = [];
+        notes.push(`Repo "${repoData.full_name}" ditemukan (${repoData.private ? 'Private' : 'Public'}).`);
+        notes.push(`Branch default repo: "${defaultBranch}".`);
+        if (effectiveBranch !== defaultBranch) {
+          notes.push(`Catatan: branch yang Anda isi ("${effectiveBranch}") berbeda dengan default ("${defaultBranch}").`);
+        }
+
+        if (token) {
+          const canPush = repoData.permissions && repoData.permissions.push;
+          if (canPush) {
+            notes.push('Token valid & memiliki akses tulis (bisa upload & hapus).');
+          } else {
+            notes.push('PERINGATAN: Token terhubung tapi belum punya izin "Contents: Read & Write" untuk upload/hapus.');
+          }
+        } else {
+          notes.push('Tanpa token: mode hanya baca (publik).');
+        }
+
+        // Check folder
+        const cleanPath = (path || 'video/upload').replace(/^\/+|\/+$/g, '');
+        const folderRes = await fetchWithTimeout(
+          `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodePath(cleanPath)}?ref=${encodeURIComponent(effectiveBranch)}&_=${Date.now()}`,
+          { headers },
+          12000
+        );
+        if (folderRes.status === 404) {
+          notes.push(`Folder "${cleanPath}" belum ada (akan dibuat otomatis saat upload pertama).`);
+        } else if (folderRes.ok) {
+          const items = await folderRes.json();
+          const vids = Array.isArray(items) ? items.filter(x => x.type === 'file' && VIDEO_EXT_RE.test(x.name)).length : 0;
+          notes.push(`Folder "${cleanPath}" siap (${vids} video ditemukan).`);
+        }
+
+        diag.className = 'rounded-xl p-3 text-xs leading-relaxed border border-brand-lime/35 bg-brand-lime/10 text-brand-lime';
+        diag.innerHTML = notes.map(n => `<div>• ${escHtml(n)}</div>`).join('');
+      } catch (err) {
+        diag.className = 'rounded-xl p-3 text-xs leading-relaxed border border-rose-500/35 bg-rose-500/10 text-rose-200';
+        diag.textContent = `Tes gagal: ${err.message}`;
+      }
+    }
+
     async function syncFromGitHub(silent = false) {
-      if (!ghConfig.owner || isSyncing) return;
+      if (!ghConfig.owner) {
+        setSyncSpinning(false);
+        isSyncing = false;
+        return;
+      }
+      if (isSyncing) return;
       isSyncing = true;
-      const icon = document.getElementById('iconSyncGh');
-      if (icon) icon.classList.add('animate-spin');
+      setSyncSpinning(true);
 
       try {
         const encPath = encodePath(ghConfig.path);
-        const listUrl = `https://api.github.com/repos/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}/contents/${encPath}?ref=${encodeURIComponent(ghConfig.branch)}`;
-        const res = await fetch(listUrl, { headers: ghHeaders(Boolean(ghConfig.token)), cache: 'no-store' });
+        const listUrl = `https://api.github.com/repos/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}/contents/${encPath}?ref=${encodeURIComponent(ghConfig.branch)}&_=${Date.now()}`;
+        const res = await fetchWithTimeout(listUrl, { headers: ghHeaders(Boolean(ghConfig.token)) }, 15000);
 
         if (res.status === 404) {
           githubVideos = [];
           ghMetaMap = {};
           ghMetaSha = null;
-          if (!silent) showToast(`Folder ${ghConfig.path} belum ada di repo ${ghConfig.owner}/${ghConfig.repo}. Upload video pertama untuk membuatnya.`, 'info');
+          const msg = `Folder "${ghConfig.path}" atau branch "${ghConfig.branch}" belum ada di repo ${ghConfig.owner}/${ghConfig.repo}. Klik Upload (dengan Token Admin) untuk membuatnya otomatis, atau cek nama branch di menu GitHub.`;
+          if (!silent) {
+            showToast(`Folder ${ghConfig.path} belum ada.`, 'info');
+            showStatusAlert(msg, 'info');
+          }
           rebuildVideoList();
           return;
         }
         if (!res.ok) {
           const err = await res.json().catch(() => ({}));
+          if (res.status === 401) throw new Error('Token GitHub tidak valid / kedaluwarsa (401).');
+          if (res.status === 403) throw new Error(err.message || 'Akses ditolak / batas rate limit GitHub (403).');
           throw new Error(err.message || `GitHub API error (${res.status})`);
         }
 
@@ -1032,6 +1182,8 @@
           return;
         }
 
+        hideStatusAlert();
+
         // Load library.json metadata if present
         const metaFile = items.find(x => x.type === 'file' && x.name === META_FILENAME);
         ghMetaMap = {};
@@ -1039,7 +1191,7 @@
         if (metaFile) {
           ghMetaSha = metaFile.sha;
           try {
-            const mRes = await fetch(metaFile.download_url, { cache: 'no-store' });
+            const mRes = await fetchWithTimeout(`${metaFile.download_url}?_=${Date.now()}`, {}, 10000);
             if (mRes.ok) {
               const parsed = await mRes.json();
               if (parsed && typeof parsed === 'object') ghMetaMap = parsed;
@@ -1074,10 +1226,12 @@
         rebuildVideoList();
         if (!silent) showToast(`Berhasil sinkron ${githubVideos.length} video dari GitHub.`, 'success');
       } catch (err) {
-        if (!silent) showToast(`Gagal sinkron GitHub: ${err.message}`, 'error');
+        const msg = `Gagal sinkron GitHub: ${err.message}`;
+        if (!silent) showToast(msg, 'error');
+        showStatusAlert(msg, 'error');
       } finally {
         isSyncing = false;
-        if (icon) icon.classList.remove('animate-spin');
+        setSyncSpinning(false);
       }
     }
 
@@ -1092,11 +1246,11 @@
         branch: ghConfig.branch
       };
       if (ghMetaSha) body.sha = ghMetaSha;
-      const res = await fetch(url, {
+      const res = await fetchWithTimeout(url, {
         method: 'PUT',
         headers: { ...ghHeaders(true), 'Content-Type': 'application/json' },
         body: JSON.stringify(body)
-      });
+      }, 20000);
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
         throw new Error(err.message || `Gagal menyimpan metadata (${res.status})`);
@@ -1113,7 +1267,11 @@
 
       // Check if file already exists to get sha
       let existingSha = null;
-      const checkRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(ghConfig.branch)}`, { headers: ghHeaders(true) });
+      const checkRes = await fetchWithTimeout(
+        `${apiUrl}?ref=${encodeURIComponent(ghConfig.branch)}&_=${Date.now()}`,
+        { headers: ghHeaders(true) },
+        12000
+      );
       if (checkRes.ok) {
         const existing = await checkRes.json();
         existingSha = existing.sha || null;
@@ -1127,14 +1285,18 @@
       };
       if (existingSha) body.sha = existingSha;
 
-      const putRes = await fetch(apiUrl, {
+      const putRes = await fetchWithTimeout(apiUrl, {
         method: 'PUT',
         headers: { ...ghHeaders(true), 'Content-Type': 'application/json' },
         body: JSON.stringify(body)
-      });
+      }, 120000);
+
       if (!putRes.ok) {
         const err = await putRes.json().catch(() => ({}));
-        throw new Error(err.message || `Upload GitHub gagal (${putRes.status})`);
+        if (putRes.status === 401) throw new Error('Token GitHub tidak valid / kedaluwarsa (401).');
+        if (putRes.status === 403) throw new Error('Token tidak punya izin tulis. Aktifkan "Contents: Read & Write" pada token Anda (403).');
+        if (putRes.status === 404) throw new Error(`Repo/branch "${ghConfig.owner}/${ghConfig.repo}@${ghConfig.branch}" tidak ditemukan atau token tidak memiliki akses (404).`);
+        throw new Error(err.message || `Upload GitHub gagal (HTTP ${putRes.status})`);
       }
       const data = await putRes.json();
 
@@ -1162,7 +1324,7 @@
 
     async function deleteFileFromGitHub(v) {
       const apiUrl = `https://api.github.com/repos/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}/contents/${encodePath(v.repoPath)}`;
-      const res = await fetch(apiUrl, {
+      const res = await fetchWithTimeout(apiUrl, {
         method: 'DELETE',
         headers: { ...ghHeaders(true), 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -1170,7 +1332,7 @@
           sha: v.sha,
           branch: ghConfig.branch
         })
-      });
+      }, 20000);
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
         throw new Error(err.message || `Hapus GitHub gagal (${res.status})`);
@@ -1491,7 +1653,9 @@
             ghUploaded++;
             continue;
           } catch (err) {
-            showToast(`Upload ke GitHub gagal untuk ${file.name}: ${err.message}`, 'error');
+            const msg = `Upload ke GitHub gagal untuk ${file.name}: ${err.message}`;
+            showToast(msg, 'error');
+            showStatusAlert(msg, 'error');
             continue;
           }
         }
@@ -1677,10 +1841,10 @@
 
     function syncPlayPauseUI() {
       const paused = mainVideo.paused;
-      const icon = document.getElementById('iconPlayPause');
-      if (icon) {
-        icon.setAttribute('data-lucide', paused ? 'play' : 'pause');
-        lucide.createIcons({ nodes: [document.getElementById('btnPlayPause')] });
+      const btn = document.getElementById('btnPlayPause');
+      if (btn) {
+        btn.innerHTML = `<i data-lucide="${paused ? 'play' : 'pause'}" class="w-4 h-4 fill-navy-950"></i>`;
+        lucide.createIcons({ nodes: [btn] });
       }
     }
 
@@ -1908,12 +2072,22 @@
     document.getElementById('btnCancelGithub').addEventListener('click', () => toggleModal(githubModal, false));
     githubModal.addEventListener('click', (e) => { if (e.target === githubModal) toggleModal(githubModal, false); });
 
-    document.getElementById('btnToggleToken').addEventListener('click', () => {
+    document.getElementById('btnCloseAlert').addEventListener('click', hideStatusAlert);
+    document.getElementById('btnTestGh').addEventListener('click', () => {
+      testGitHubConnection(
+        document.getElementById('ghOwner').value.trim(),
+        document.getElementById('ghRepo').value.trim() || 'fixweb',
+        document.getElementById('ghBranch').value.trim() || 'main',
+        document.getElementById('ghPath').value.trim().replace(/^\/+|\/+$/g, '') || 'video/upload',
+        document.getElementById('ghToken').value.trim()
+      );
+    });
+    document.getElementById('btnToggleToken').addEventListener('click', (e) => {
       const inp = document.getElementById('ghToken');
       const isPwd = inp.type === 'password';
       inp.type = isPwd ? 'text' : 'password';
-      document.getElementById('iconToggleToken').setAttribute('data-lucide', isPwd ? 'eye-off' : 'eye');
-      lucide.createIcons({ nodes: [document.getElementById('btnToggleToken')] });
+      e.currentTarget.innerHTML = `<i data-lucide="${isPwd ? 'eye-off' : 'eye'}" class="w-4 h-4"></i>`;
+      lucide.createIcons({ nodes: [e.currentTarget] });
     });
 
     document.getElementById('btnClearToken').addEventListener('click', () => {
