@@ -1225,17 +1225,70 @@
       }
     }
 
-    async function syncFromGitHub(silent = false) {
-      if (!ghConfig.owner) {
-        setSyncSpinning(false);
-        isSyncing = false;
-        return;
+    const GH_CACHE_KEY = 'fw_vault_manifest_cache_v1';
+
+    async function loadFromStaticManifest() {
+      // Zero GitHub API rate limit! Reads video/manifest.json directly from GitHub Pages CDN.
+      const candidates = [
+        `./manifest.json?_=${Date.now()}`,
+        `${getSiteBaseUrl()}/video/manifest.json?_=${Date.now()}`
+      ];
+      for (const url of candidates) {
+        try {
+          const res = await fetchWithTimeout(url, {}, 8000);
+          if (!res.ok) continue;
+          const data = await res.json();
+          if (data && Array.isArray(data.videos)) {
+            return data;
+          }
+        } catch {}
       }
+      return null;
+    }
+
+    function applyManifestData(data) {
+      ghShareSet = new Set();
+      ghCoverMap = {};
+      githubVideos = (data.videos || []).map((v, idx) => {
+        const slug = v.slug || slugFromFilename(v.filename || '');
+        if (v.hasOgShare) ghShareSet.add(slug);
+        if (v.coverUrl) ghCoverMap[slug] = v.coverUrl;
+        return {
+          ...v,
+          slug,
+          sourceType: 'github',
+          thumbFit: v.thumbFit || 'center',
+          order: typeof v.order === 'number' ? v.order : idx
+        };
+      });
+      safeStorage.set(GH_CACHE_KEY, data);
+      rebuildVideoList();
+    }
+
+    async function syncFromGitHub(silent = false) {
       if (isSyncing) return;
       isSyncing = true;
       setSyncSpinning(true);
 
       try {
+        // 1) Public / non-token path: ALWAYS try static manifest.json first (ZERO rate limit!)
+        if (!ghConfig.token) {
+          const manifest = await loadFromStaticManifest();
+          if (manifest) {
+            hideStatusAlert();
+            applyManifestData(manifest);
+            if (!silent) showToast(`Berhasil memuat ${githubVideos.length} video (tanpa batas API).`, 'success');
+            return;
+          }
+        }
+
+        if (!ghConfig.owner) {
+          const cached = safeStorage.get(GH_CACHE_KEY, null);
+          if (cached && Array.isArray(cached.videos)) applyManifestData(cached);
+          return;
+        }
+
+        // 2) Fallback / Admin mode: call GitHub REST API
         const encPath = encodePath(ghConfig.path);
         const listUrl = `https://api.github.com/repos/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}/contents/${encPath}?ref=${encodeURIComponent(ghConfig.branch)}&_=${Date.now()}`;
         const res = await fetchWithTimeout(listUrl, { headers: ghHeaders(Boolean(ghConfig.token)) }, 15000);
@@ -1366,6 +1419,20 @@
         rebuildVideoList();
         if (!silent) showToast(`Berhasil sinkron ${githubVideos.length} video dari GitHub.`, 'success');
       } catch (err) {
+        // Graceful fallback on API rate limit: try static manifest.json, then cached list
+        const manifest = await loadFromStaticManifest();
+        if (manifest) {
+          hideStatusAlert();
+          applyManifestData(manifest);
+          if (!silent) showToast(`Memuat ${githubVideos.length} video dari manifest lokal (API GitHub sedang dibatasi).`, 'info');
+          return;
+        }
+        const cached = safeStorage.get(GH_CACHE_KEY, null);
+        if (cached && Array.isArray(cached.videos) && cached.videos.length > 0) {
+          applyManifestData(cached);
+          showStatusAlert(`Menampilkan cache terakhir karena batas API GitHub tercapai. Akan otomatis normal atau tambahkan Token di Mode Admin.`, 'info');
+          return;
+        }
         const msg = `Gagal sinkron GitHub: ${err.message}`;
         if (!silent) showToast(msg, 'error');
         showStatusAlert(msg, 'error');
@@ -1675,8 +1742,10 @@
               </div>
               <div data-action="play" data-id="${escHtml(v.id)}" class="relative ${getThumbAspectClass(true)} rounded-lg overflow-hidden bg-navy-950 shrink-0 cursor-pointer" ${thumbStyle}>
                 ${renderThumbMedia(v, false)}
-                <div class="absolute inset-0 z-[2] bg-black/35 opacity-0 group-hover:opacity-100 transition flex items-center justify-center">
-                  <i data-lucide="play" class="w-5 h-5 text-white fill-white"></i>
+                <div class="absolute inset-0 z-[2] bg-gradient-to-t from-navy-950/70 via-navy-950/15 to-transparent flex items-center justify-center">
+                  <div class="w-9 h-9 rounded-full bg-brand-cyan/90 group-hover:bg-brand-cyan text-navy-950 flex items-center justify-center shadow-md shadow-brand-cyan/35 group-hover:scale-110 transition">
+                    <i data-lucide="play" class="w-4 h-4 fill-navy-950 ml-0.5"></i>
+                  </div>
                 </div>
                 <span class="absolute z-[3] bottom-1 right-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-black/75 text-white tabular-nums">${formatDuration(v.duration)}</span>
               </div>
