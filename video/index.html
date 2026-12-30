@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id" class="dark">
 <head>
@@ -346,7 +347,7 @@
           <button id="btnPlayerFav" title="Favorit" class="p-2 rounded-lg text-slate-300 hover:bg-white/10 transition">
             <i data-lucide="star" class="w-4 h-4"></i>
           </button>
-          <button id="btnPlayerDownload" title="Unduh Video" class="p-2 rounded-lg text-slate-300 hover:bg-white/10 transition">
+          <button id="btnPlayerDownload" title="Unduh Video (Dinonaktifkan)" disabled class="hidden p-2 rounded-lg text-slate-300 hover:bg-white/10 transition">
             <i data-lucide="download" class="w-4 h-4"></i>
           </button>
           <button id="btnClosePlayer" title="Tutup (Esc)" class="p-2 rounded-lg text-slate-300 hover:bg-rose-500/20 hover:text-rose-300 transition">
@@ -357,7 +358,7 @@
 
       <!-- Video Surface -->
       <div class="relative bg-black flex-1 flex items-center justify-center min-h-[240px] overflow-hidden">
-        <video id="mainVideo" class="w-full max-h-[65vh] object-contain" controls playsinline preload="metadata"></video>
+        <video id="mainVideo" class="w-full max-h-[65vh] object-contain" controls controlsList="nodownload" disablePictureInPicture oncontextmenu="return false" playsinline preload="metadata"></video>
       </div>
 
       <!-- Custom Quick Controls Bar -->
