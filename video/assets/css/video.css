@@ -1,1 +1,55 @@
-cek
+body {
+      background:
+        radial-gradient(ellipse 80% 50% at 15% -10%, rgba(0, 200, 255, 0.14), transparent 60%),
+        radial-gradient(ellipse 60% 45% at 85% 0%, rgba(196, 243, 77, 0.08), transparent 55%),
+        #020c1b;
+      min-height: 100vh;
+    }
+    .glass {
+      background: rgba(6, 28, 58, 0.68);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .glass-card {
+      background: linear-gradient(160deg, rgba(10, 37, 73, 0.72), rgba(4, 20, 44, 0.88));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    .glass-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(0, 200, 255, 0.38);
+      box-shadow: 0 18px 40px -18px rgba(0, 200, 255, 0.32);
+    }
+    .drag-over-zone {
+      border-color: #00c8ff !important;
+      background: rgba(0, 200, 255, 0.10) !important;
+      box-shadow: 0 0 0 3px rgba(0, 200, 255, 0.22), inset 0 0 30px rgba(0, 200, 255, 0.08);
+    }
+    .card-dragging {
+      opacity: 0.45;
+      transform: scale(0.97);
+    }
+    .card-drop-target {
+      border-color: #c4f34d !important;
+      box-shadow: 0 0 0 2px rgba(196, 243, 77, 0.55) !important;
+    }
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #020c1b; }
+    ::-webkit-scrollbar-thumb { background: #163b6d; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #00c8ff; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up { animation: fadeUp 0.25s ease-out both; }
+    body:not(.is-admin) .admin-only { display: none !important; }
+    @keyframes spin360 { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    #btnSyncGh.is-syncing svg, #btnSyncGh.is-syncing i { animation: spin360 0.85s linear infinite; }
+    #btnSyncGh.is-syncing { opacity: 0.78; pointer-events: none; }
