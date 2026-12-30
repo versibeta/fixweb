@@ -419,8 +419,10 @@
       </div>
 
       <div class="space-y-2.5">
+        <div id="shareOgBadge" class="hidden rounded-xl px-3 py-2 text-[11px] font-medium border flex items-center gap-2"></div>
+
         <div>
-          <label class="block text-[11px] font-medium text-slate-400 mb-1">Link Halaman Video (Auto-Play)</label>
+          <label class="block text-[11px] font-medium text-slate-400 mb-1">Link Share (OG Preview WhatsApp &amp; Auto-Play)</label>
           <div class="flex items-center gap-2">
             <input id="sharePageUrl" type="text" readonly
               class="flex-1 px-3 py-2 rounded-xl bg-navy-950/80 border border-white/10 text-xs text-slate-200 focus:outline-none" />
@@ -457,6 +459,11 @@
           <i data-lucide="smartphone" class="w-4 h-4"></i> Lainnya
         </button>
       </div>
+
+      <button id="btnDownloadOgHtml" class="hidden w-full items-center justify-center gap-1.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-medium text-slate-300 transition">
+        <i data-lucide="file-code-2" class="w-3.5 h-3.5 text-brand-cyan"></i>
+        <span>Unduh Halaman Share OG (.html) untuk repo video/share/</span>
+      </button>
     </div>
   </div>
 
@@ -681,6 +688,8 @@
     let githubVideos = [];
     let ghMetaMap = {};
     let ghMetaSha = null;
+    let ghShareSet = new Set();
+    let ghCoverMap = {};
     let videos = [];
 
     let activeCategory = 'Semua';
@@ -863,6 +872,28 @@
       return name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim() || name;
     }
 
+    function slugFromFilename(name) {
+      const stem = String(name || '').replace(/\.[^.]+$/, '');
+      const s = stem.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-zA-Z0-9._-]+/g, '-')
+        .replace(/-+/g, '-')
+        .replace(/^-|-$/g, '');
+      return s || 'video';
+    }
+
+    function getSiteBaseUrl() {
+      if (ghConfig.owner && ghConfig.repo) {
+        const isUserSite = ghConfig.repo.toLowerCase() === (ghConfig.owner.toLowerCase() + '.github.io');
+        return isUserSite
+          ? `https://${ghConfig.owner}.github.io`
+          : `https://${ghConfig.owner}.github.io/${ghConfig.repo}`;
+      }
+      const u = new URL(window.location.href);
+      u.search = '';
+      u.hash = '';
+      return u.toString().replace(/\/index\.html$/i, '').replace(/\/+$/, '');
+    }
+
     function showToast(msg, type = 'info') {
       const wrap = document.getElementById('toastWrap');
       const colors = {
@@ -893,12 +924,33 @@
       return '';
     }
 
-    function buildShareUrl(v) {
+    function buildShareInfo(v) {
+      const base = getSiteBaseUrl();
+      if (v.sourceType === 'github' && v.filename) {
+        const slug = slugFromFilename(v.filename);
+        if (ghShareSet.has(slug)) {
+          return {
+            url: `${base}/video/share/${encodeURIComponent(slug)}.html`,
+            hasOgPage: true,
+            slug,
+            coverUrl: ghCoverMap[slug] || `${base}/video/covers/${encodeURIComponent(slug)}.jpg`
+          };
+        }
+      }
       const url = new URL(window.location.href);
       url.searchParams.set('v', v.filename || v.id);
       if (ghConfig.owner) url.searchParams.set('owner', ghConfig.owner);
       if (ghConfig.repo && ghConfig.repo !== 'fixweb') url.searchParams.set('repo', ghConfig.repo);
-      return url.toString();
+      return {
+        url: url.toString(),
+        hasOgPage: false,
+        slug: slugFromFilename(v.filename || v.title || 'video'),
+        coverUrl: v.thumbnail && v.thumbnail.startsWith('http') ? v.thumbnail : ''
+      };
+    }
+
+    function buildShareUrl(v) {
+      return buildShareInfo(v).url;
     }
 
     function makeGradientThumb(title) {
@@ -1199,13 +1251,67 @@
           } catch {}
         }
 
+        // Also inspect optional cover images inside video/upload, video/covers, and static OG pages in video/share
+        ghShareSet = new Set();
+        ghCoverMap = {};
+        const IMG_EXT_RE = /\.(jpe?g|png|webp)$/i;
+        const base = getSiteBaseUrl();
+
+        // Companion covers directly inside video/upload/
+        items.filter(x => x.type === 'file' && IMG_EXT_RE.test(x.name)).forEach(img => {
+          const slug = slugFromFilename(img.name);
+          ghCoverMap[slug] = img.download_url || `${base}/${ghConfig.path}/${encodeURIComponent(img.name)}`;
+        });
+
+        // Parallel non-fatal fetch for video/covers and video/share
+        await Promise.all([
+          (async () => {
+            try {
+              const cRes = await fetchWithTimeout(
+                `https://api.github.com/repos/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}/contents/video/covers?ref=${encodeURIComponent(ghConfig.branch)}&_=${Date.now()}`,
+                { headers: ghHeaders(Boolean(ghConfig.token)) },
+                8000
+              );
+              if (cRes.ok) {
+                const cItems = await cRes.json();
+                if (Array.isArray(cItems)) {
+                  cItems.filter(x => x.type === 'file' && IMG_EXT_RE.test(x.name)).forEach(img => {
+                    const slug = slugFromFilename(img.name);
+                    ghCoverMap[slug] = `${base}/video/covers/${encodeURIComponent(img.name)}`;
+                  });
+                }
+              }
+            } catch {}
+          })(),
+          (async () => {
+            try {
+              const sRes = await fetchWithTimeout(
+                `https://api.github.com/repos/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}/contents/video/share?ref=${encodeURIComponent(ghConfig.branch)}&_=${Date.now()}`,
+                { headers: ghHeaders(Boolean(ghConfig.token)) },
+                8000
+              );
+              if (sRes.ok) {
+                const sItems = await sRes.json();
+                if (Array.isArray(sItems)) {
+                  sItems.filter(x => x.type === 'file' && /\.html$/i.test(x.name)).forEach(f => {
+                    ghShareSet.add(f.name.replace(/\.html$/i, ''));
+                  });
+                }
+              }
+            } catch {}
+          })()
+        ]);
+
         const videoFiles = items.filter(x => x.type === 'file' && VIDEO_EXT_RE.test(x.name));
         githubVideos = videoFiles.map((f, idx) => {
           const m = ghMetaMap[f.name] || {};
+          const slug = slugFromFilename(f.name);
           const rawUrl = f.download_url || `https://raw.githubusercontent.com/${ghConfig.owner}/${ghConfig.repo}/${ghConfig.branch}/${ghConfig.path}/${encodeURIComponent(f.name)}`;
+          const autoCover = ghCoverMap[slug] || '';
           return {
             id: 'gh:' + f.name,
             filename: f.name,
+            slug,
             repoPath: f.path,
             sha: f.sha,
             title: m.title || cleanTitleFromFilename(f.name),
@@ -1213,7 +1319,8 @@
             category: m.category || 'Konten',
             duration: m.duration || 0,
             size: f.size || 0,
-            thumbnail: m.thumbnail || '',
+            thumbnail: m.thumbnail || autoCover || '',
+            hasOgShare: ghShareSet.has(slug),
             favorite: Boolean(m.favorite),
             createdAt: m.createdAt || Date.now() - idx * 1000,
             order: typeof m.order === 'number' ? m.order : idx,
@@ -1748,7 +1855,8 @@
       if (!v) return;
       currentShareId = id;
       const isLocal = v.sourceType === 'local';
-      const pageUrl = buildShareUrl(v);
+      const info = buildShareInfo(v);
+      const pageUrl = info.url;
       const rawUrl = (v.sourceType === 'github' || v.sourceType === 'url') ? (v.url || '') : '';
 
       document.getElementById('shareVideoTitle').textContent = v.title;
@@ -1757,12 +1865,77 @@
       document.getElementById('shareRawWrap').classList.toggle('hidden', !rawUrl);
       document.getElementById('shareRawUrl').value = rawUrl;
 
+      const badge = document.getElementById('shareOgBadge');
+      const dlBtn = document.getElementById('btnDownloadOgHtml');
+      if (isLocal) {
+        badge.classList.add('hidden');
+        dlBtn.classList.add('hidden');
+      } else if (info.hasOgPage) {
+        badge.className = 'rounded-xl px-3 py-2 text-[11px] font-medium border flex items-center gap-2 border-emerald-500/35 bg-emerald-500/10 text-emerald-300';
+        badge.innerHTML = '<i data-lucide="check-circle-2" class="w-4 h-4 shrink-0"></i><span>Preview cover OG WhatsApp siap! Paste link ini ke WhatsApp untuk menampilkan cover video.</span>';
+        badge.classList.remove('hidden');
+        dlBtn.classList.add('hidden');
+      } else {
+        badge.className = 'rounded-xl px-3 py-2 text-[11px] font-medium border flex items-center gap-2 border-amber-400/30 bg-amber-500/10 text-amber-200';
+        badge.innerHTML = '<i data-lucide="sparkles" class="w-4 h-4 shrink-0"></i><span>Halaman OG statis belum terdeteksi di <code>video/share/</code>. Aktifkan workflow GitHub Actions atau unduh file HTML di bawah.</span>';
+        badge.classList.remove('hidden');
+        dlBtn.classList.remove('hidden');
+        dlBtn.classList.add('inline-flex');
+      }
+
       const text = `Tonton video "${v.title}" di FixWeb Video Vault: ${pageUrl}`;
       document.getElementById('shareWaLink').href = `https://wa.me/?text=${encodeURIComponent(text)}`;
       document.getElementById('shareTgLink').href = `https://t.me/share/url?url=${encodeURIComponent(pageUrl)}&text=${encodeURIComponent(v.title)}`;
 
       toggleModal(shareModal, true);
       lucide.createIcons({ nodes: [shareModal] });
+    }
+
+    function downloadOgShareHtml(v) {
+      const slug = slugFromFilename(v.filename || v.title || 'video');
+      const base = getSiteBaseUrl();
+      const coverUrl = ghCoverMap[slug] || `${base}/video/covers/${encodeURIComponent(slug)}.jpg`;
+      const pageUrl = `${base}/video/share/${encodeURIComponent(slug)}.html`;
+      const targetUrl = `../?v=${encodeURIComponent(v.filename || v.id)}`;
+      const title = escHtml(v.title || 'Video FixWeb');
+      const desc = escHtml(v.description || 'Tonton video di FixWeb Video Vault');
+      const html = `<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${title} — FixWeb Video Vault</title>
+  <meta name="description" content="${desc}" />
+  <meta property="og:site_name" content="FixWeb Video Vault" />
+  <meta property="og:type" content="video.other" />
+  <meta property="og:title" content="${title}" />
+  <meta property="og:description" content="${desc}" />
+  <meta property="og:url" content="${pageUrl}" />
+  <meta property="og:image" content="${coverUrl}" />
+  <meta property="og:image:secure_url" content="${coverUrl}" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="${title}" />
+  <meta name="twitter:description" content="${desc}" />
+  <meta name="twitter:image" content="${coverUrl}" />
+  <meta http-equiv="refresh" content="0; url=${targetUrl}" />
+  <script>window.location.replace("${targetUrl}");<\/script>
+</head>
+<body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#020c1b;color:#fff;font-family:system-ui,sans-serif;text-align:center;padding:24px;">
+  <div>
+    <img src="${coverUrl}" alt="${title}" style="max-width:360px;width:100%;border-radius:12px;" />
+    <h1 style="font-size:18px;margin:14px 0 8px;">${title}</h1>
+    <a href="${targetUrl}" style="display:inline-block;padding:10px 18px;border-radius:10px;background:#00c8ff;color:#020c1b;font-weight:700;text-decoration:none;">Tonton Video Sekarang</a>
+  </div>
+</body>
+</html>`;
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${slug}.html`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      showToast(`File ${slug}.html diunduh — upload ke folder video/share/ di GitHub.`, 'success');
     }
 
     async function copyText(str, label) {
@@ -1783,6 +1956,10 @@
     document.getElementById('btnCloseShare').addEventListener('click', () => toggleModal(shareModal, false));
     document.getElementById('btnCopyPageUrl').addEventListener('click', () => copyText(document.getElementById('sharePageUrl').value, 'Link halaman'));
     document.getElementById('btnCopyRawUrl').addEventListener('click', () => copyText(document.getElementById('shareRawUrl').value, 'Link MP4'));
+    document.getElementById('btnDownloadOgHtml').addEventListener('click', () => {
+      const v = videos.find(x => x.id === currentShareId);
+      if (v) downloadOgShareHtml(v);
+    });
     document.getElementById('btnNativeShare').addEventListener('click', async () => {
       const v = videos.find(x => x.id === currentShareId);
       const url = document.getElementById('sharePageUrl').value;
