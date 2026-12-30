@@ -177,49 +177,13 @@ jobs:
           """
               (share_dir / f"{slug}.html").write_text(page_html, encoding="utf-8")
               print(f"Generated: video/share/{slug}.html")
-
-              # Build manifest entry (served directly via GitHub Pages CDN — zero API rate limit!)
-              if "manifest_items" not in locals():
-                  manifest_items = []
-              manifest_items.append({
-                  "id": f"gh:{filename}",
-                  "filename": filename,
-                  "slug": slug,
-                  "repoPath": f"video/upload/{filename}",
-                  "title": title,
-                  "description": desc if desc != "Tonton video di FixWeb Video Vault" else (info.get("description") or ""),
-                  "category": info.get("category") or "Konten",
-                  "duration": int(info.get("duration") or 0),
-                  "size": vf.stat().st_size,
-                  "thumbnail": info.get("thumbnail") or (cover_url if cover_out.is_file() else ""),
-                  "thumbFit": info.get("thumbFit") or "center",
-                  "favorite": bool(info.get("favorite", False)),
-                  "createdAt": int(info.get("createdAt") or int(vf.stat().st_mtime * 1000)),
-                  "order": info.get("order") if isinstance(info.get("order"), (int, float)) else len(manifest_items),
-                  "hasOgShare": True,
-                  "sourceType": "github",
-                  "url": f"{base_url}/video/upload/{enc_file}",
-                  "shareUrl": page_url,
-                  "coverUrl": cover_url if cover_out.is_file() else ""
-              })
-
-          manifest_path = pathlib.Path("video/manifest.json")
-          manifest_items = locals().get("manifest_items", [])
-          manifest_path.write_text(json.dumps({
-              "updatedAt": int(__import__("time").time() * 1000),
-              "baseUrl": base_url,
-              "owner": owner,
-              "repo": repo,
-              "videos": manifest_items
-          }, ensure_ascii=False, indent=2), encoding="utf-8")
-          print(f"Generated: video/manifest.json ({len(manifest_items)} videos)")
           PYEOF
 
       - name: Commit generated covers and share pages
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add video/covers video/share video/manifest.json || true
+          git add video/covers video/share || true
           if git diff --cached --quiet; then
             echo "Tidak ada perubahan untuk di-commit."
           else
