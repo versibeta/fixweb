@@ -1,0 +1,189 @@
+name: Generate WhatsApp OG Share Pages
+
+on:
+  push:
+    branches:
+      - main
+      - master
+    paths:
+      - 'video/upload/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-share-pages:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Generate cover images and OG share pages
+        env:
+          REPO_FULL: ${{ github.repository }}
+        run: |
+          python3 - << 'PYEOF'
+          import html, json, os, pathlib, re, subprocess, unicodedata, urllib.parse
+
+          repo_full = os.environ["REPO_FULL"]
+          owner, repo = repo_full.split("/", 1)
+          if repo.lower() == f"{owner.lower()}.github.io":
+              base_url = f"https://{owner}.github.io"
+          else:
+              base_url = f"https://{owner}.github.io/{repo}"
+
+          upload_dir = pathlib.Path("video/upload")
+          covers_dir = pathlib.Path("video/covers")
+          share_dir = pathlib.Path("video/share")
+          meta_file = upload_dir / "library.json"
+
+          covers_dir.mkdir(parents=True, exist_ok=True)
+          share_dir.mkdir(parents=True, exist_ok=True)
+
+          if not upload_dir.is_dir():
+              print("Folder video/upload tidak ditemukan.")
+              raise SystemExit(0)
+
+          meta = {}
+          if meta_file.is_file():
+              try:
+                  meta = json.loads(meta_file.read_text(encoding="utf-8"))
+              except Exception:
+                  meta = {}
+
+          def make_slug(name: str) -> str:
+              stem = pathlib.Path(name).stem
+              norm = unicodedata.normalize("NFD", stem).encode("ascii", "ignore").decode("ascii")
+              s = re.sub(r"[^a-zA-Z0-9._-]+", "-", norm)
+              s = re.sub(r"-+", "-", s).strip("-")
+              return s or "video"
+
+          def probe_dims(img_path: pathlib.Path):
+              try:
+                  out = subprocess.check_output(
+                      [
+                          "ffprobe", "-v", "error", "-select_streams", "v:0",
+                          "-show_entries", "stream=width,height",
+                          "-of", "csv=s=x:p=0", str(img_path)
+                      ],
+                      text=True
+                  ).strip()
+                  w, h = out.split("x")
+                  return int(w), int(h)
+              except Exception:
+                  return 1200, 630
+
+          video_exts = {".mp4", ".webm", ".mov", ".m4v", ".mkv", ".ogg"}
+          cover_exts = [".jpg", ".jpeg", ".png", ".webp"]
+          videos = sorted(p for p in upload_dir.iterdir() if p.is_file() and p.suffix.lower() in video_exts)
+
+          if not videos:
+              print("Tidak ada file video di video/upload.")
+              raise SystemExit(0)
+
+          for vf in videos:
+              filename = vf.name
+              stem = vf.stem
+              slug = make_slug(filename)
+              cover_out = covers_dir / f"{slug}.jpg"
+
+              custom_cover = None
+              for ext in cover_exts:
+                  for candidate in (upload_dir / f"{stem}{ext}", upload_dir / f"{stem}{ext.upper()}"):
+                      if candidate.is_file():
+                          custom_cover = candidate
+                          break
+                  if custom_cover:
+                      break
+
+              if custom_cover:
+                  print(f"Using custom cover: {custom_cover}")
+                  subprocess.run(
+                      ["ffmpeg", "-y", "-i", str(custom_cover), "-vf", "scale='min(1200,iw)':-2", "-q:v", "4", str(cover_out)],
+                      check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+                  )
+              elif not cover_out.is_file():
+                  print(f"Extracting frame cover from: {filename}")
+                  r = subprocess.run(
+                      ["ffmpeg", "-y", "-ss", "1.5", "-i", str(vf), "-frames:v", "1", "-vf", "scale='min(1200,iw)':-2", "-q:v", "4", str(cover_out)],
+                      check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+                  )
+                  if r.returncode != 0 or not cover_out.is_file():
+                      subprocess.run(
+                          ["ffmpeg", "-y", "-ss", "0", "-i", str(vf), "-frames:v", "1", "-vf", "scale='min(1200,iw)':-2", "-q:v", "4", str(cover_out)],
+                          check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+                      )
+
+              img_w, img_h = probe_dims(cover_out) if cover_out.is_file() else (1200, 630)
+              info = meta.get(filename, {}) if isinstance(meta, dict) else {}
+              title = (info.get("title") or re.sub(r"[_-]+", " ", stem).strip() or filename)
+              desc = info.get("description") or "Tonton video di FixWeb Video Vault"
+
+              t_esc = html.escape(title, quote=True)
+              d_esc = html.escape(desc, quote=True)
+              enc_file = urllib.parse.quote(filename)
+              enc_slug = urllib.parse.quote(slug)
+
+              cover_url = f"{base_url}/video/covers/{enc_slug}.jpg"
+              page_url = f"{base_url}/video/share/{enc_slug}.html"
+              target_url = f"../../?v={enc_file}"
+
+              page_html = f"""<!DOCTYPE html>
+          <html lang="id">
+          <head>
+            <meta charset="UTF-8" />
+            <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+            <title>{t_esc} — FixWeb Video Vault</title>
+            <meta name="description" content="{d_esc}" />
+            <meta property="og:site_name" content="FixWeb Video Vault" />
+            <meta property="og:type" content="video.other" />
+            <meta property="og:title" content="{t_esc}" />
+            <meta property="og:description" content="{d_esc}" />
+            <meta property="og:url" content="{page_url}" />
+            <meta property="og:image" content="{cover_url}" />
+            <meta property="og:image:secure_url" content="{cover_url}" />
+            <meta property="og:image:type" content="image/jpeg" />
+            <meta property="og:image:width" content="{img_w}" />
+            <meta property="og:image:height" content="{img_h}" />
+            <meta name="twitter:card" content="summary_large_image" />
+            <meta name="twitter:title" content="{t_esc}" />
+            <meta name="twitter:description" content="{d_esc}" />
+            <meta name="twitter:image" content="{cover_url}" />
+            <meta http-equiv="refresh" content="0; url={target_url}" />
+            <style>
+              body {{ margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; background:#020c1b; color:#f1f5f9; font-family:system-ui,-apple-system,sans-serif; text-align:center; padding:24px; }}
+              .card {{ max-width:420px; background:rgba(10,37,73,0.72); border:1px solid rgba(255,255,255,0.1); border-radius:18px; padding:18px; }}
+              img {{ width:100%; border-radius:12px; display:block; margin-bottom:14px; }}
+              a {{ display:inline-block; margin-top:10px; padding:10px 18px; border-radius:10px; background:#00c8ff; color:#020c1b; font-weight:700; text-decoration:none; font-size:14px; }}
+            </style>
+            <script>window.location.replace({json.dumps(target_url)});</script>
+          </head>
+          <body>
+            <div class="card">
+              <img src="{cover_url}" alt="{t_esc}" />
+              <h1 style="font-size:17px;margin:0 0 6px;">{t_esc}</h1>
+              <p style="font-size:13px;color:#94a3b8;margin:0;">Membuka pemutar video...</p>
+              <a href="{target_url}">Tonton Video Sekarang</a>
+            </div>
+          </body>
+          </html>
+          """
+              (share_dir / f"{slug}.html").write_text(page_html, encoding="utf-8")
+              print(f"Generated: video/share/{slug}.html")
+          PYEOF
+
+      - name: Commit generated covers and share pages
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add video/covers video/share || true
+          if git diff --cached --quiet; then
+            echo "Tidak ada perubahan untuk di-commit."
+          else
+            git commit -m "chore(og): generate WhatsApp cover & share pages [skip ci]"
+            git push
+          fi
