@@ -85,7 +85,6 @@
       to { opacity: 1; transform: translateY(0); }
     }
     .animate-fade-up { animation: fadeUp 0.25s ease-out both; }
-    body:not(.is-admin) .admin-only { display: none !important; }
     @keyframes spin360 { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
     #btnSyncGh.is-syncing svg, #btnSyncGh.is-syncing i { animation: spin360 0.85s linear infinite; }
     #btnSyncGh.is-syncing { opacity: 0.78; pointer-events: none; }
@@ -124,20 +123,20 @@
         </button>
 
         <button id="btnOpenGithub" title="Pengaturan Repo GitHub & Panduan Hosting"
-          class="admin-only inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 transition">
+          class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 transition">
           <i data-lucide="github" class="w-4 h-4"></i>
           <span id="ghBadgeText" class="hidden sm:inline">GitHub</span>
           <span id="ghStatusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
         </button>
 
         <button id="btnOpenUrl" title="Tambah Video dari URL Eksternal"
-          class="admin-only inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 transition">
+          class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 transition">
           <i data-lucide="link" class="w-4 h-4 text-brand-cyan"></i>
           <span class="hidden lg:inline">Tambah URL</span>
         </button>
 
         <button id="btnUploadTop"
-          class="admin-only inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-gradient-to-r from-brand-cyan to-sky-400 hover:brightness-110 text-navy-950 shadow-lg shadow-brand-cyan/25 transition">
+          class="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-gradient-to-r from-brand-cyan to-sky-400 hover:brightness-110 text-navy-950 shadow-lg shadow-brand-cyan/25 transition">
           <i data-lucide="upload-cloud" class="w-4 h-4"></i>
           <span>Upload</span>
         </button>
@@ -148,7 +147,7 @@
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
     <!-- Connection Banner (shown when GitHub owner not set yet) -->
-    <div id="setupBanner" class="admin-only hidden glass rounded-2xl p-4 border border-amber-400/30 bg-amber-500/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div id="setupBanner" class="hidden glass rounded-2xl p-4 border border-amber-400/30 bg-amber-500/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div class="flex items-start gap-3">
         <i data-lucide="info" class="w-5 h-5 text-amber-300 shrink-0 mt-0.5"></i>
         <div class="text-xs sm:text-sm text-amber-100/90 leading-relaxed">
@@ -218,7 +217,7 @@
 
     <!-- Drag & Drop Upload Zone -->
     <section id="dropZone"
-      class="admin-only relative rounded-2xl border-2 border-dashed border-white/15 bg-navy-900/50 hover:border-brand-cyan/50 hover:bg-navy-850/60 transition cursor-pointer p-5 sm:p-7 text-center group">
+      class="relative rounded-2xl border-2 border-dashed border-white/15 bg-navy-900/50 hover:border-brand-cyan/50 hover:bg-navy-850/60 transition cursor-pointer p-5 sm:p-7 text-center group">
       <div class="max-w-xl mx-auto flex flex-col sm:flex-row items-center justify-center gap-4">
         <div class="w-12 h-12 rounded-2xl bg-brand-cyan/10 border border-brand-cyan/25 flex items-center justify-center text-brand-cyan group-hover:scale-105 transition shrink-0">
           <i data-lucide="upload-cloud" class="w-6 h-6"></i>
@@ -263,14 +262,6 @@
 
         <!-- Right Controls -->
         <div class="flex items-center gap-2 flex-wrap sm:flex-nowrap">
-          <select id="ratioSelect" title="Rasio & Model Thumbnail"
-            class="px-2.5 py-2.5 rounded-xl bg-navy-950/70 border border-white/10 focus:border-brand-cyan focus:outline-none text-xs sm:text-sm text-slate-200 cursor-pointer">
-            <option value="16/9-blur">16:9 Utuh (Blur)</option>
-            <option value="16/9-cover">16:9 Klasik (Penuh)</option>
-            <option value="4/5-blur">4:5 Utuh (Blur)</option>
-            <option value="9/16-cover" selected>9:16 Vertikal (Penuh)</option>
-          </select>
-
           <select id="sortSelect"
             class="px-3 py-2.5 rounded-xl bg-navy-950/70 border border-white/10 focus:border-brand-cyan focus:outline-none text-xs sm:text-sm text-slate-200 cursor-pointer">
             <option value="manual">Urutan Manual</option>
@@ -291,7 +282,7 @@
           </div>
 
           <button id="btnClearLocal" title="Hapus semua video lokal sementara"
-            class="admin-only hidden items-center gap-1.5 px-3 py-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/25 text-xs font-medium text-rose-300 transition">
+            class="hidden items-center gap-1.5 px-3 py-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/25 text-xs font-medium text-rose-300 transition">
             <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
             <span class="hidden sm:inline">Bersihkan Lokal</span>
           </button>
@@ -316,10 +307,10 @@
           Upload video MP4 langsung ke folder <code class="text-brand-cyan">fixweb/video/upload</code> di GitHub, atau tambahkan dari URL eksternal agar bisa ditonton &amp; dibagikan ke perangkat lain.
         </p>
         <div class="flex flex-wrap items-center justify-center gap-2.5 mt-6">
-          <button id="btnEmptyUpload" class="admin-only inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-brand-cyan text-navy-950 hover:brightness-110 transition">
+          <button id="btnEmptyUpload" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-brand-cyan text-navy-950 hover:brightness-110 transition">
             <i data-lucide="upload" class="w-4 h-4"></i> Upload Video
           </button>
-          <button id="btnEmptyGithub" class="admin-only inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 transition">
+          <button id="btnEmptyGithub" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 transition">
             <i data-lucide="github" class="w-4 h-4"></i> Atur Repo GitHub
           </button>
         </div>
@@ -330,7 +321,7 @@
     <footer class="pt-4 pb-8 text-center text-xs text-slate-500">
       <p>
         <span class="font-semibold text-slate-300">fixweb<span class="text-brand-cyan">.id</span></span> Video Vault &bull;
-        Video Library &bull; <span id="footerModeText">FixWeb.ID</span>
+        Sinkronisasi GitHub Folder <code class="text-slate-400">video/upload</code> &bull; Siap di-host di GitHub Pages
       </p>
     </footer>
   </main>
@@ -557,15 +548,6 @@
           <textarea id="editDesc" rows="3"
             class="w-full px-3.5 py-2 rounded-xl bg-navy-950/80 border border-white/10 focus:border-brand-cyan focus:outline-none text-sm text-white"></textarea>
         </div>
-        <div>
-          <label class="block text-xs font-medium text-slate-300 mb-1">Penempatan Thumbnail</label>
-          <select id="editThumbFit" class="w-full px-3 py-2.5 rounded-xl bg-navy-950/80 border border-white/10 focus:border-brand-cyan focus:outline-none text-sm text-white">
-            <option value="smart">Pas Utuh + Latar Blur (Direkomendasikan)</option>
-            <option value="center">Potong Penuh — Tengah</option>
-            <option value="top">Potong Penuh — Fokus Atas</option>
-            <option value="bottom">Potong Penuh — Fokus Bawah</option>
-          </select>
-        </div>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" id="btnCancelEdit" class="px-4 py-2 rounded-xl text-sm text-slate-300 hover:bg-white/10 transition">Batal</button>
           <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-brand-cyan text-navy-950 hover:brightness-110 transition">Simpan Perubahan</button>
@@ -713,15 +695,13 @@
     let activeCategory = 'Semua';
     let searchQuery = '';
     let sortMode = 'newest';
-    let viewMode = 'list';
-    let thumbRatio = '9/16-cover';
+    let viewMode = 'grid';
     let currentPlayingId = null;
     let currentShareId = null;
     let pendingDeleteId = null;
     let deleteMode = 'single';
     let draggedId = null;
     let isSyncing = false;
-    let isAdminMode = false;
 
     const safeStorage = {
       get(k, d) {
@@ -755,7 +735,7 @@
     }
 
     const detected = detectPagesDefaults();
-    const savedPrefs = safeStorage.get('fw_vault_prefs_v2', {});
+    const savedPrefs = safeStorage.get('fw_vault_prefs', {});
     const savedGh = safeStorage.get('fw_vault_gh', {});
     let ghConfig = {
       owner: savedGh.owner || detected.owner || '',
@@ -765,8 +745,7 @@
       token: savedGh.token || ''
     };
     sortMode = savedPrefs.sortMode || 'newest';
-    viewMode = savedPrefs.viewMode || 'list';
-    thumbRatio = savedPrefs.thumbRatio || '9/16-cover';
+    viewMode = savedPrefs.viewMode || 'grid';
 
     // =========================================================================
     // INDEXEDDB (Local Fallback & Extra URL Storage)
@@ -1141,12 +1120,6 @@
         badge.textContent = 'Publik';
         hint.innerHTML = `Mode Publik: menampilkan video dari <code class="text-brand-cyan">${escHtml(ghRepoPathLabel())}</code>. Isi Token Admin di menu GitHub untuk upload/hapus.`;
       }
-      const fm = document.getElementById('footerModeText');
-      if (fm) {
-        fm.innerHTML = isAdminMode
-          ? 'Mode Admin &bull; <a href="?admin=0" class="text-brand-cyan underline underline-offset-2">Lihat sebagai Pengunjung</a>'
-          : 'FixWeb.ID';
-      }
     }
 
     async function testGitHubConnection(owner, repo, branch, path, token) {
@@ -1225,70 +1198,17 @@
       }
     }
 
-    const GH_CACHE_KEY = 'fw_vault_manifest_cache_v1';
-
-    async function loadFromStaticManifest() {
-      // Zero GitHub API rate limit! Reads video/manifest.json directly from GitHub Pages CDN.
-      const candidates = [
-        `./manifest.json?_=${Date.now()}`,
-        `${getSiteBaseUrl()}/video/manifest.json?_=${Date.now()}`
-      ];
-      for (const url of candidates) {
-        try {
-          const res = await fetchWithTimeout(url, {}, 8000);
-          if (!res.ok) continue;
-          const data = await res.json();
-          if (data && Array.isArray(data.videos)) {
-            return data;
-          }
-        } catch {}
-      }
-      return null;
-    }
-
-    function applyManifestData(data) {
-      ghShareSet = new Set();
-      ghCoverMap = {};
-      githubVideos = (data.videos || []).map((v, idx) => {
-        const slug = v.slug || slugFromFilename(v.filename || '');
-        if (v.hasOgShare) ghShareSet.add(slug);
-        if (v.coverUrl) ghCoverMap[slug] = v.coverUrl;
-        return {
-          ...v,
-          slug,
-          sourceType: 'github',
-          thumbFit: v.thumbFit || 'center',
-          order: typeof v.order === 'number' ? v.order : idx
-        };
-      });
-      safeStorage.set(GH_CACHE_KEY, data);
-      rebuildVideoList();
-    }
-
     async function syncFromGitHub(silent = false) {
+      if (!ghConfig.owner) {
+        setSyncSpinning(false);
+        isSyncing = false;
+        return;
+      }
       if (isSyncing) return;
       isSyncing = true;
       setSyncSpinning(true);
 
       try {
-        // 1) Public / non-token path: ALWAYS try static manifest.json first (ZERO rate limit!)
-        if (!ghConfig.token) {
-          const manifest = await loadFromStaticManifest();
-          if (manifest) {
-            hideStatusAlert();
-            applyManifestData(manifest);
-            if (!silent) showToast(`Berhasil memuat ${githubVideos.length} video (tanpa batas API).`, 'success');
-            return;
-          }
-        }
-
-        if (!ghConfig.owner) {
-          const cached = safeStorage.get(GH_CACHE_KEY, null);
-          if (cached && Array.isArray(cached.videos)) applyManifestData(cached);
-          return;
-        }
-
-        // 2) Fallback / Admin mode: call GitHub REST API
         const encPath = encodePath(ghConfig.path);
         const listUrl = `https://api.github.com/repos/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}/contents/${encPath}?ref=${encodeURIComponent(ghConfig.branch)}&_=${Date.now()}`;
         const res = await fetchWithTimeout(listUrl, { headers: ghHeaders(Boolean(ghConfig.token)) }, 15000);
@@ -1406,7 +1326,6 @@
             size: f.size || 0,
             thumbnail: m.thumbnail || autoCover || '',
             hasOgShare: ghShareSet.has(slug),
-            thumbFit: m.thumbFit || 'smart',
             favorite: Boolean(m.favorite),
             createdAt: m.createdAt || Date.now() - idx * 1000,
             order: typeof m.order === 'number' ? m.order : idx,
@@ -1419,20 +1338,6 @@
         rebuildVideoList();
         if (!silent) showToast(`Berhasil sinkron ${githubVideos.length} video dari GitHub.`, 'success');
       } catch (err) {
-        // Graceful fallback on API rate limit: try static manifest.json, then cached list
-        const manifest = await loadFromStaticManifest();
-        if (manifest) {
-          hideStatusAlert();
-          applyManifestData(manifest);
-          if (!silent) showToast(`Memuat ${githubVideos.length} video dari manifest lokal (API GitHub sedang dibatasi).`, 'info');
-          return;
-        }
-        const cached = safeStorage.get(GH_CACHE_KEY, null);
-        if (cached && Array.isArray(cached.videos) && cached.videos.length > 0) {
-          applyManifestData(cached);
-          showStatusAlert(`Menampilkan cache terakhir karena batas API GitHub tercapai. Akan otomatis normal atau tambahkan Token di Mode Admin.`, 'info');
-          return;
-        }
         const msg = `Gagal sinkron GitHub: ${err.message}`;
         if (!silent) showToast(msg, 'error');
         showStatusAlert(msg, 'error');
@@ -1634,29 +1539,6 @@
       return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30"><i data-lucide="laptop" class="w-2.5 h-2.5"></i>Lokal</span>`;
     }
 
-    function getThumbAspectClass(forList = false) {
-      if (thumbRatio.startsWith('9/16')) return forList ? 'w-16 sm:w-20 aspect-[9/16]' : 'aspect-[9/16]';
-      if (thumbRatio.startsWith('4/5')) return forList ? 'w-20 sm:w-24 aspect-[4/5]' : 'aspect-[4/5]';
-      return forList ? 'w-28 sm:w-36 aspect-video' : 'aspect-video';
-    }
-
-    function renderThumbMedia(v, hoverZoom = true) {
-      if (!v.thumbnail) {
-        return `<div class="w-full h-full flex items-center justify-center"><i data-lucide="film" class="w-8 h-8 text-white/30"></i></div>`;
-      }
-      const globalCover = thumbRatio.endsWith('-cover');
-      const fit = v.thumbFit || (globalCover ? 'center' : 'smart');
-      const effectiveFit = (globalCover && (!v.thumbFit || v.thumbFit === 'smart')) ? 'center' : fit;
-      const zoomCls = hoverZoom ? 'group-hover:scale-105 transition duration-300' : '';
-      if (effectiveFit === 'smart') {
-        return `
-          <img src="${v.thumbnail}" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover scale-110 blur-xl opacity-55" loading="lazy" />
-          <img src="${v.thumbnail}" alt="${escHtml(v.title)}" class="relative z-[1] w-full h-full object-contain ${zoomCls}" loading="lazy" />`;
-      }
-      const posCls = effectiveFit === 'top' ? 'object-top' : effectiveFit === 'bottom' ? 'object-bottom' : 'object-center';
-      return `<img src="${v.thumbnail}" alt="${escHtml(v.title)}" class="w-full h-full object-cover ${posCls} ${zoomCls}" loading="lazy" />`;
-    }
-
     function renderLibrary() {
       const list = getFilteredVideos();
       const container = document.getElementById('libraryContainer');
@@ -1684,25 +1566,27 @@
         container.innerHTML = list.map(v => {
           const thumbStyle = v.thumbnail ? '' : `style="background:${makeGradientThumb(v.title)}"`;
           return `
-            <article draggable="${isAdminMode ? 'true' : 'false'}" data-id="${escHtml(v.id)}" class="glass-card rounded-2xl overflow-hidden flex flex-col group animate-fade-up">
-              <div data-action="play" data-id="${escHtml(v.id)}" class="relative ${getThumbAspectClass(false)} bg-navy-950 overflow-hidden cursor-pointer" ${thumbStyle}>
-                ${renderThumbMedia(v, true)}
-                <div class="absolute inset-0 z-[2] bg-gradient-to-t from-navy-950/85 via-navy-950/15 to-transparent opacity-80 group-hover:opacity-100 transition flex items-center justify-center">
+            <article draggable="true" data-id="${escHtml(v.id)}" class="glass-card rounded-2xl overflow-hidden flex flex-col group animate-fade-up">
+              <div data-action="play" data-id="${escHtml(v.id)}" class="relative aspect-video bg-navy-950 overflow-hidden cursor-pointer" ${thumbStyle}>
+                ${v.thumbnail
+                  ? `<img src="${v.thumbnail}" alt="${escHtml(v.title)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" loading="lazy" />`
+                  : `<div class="w-full h-full flex items-center justify-center"><i data-lucide="film" class="w-10 h-10 text-white/30"></i></div>`}
+                <div class="absolute inset-0 bg-gradient-to-t from-navy-950/90 via-navy-950/20 to-transparent opacity-80 group-hover:opacity-100 transition flex items-center justify-center">
                   <div class="w-12 h-12 rounded-full bg-brand-cyan/95 text-navy-950 flex items-center justify-center shadow-lg shadow-brand-cyan/40 scale-90 group-hover:scale-100 transition">
                     <i data-lucide="play" class="w-5 h-5 fill-navy-950 ml-0.5"></i>
                   </div>
                 </div>
-                <div class="absolute z-[3] top-2.5 left-2.5 flex items-center gap-1.5">
+                <div class="absolute top-2.5 left-2.5 flex items-center gap-1.5">
                   <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-navy-950/80 text-brand-cyan border border-brand-cyan/25 backdrop-blur-sm">${escHtml(v.category || 'Konten')}</span>
                   ${sourceBadgeHtml(v)}
                 </div>
-                <div class="absolute z-[3] top-2.5 right-2.5 flex items-center gap-1">
+                <div class="absolute top-2.5 right-2.5 flex items-center gap-1">
                   <button data-action="fav" data-id="${escHtml(v.id)}" title="Favorit"
                     class="p-1.5 rounded-lg bg-navy-950/75 backdrop-blur-sm ${v.favorite ? 'text-amber-300' : 'text-slate-300 hover:text-amber-300'} transition">
                     <i data-lucide="star" class="w-3.5 h-3.5 ${v.favorite ? 'fill-amber-300' : ''}"></i>
                   </button>
                 </div>
-                <span class="absolute z-[3] bottom-2.5 right-2.5 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-black/75 text-white tabular-nums backdrop-blur-sm">
+                <span class="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-black/75 text-white tabular-nums backdrop-blur-sm">
                   ${formatDuration(v.duration)}
                 </span>
               </div>
@@ -1720,10 +1604,10 @@
                       <i data-lucide="share-2" class="w-3 h-3"></i>
                       <span>Share</span>
                     </button>
-                    <button data-action="edit" data-id="${escHtml(v.id)}" title="Edit Detail" class="admin-only p-1.5 rounded-lg hover:bg-white/10 text-slate-300 hover:text-white transition">
+                    <button data-action="edit" data-id="${escHtml(v.id)}" title="Edit Detail" class="p-1.5 rounded-lg hover:bg-white/10 text-slate-300 hover:text-white transition">
                       <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                     </button>
-                    <button data-action="delete" data-id="${escHtml(v.id)}" title="Hapus Video" class="admin-only p-1.5 rounded-lg hover:bg-rose-500/20 text-slate-300 hover:text-rose-300 transition">
+                    <button data-action="delete" data-id="${escHtml(v.id)}" title="Hapus Video" class="p-1.5 rounded-lg hover:bg-rose-500/20 text-slate-300 hover:text-rose-300 transition">
                       <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                     </button>
                   </div>
@@ -1736,18 +1620,18 @@
         container.innerHTML = list.map(v => {
           const thumbStyle = v.thumbnail ? '' : `style="background:${makeGradientThumb(v.title)}"`;
           return `
-            <article draggable="${isAdminMode ? 'true' : 'false'}" data-id="${escHtml(v.id)}" class="glass-card rounded-xl p-2.5 sm:p-3 flex items-center gap-3 sm:gap-4 group animate-fade-up">
-              <div class="admin-only text-slate-500 cursor-grab hidden sm:block shrink-0" title="Tarik untuk urutkan">
+            <article draggable="true" data-id="${escHtml(v.id)}" class="glass-card rounded-xl p-2.5 sm:p-3 flex items-center gap-3 sm:gap-4 group animate-fade-up">
+              <div class="text-slate-500 cursor-grab hidden sm:block shrink-0" title="Tarik untuk urutkan">
                 <i data-lucide="grip-vertical" class="w-4 h-4"></i>
               </div>
-              <div data-action="play" data-id="${escHtml(v.id)}" class="relative ${getThumbAspectClass(true)} rounded-lg overflow-hidden bg-navy-950 shrink-0 cursor-pointer" ${thumbStyle}>
-                ${renderThumbMedia(v, false)}
-                <div class="absolute inset-0 z-[2] bg-gradient-to-t from-navy-950/70 via-navy-950/15 to-transparent flex items-center justify-center">
-                  <div class="w-9 h-9 rounded-full bg-brand-cyan/90 group-hover:bg-brand-cyan text-navy-950 flex items-center justify-center shadow-md shadow-brand-cyan/35 group-hover:scale-110 transition">
-                    <i data-lucide="play" class="w-4 h-4 fill-navy-950 ml-0.5"></i>
-                  </div>
+              <div data-action="play" data-id="${escHtml(v.id)}" class="relative w-28 sm:w-36 aspect-video rounded-lg overflow-hidden bg-navy-950 shrink-0 cursor-pointer" ${thumbStyle}>
+                ${v.thumbnail
+                  ? `<img src="${v.thumbnail}" alt="${escHtml(v.title)}" class="w-full h-full object-cover" loading="lazy" />`
+                  : `<div class="w-full h-full flex items-center justify-center"><i data-lucide="film" class="w-6 h-6 text-white/30"></i></div>`}
+                <div class="absolute inset-0 bg-black/35 opacity-0 group-hover:opacity-100 transition flex items-center justify-center">
+                  <i data-lucide="play" class="w-5 h-5 text-white fill-white"></i>
                 </div>
-                <span class="absolute z-[3] bottom-1 right-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-black/75 text-white tabular-nums">${formatDuration(v.duration)}</span>
+                <span class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-black/75 text-white tabular-nums">${formatDuration(v.duration)}</span>
               </div>
               <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-2 flex-wrap">
@@ -1767,10 +1651,10 @@
                 <button data-action="fav" data-id="${escHtml(v.id)}" title="Favorit" class="p-2 rounded-lg hover:bg-white/10 ${v.favorite ? 'text-amber-300' : 'text-slate-400 hover:text-amber-300'} transition">
                   <i data-lucide="star" class="w-4 h-4 ${v.favorite ? 'fill-amber-300' : ''}"></i>
                 </button>
-                <button data-action="edit" data-id="${escHtml(v.id)}" title="Edit" class="admin-only p-2 rounded-lg hover:bg-white/10 text-slate-300 hover:text-white transition">
+                <button data-action="edit" data-id="${escHtml(v.id)}" title="Edit" class="p-2 rounded-lg hover:bg-white/10 text-slate-300 hover:text-white transition">
                   <i data-lucide="pencil" class="w-4 h-4"></i>
                 </button>
-                <button data-action="delete" data-id="${escHtml(v.id)}" title="Hapus" class="admin-only p-2 rounded-lg hover:bg-rose-500/20 text-slate-300 hover:text-rose-300 transition">
+                <button data-action="delete" data-id="${escHtml(v.id)}" title="Hapus" class="p-2 rounded-lg hover:bg-rose-500/20 text-slate-300 hover:text-rose-300 transition">
                   <i data-lucide="trash-2" class="w-4 h-4"></i>
                 </button>
               </div>
@@ -1962,7 +1846,7 @@
       }
       sortMode = 'manual';
       document.getElementById('sortSelect').value = 'manual';
-      safeStorage.set('fw_vault_prefs_v2', { sortMode, viewMode, thumbRatio });
+      safeStorage.set('fw_vault_prefs', { sortMode, viewMode });
       refreshAll();
       showToast('Urutan video diperbarui.', 'info');
     }
@@ -2257,7 +2141,6 @@
       document.getElementById('editTitle').value = v.title || '';
       document.getElementById('editCategory').value = v.category || 'Konten';
       document.getElementById('editDesc').value = v.description || '';
-      document.getElementById('editThumbFit').value = v.thumbFit || 'smart';
       toggleModal(editModal, true);
     }
     document.getElementById('btnCloseEdit').addEventListener('click', () => toggleModal(editModal, false));
@@ -2272,7 +2155,6 @@
       v.title = document.getElementById('editTitle').value.trim() || v.title;
       v.category = document.getElementById('editCategory').value;
       v.description = document.getElementById('editDesc').value.trim();
-      v.thumbFit = document.getElementById('editThumbFit').value || 'smart';
 
       if (v.sourceType === 'github') {
         if (!ghConfig.token) {
@@ -2280,7 +2162,7 @@
         } else {
           ghMetaMap[v.filename] = {
             ...(ghMetaMap[v.filename] || {}),
-            title: v.title, category: v.category, description: v.description, thumbFit: v.thumbFit, favorite: v.favorite
+            title: v.title, category: v.category, description: v.description, favorite: v.favorite
           };
           try {
             await saveGitHubMetadata();
@@ -2463,22 +2345,11 @@
       renderLibrary();
     });
 
-    const ratioSelect = document.getElementById('ratioSelect');
-    if (thumbRatio === '16/9') thumbRatio = '16/9-blur';
-    else if (thumbRatio === '4/5') thumbRatio = '4/5-blur';
-    else if (thumbRatio === '9/16') thumbRatio = '9/16-cover';
-    ratioSelect.value = thumbRatio;
-    ratioSelect.addEventListener('change', (e) => {
-      thumbRatio = e.target.value;
-      safeStorage.set('fw_vault_prefs_v2', { sortMode, viewMode, thumbRatio });
-      renderLibrary();
-    });
-
     const sortSelect = document.getElementById('sortSelect');
     sortSelect.value = sortMode;
     sortSelect.addEventListener('change', (e) => {
       sortMode = e.target.value;
-      safeStorage.set('fw_vault_prefs_v2', { sortMode, viewMode, thumbRatio });
+      safeStorage.set('fw_vault_prefs', { sortMode, viewMode });
       renderLibrary();
     });
 
@@ -2490,13 +2361,13 @@
     }
     document.getElementById('btnViewGrid').addEventListener('click', () => {
       viewMode = 'grid';
-      safeStorage.set('fw_vault_prefs_v2', { sortMode, viewMode, thumbRatio });
+      safeStorage.set('fw_vault_prefs', { sortMode, viewMode });
       updateViewToggleUI();
       renderLibrary();
     });
     document.getElementById('btnViewList').addEventListener('click', () => {
       viewMode = 'list';
-      safeStorage.set('fw_vault_prefs_v2', { sortMode, viewMode, thumbRatio });
+      safeStorage.set('fw_vault_prefs', { sortMode, viewMode });
       updateViewToggleUI();
       renderLibrary();
     });
@@ -2507,18 +2378,10 @@
       updateViewToggleUI();
       updateGhUI();
 
-      // Check URL params (?owner=...&repo=...&v=...&admin=1|0)
+      // Check URL params (?owner=...&repo=...&v=...)
       const params = new URLSearchParams(window.location.search);
       if (params.get('owner')) ghConfig.owner = params.get('owner');
       if (params.get('repo')) ghConfig.repo = params.get('repo');
-      const adminParam = params.get('admin');
-      if (adminParam === '1') {
-        safeStorage.set('fw_vault_admin', true);
-      } else if (adminParam === '0') {
-        safeStorage.remove('fw_vault_admin');
-      }
-      isAdminMode = Boolean(safeStorage.get('fw_vault_admin', false) || ghConfig.token);
-      document.body.classList.toggle('is-admin', isAdminMode);
       const targetVideoParam = params.get('v');
 
       await openDB();
