@@ -31,10 +31,13 @@ jobs:
 
           repo_full = os.environ["REPO_FULL"]
           owner, repo = repo_full.split("/", 1)
-          if repo.lower() == f"{owner.lower()}.github.io":
-              base_url = f"https://{owner}.github.io"
+          cname_file = pathlib.Path("CNAME")
+          if cname_file.is_file() and cname_file.read_text(encoding="utf-8").strip():
+              domain = cname_file.read_text(encoding="utf-8").strip().splitlines()[0].strip()
+              base_url = domain if domain.startswith("http") else f"https://{domain}"
           else:
-              base_url = f"https://{owner}.github.io/{repo}"
+              base_url = "https://fixweb.id"
+          base_url = base_url.rstrip("/")
 
           upload_dir = pathlib.Path("video/upload")
           covers_dir = pathlib.Path("video/covers")
@@ -130,7 +133,7 @@ jobs:
 
               cover_url = f"{base_url}/video/covers/{enc_slug}.jpg"
               page_url = f"{base_url}/video/share/{enc_slug}.html"
-              target_url = f"../../?v={enc_file}"
+              target_url = f"../?v={enc_file}"
 
               page_html = f"""<!DOCTYPE html>
           <html lang="id">
